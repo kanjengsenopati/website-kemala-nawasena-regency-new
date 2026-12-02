@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title-kirana desc-kirana">
+  <title id="title-kirana">Klaster Kirana — Tropical Contemporary</title>
+  <desc id="desc-kirana">Elevasi arsitektur Klaster Kirana dua lantai dengan atap kantilever datar, kisi kayu jati, taman teras depan, dan carport dua mobil.</desc>
+  <defs>
+    <linearGradient id="skyKirana" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E7DFD1"/>
+      <stop offset="100%" stop-color="#F6F1E7"/>
+    </linearGradient>
+    <linearGradient id="glassKirana" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#31463E"/>
+      <stop offset="100%" stop-color="#1E2B26"/>
+    </linearGradient>
+    <pattern id="terracottaScreen" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#A4573B"/>
+      <rect x="2" y="2" width="8" height="8" rx="1" fill="#4A271B" opacity="0.55"/>
+    </pattern>
+    <style>
+      .stamp { font-family: 'Consolas', monospace; font-size: 9.5px; fill: #3E3A36; }
+    </style>
+  </defs>
+
+  <rect width="960" height="640" fill="url(#skyKirana)"/>
+  <!-- Subtle Architectural Grid -->
+  <g stroke="#DDD4C5" stroke-width="0.6" opacity="0.7">
+    <line x1="120" y1="0" x2="120" y2="540"/>
+    <line x1="480" y1="0" x2="480" y2="540"/>
+    <line x1="840" y1="0" x2="840" y2="540"/>
+    <line x1="0" y1="180" x2="960" y2="180"/>
+  </g>
+
+  <!-- Backdrop Foliage -->
+  <path d="M55 500 C85 335 215 260 330 280 C410 295 455 370 470 500 Z" fill="#2F4F3E" opacity="0.82"/>
+  <path d="M680 500 C700 350 810 275 910 300 C945 310 960 360 960 500 Z" fill="#254032" opacity="0.86"/>
+
+  <!-- Ground Driveway & Lawn -->
+  <rect x="0" y="500" width="960" height="140" fill="#E3DCD0"/>
+  <polygon points="100,500 415,500 375,605 55,605" fill="#CCC5B9" stroke="#9C9589" stroke-width="1"/>
+  <rect x="415" y="500" width="545" height="24" fill="#3B5C49"/>
+
+  <!-- Main Building Lower Volume -->
+  <rect x="130" y="340" width="275" height="160" fill="#EAE3D5" stroke="#1C1917" stroke-width="2"/>
+  <!-- Carport Bay & Low-Poly Architectural Sedan Silhouette -->
+  <rect x="148" y="362" width="240" height="138" fill="#322F2C"/>
+  <path d="M180 482 L192 456 L232 436 L310 436 L345 458 L360 482 Z" fill="#D6CFC2" opacity="0.28"/>
+  <circle cx="215" cy="482" r="14" fill="#1C1917" opacity="0.5"/>
+  <circle cx="325" cy="482" r="14" fill="#1C1917" opacity="0.5"/>
+
+  <!-- Right Main Living & Courtyard Wing -->
+  <rect x="405" y="330" width="420" height="170" fill="#FAF7F2" stroke="#1C1917" stroke-width="2.2"/>
+  <rect x="445" y="352" width="190" height="148" fill="url(#glassKirana)" stroke="#1C1917" stroke-width="1.4"/>
+  <rect x="462" y="366" width="156" height="122" fill="#F2B864" opacity="0.45"/>
+  <line x1="540" y1="352" x2="540" y2="500" stroke="#1C1917" stroke-width="1.2"/>
+  <!-- Perforated Terracotta Privacy Screen -->
+  <rect x="660" y="352" width="130" height="148" fill="url(#terracottaScreen)" stroke="#1C1917" stroke-width="1.4"/>
+
+  <!-- Upper Cantilevered Volume -->
+  <rect x="260" y="178" width="535" height="146" fill="#FAF7F2" stroke="#1C1917" stroke-width="2.4"/>
+  <polygon points="260,324 795,324 795,346 276,346" fill="#1C1917" opacity="0.22"/>
+  <!-- Limestone Accent Cladding -->
+  <rect x="260" y="178" width="195" height="146" fill="#DDD4C5" stroke="#1C1917" stroke-width="1.8"/>
+  <!-- Upper Glazing & Timber Screen -->
+  <rect x="478" y="198" width="285" height="106" fill="url(#glassKirana)" stroke="#1C1917" stroke-width="1.6"/>
+  <rect x="488" y="206" width="128" height="90" fill="#F4BE72" opacity="0.4"/>
+  <g fill="#8B5E3C" stroke="#5A3820" stroke-width="0.7">
+    <rect x="292" y="196" width="9" height="114"/>
+    <rect x="309" y="196" width="9" height="114"/>
+    <rect x="326" y="196" width="9" height="114"/>
+    <rect x="343" y="196" width="9" height="114"/>
+    <rect x="360" y="196" width="9" height="114"/>
+    <rect x="377" y="196" width="9" height="114"/>
+    <rect x="394" y="196" width="9" height="114"/>
+    <rect x="411" y="196" width="9" height="114"/>
+  </g>
+
+  <!-- Deep Cantilevered Roof Slab -->
+  <polygon points="105,325 845,325 856,342 96,342" fill="#292524" stroke="#1C1917" stroke-width="2"/>
+  <polygon points="215,152 835,152 848,172 225,172" fill="#292524" stroke="#1C1917" stroke-width="2.4"/>
+  <polygon points="225,172 848,172 830,186 238,186" fill="#8B5E3C"/>
+
+  <!-- Foreground Botanical Planter & Gate Wall -->
+  <rect x="430" y="472" width="380" height="28" fill="#78716C" stroke="#1C1917" stroke-width="1.2"/>
+  <ellipse cx="485" cy="462" rx="34" ry="18" fill="#2F4F3E"/>
+  <ellipse cx="555" cy="465" rx="28" ry="15" fill="#4A6B58"/>
+  <ellipse cx="755" cy="462" rx="36" ry="20" fill="#2F4F3E"/>
+
+  <!-- Plate Stamp -->
+  <rect x="480" y="582" width="445" height="32" fill="#FAF7F2" stroke="#1C1917" stroke-width="1"/>
+  <text x="494" y="602" class="stamp">KLASTER KIRANA // LT 144–180 m² · LB 165–210 m² · TROPICAL CONTEMPORARY</text>
+</svg>

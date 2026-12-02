@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opsi C: Tropical Modernist Pavilion — Kemala Nawasena Residence</title>
+  <style>
+    :root {
+      --bg-canvas: #FAFAFA;
+      --bg-mist: #F1F5F9;
+      --bg-card: #FFFFFF;
+      --ink-h1: #0F172A;
+      --ink-h2: #1E293B;
+      --ink-body: #334155;
+      --ink-caption: #475569;
+      --accent-emerald: #047857;
+      --accent-emerald-bright: #10B981;
+      --accent-blue: #2563EB;
+      --accent-forest: #0F2922;
+      --accent-red: #B91C1C;
+      --shadow-card: 0 8px 30px rgba(0, 0, 0, 0.04);
+      --radius-card: 24px;
+      --font-display: 'Fraunces', 'Georgia', serif;
+      --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg-canvas);
+      color: var(--ink-body);
+      font-family: var(--font-sans);
+      letter-spacing: -0.015em;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    img, svg { display: block; max-width: 100%; height: auto; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Strict Safe Area px-5 (20px) */
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding-inline: 20px;
+    }
+
+    /* Typography System */
+    .t-h1 {
+      margin: 0;
+      font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+      font-weight: 700;
+      color: var(--ink-h1);
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+    }
+    .t-h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink-h2);
+      letter-spacing: -0.025em;
+      min-width: 0;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .t-section-h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 2.6vw, 2rem);
+      font-weight: 700;
+      color: var(--ink-h1);
+      letter-spacing: -0.03em;
+    }
+    .t-amount {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .t-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: -0.015em;
+      color: var(--ink-caption);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .t-body {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-body);
+      letter-spacing: -0.015em;
+    }
+    .t-caption {
+      font-size: 12px;
+      font-weight: 500;
+      font-style: normal;
+      color: var(--ink-caption);
+      letter-spacing: -0.015em;
+    }
+
+    /* Sticky Glassmorphism Header (white/80 + backdrop-blur-md) */
+    .glass-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.80);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      height: 68px;
+    }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .hub-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-mist);
+      color: var(--ink-h1);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .brand-name {
+      font-weight: 700;
+      font-size: 17px;
+      color: var(--ink-h1);
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-body);
+    }
+    .nav-links a:hover { color: var(--accent-blue); }
+    .btn-blue {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 14px;
+      background: var(--accent-blue);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
+    .menu-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: var(--bg-mist);
+      border: none;
+      color: var(--ink-h1);
+      cursor: pointer;
+    }
+    .mobile-drawer {
+      display: none;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 12px 20px 18px;
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+    }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer a {
+      display: block;
+      padding: 10px 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink-h1);
+      border-bottom: 1px solid var(--bg-mist);
+    }
+
+    /* Strict 24px Card Without Solid Border */
+    .card-24 {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      border: none;
+      overflow: hidden;
+      min-width: 0;
+    }
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .status-pill {
+      flex-shrink: 0;
+      white-space: nowrap;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .status-available { background: rgba(16, 185, 129, 0.12); color: #047857; }
+    .status-limited { background: rgba(37, 99, 235, 0.10); color: #1D4ED8; }
+    .status-sold { background: rgba(220, 38, 38, 0.10); color: var(--accent-red); }
+
+    /* Hero Section */
+    .section { padding-block: 32px; }
+    .hero-bento {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+    .hero-panel {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .kpi-mini {
+      background: var(--bg-mist);
+      border-radius: 18px;
+      padding: 12px 14px;
+      min-width: 0;
+    }
+    .kpi-mini-val {
+      margin-top: 4px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink-h1);
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+    }
+    .hero-visual img {
+      width: 100%;
+      height: 100%;
+      min-height: 320px;
+      object-fit: cover;
+    }
+
+    /* Filter Bar & Cluster Cards */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .filter-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--bg-mist);
+      color: var(--ink-body);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      cursor: pointer;
+    }
+    .filter-btn.is-active {
+      background: var(--accent-forest);
+      color: #FFFFFF;
+    }
+    .clusters-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .cluster-card-img {
+      aspect-ratio: 3 / 2;
+      width: 100%;
+      object-fit: cover;
+    }
+    .cluster-card-body {
+      padding: 18px 20px 16px;
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+    .cluster-footer {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+    }
+    .is-hidden { display: none !important; }
+
+    /* Interactive Floorplan + KPR Simulator Dual Bento */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .tool-pad { padding: 22px; }
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+    .tab-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--bg-mist);
+      color: var(--ink-h2);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-pill.is-active {
+      background: var(--accent-blue);
+      color: #FFFFFF;
+    }
+
+    /* KPR Simulator */
+    .kpr-field { margin-bottom: 14px; }
+    .kpr-input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg-mist);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-top: 6px;
+      gap: 8px;
+    }
+    .kpr-prefix {
+      font-weight: 700;
+      color: var(--ink-caption);
+      font-size: 14px;
+    }
+    .kpr-input {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--ink-h1);
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      outline: none;
+    }
+    .kpr-range { display: block; width: 100%; margin: 6px 0 0; accent-color: var(--accent-emerald); }
+    .tenor-pills {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .tenor-btn {
+      padding: 8px;
+      border-radius: 12px;
+      border: none;
+      background: var(--bg-mist);
+      color: var(--ink-h2);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tenor-btn.is-active {
+      background: var(--accent-emerald);
+      color: #FFFFFF;
+    }
+    .kpr-field .card-header-row,
+    #kpr .card-header-row {
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+    .kpr-field .card-header-row > *,
+    #kpr .card-header-row > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .kpr-result {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(16, 185, 129, 0.09);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+    }
+    .kpr-result > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    /* Facilities & Gallery 24px Bento */
+    .four-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .mini-card-body { padding: 14px 16px 16px; min-width: 0; }
+
+    .footer {
+      margin-top: 24px;
+      padding-block: 36px 44px;
+      background: #FFFFFF;
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+    }
+
+    .mobile-bottom-nav { display: none; }
+
+    @media (max-width: 960px) {
+      .hero-bento, .tools-grid { grid-template-columns: 1fr; }
+      .four-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 899px) {
+      .nav-links, .nav-cta-desktop { display: none; }
+      .menu-toggle { display: inline-flex; }
+    }
+    @media (max-width: 767px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .clusters-grid, .four-grid { grid-template-columns: 1fr; }
+      .footer { padding-bottom: 92px; }
+      .mobile-bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 60;
+        padding: 10px 14px;
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid rgba(15, 23, 42, 0.08);
+      }
+      .mobile-bottom-nav a {
+        text-align: center;
+        padding: 7px 4px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink-h1);
+      }
+      .mobile-bottom-nav a.is-primary {
+        background: var(--accent-blue);
+        color: #FFFFFF;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="glass-nav">
+    <div class="container nav-inner">
+      <div class="brand-left">
+        <a class="hub-pill" href="index.html">← Hub</a>
+        <span class="brand-name">Kemala Nawasena</span>
+      </div>
+      <nav class="nav-links" aria-label="Navigasi Opsi C">
+        <a href="#beranda">Beranda</a>
+        <a href="#klaster">Klaster</a>
+        <a href="#denah">Denah &amp; KPR</a>
+        <a href="#fasilitas">Fasilitas</a>
+        <a href="#galeri">Galeri</a>
+      </nav>
+      <a class="btn-blue nav-cta-desktop" href="#kpr">Simulasi KPR</a>
+      <button id="menuBtnC" class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobileDrawerC" aria-label="Buka menu">☰</button>
+    </div>
+    <div id="mobileDrawerC" class="mobile-drawer" aria-label="Menu Seluler">
+      <a href="#beranda">Beranda Kawasan</a>
+      <a href="#klaster">Katalog Klaster</a>
+      <a href="#denah">Denah Teknis</a>
+      <a href="#kpr">Kalkulator KPR</a>
+      <a href="#fasilitas">Masterplan &amp; Fasilitas</a>
+      <a href="#galeri">Galeri Arsitektur</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Bento -->
+    <section id="beranda" class="section">
+      <div class="container hero-bento">
+        <div class="card-24 hero-panel">
+          <div>
+            <span class="t-label" title="PT Kemala Nawasena Propertindo · Cilandak Jakarta Selatan">PT Kemala Nawasena Propertindo · Cilandak</span>
+            <h1 class="t-h1" style="margin-top:8px;">Hunian Modernis Tropis dengan Presisi Ruang Terukur.</h1>
+            <p class="t-body" style="margin-top:12px;">
+              Enklave eksklusif 78 unit di koridor Cilandak – Kemang Selatan. Menggabungkan keterbacaan spesifikasi unit, ruang terbuka hijau 48%, dan kenyamanan courtyard tropis.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:20px;">
+              <a class="btn-blue" href="#klaster">Eksplorasi Klaster</a>
+              <a class="hub-pill" style="padding:10px 16px; border-radius:14px; font-size:13.5px;" href="#kpr">Hitung Cicilan KPR</a>
+            </div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-mini">
+              <span class="t-label" title="Luas Lahan">Luas Lahan</span>
+              <div class="kpi-mini-val">4,2 Ha</div>
+            </div>
+            <div class="kpi-mini">
+              <span class="t-label" title="Total Hunian">Total Hunian</span>
+              <div class="kpi-mini-val">78 Unit</div>
+            </div>
+            <div class="kpi-mini">
+              <span class="t-label" title="Ruang Hijau">Ruang Hijau</span>
+              <div class="kpi-mini-val" style="color:var(--accent-emerald);">48% RTH</div>
+            </div>
+            <div class="kpi-mini">
+              <span class="t-label" title="Mulai Dari">Mulai Dari</span>
+              <div class="kpi-mini-val" style="color:var(--accent-emerald);">Rp 3,45 M</div>
+            </div>
+          </div>
+        </div>
+        <div class="card-24 hero-visual">
+          <img src="../assets/arch/hero-residence.svg" alt="Paviliun Utama Kemala Nawasena" width="1400" height="880" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Cluster Filter + 24px Cards -->
+    <section id="klaster" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="t-label" title="Koleksi Klaster Residensial">Koleksi Klaster Residensial</span>
+            <h2 class="t-section-h2">Pilih Klaster Berdasarkan Ketersediaan</h2>
+          </div>
+          <div class="filter-pills" role="group" aria-label="Filter status klaster">
+            <button class="filter-btn is-active" type="button" data-filter="all">Semua (4)</button>
+            <button class="filter-btn" type="button" data-filter="available">Tersedia (2)</button>
+            <button class="filter-btn" type="button" data-filter="limited">Terbatas (1)</button>
+            <button class="filter-btn" type="button" data-filter="sold_out">Terjual Habis (1)</button>
+          </div>
+        </div>
+
+        <div id="clustersGridC" class="clusters-grid">
+          <article class="card-24 cluster-item" data-status="available">
+            <img class="cluster-card-img" src="../assets/arch/cluster-kirana.svg" alt="Klaster Kirana" width="960" height="640" />
+            <div class="cluster-card-body">
+              <div class="card-header-row">
+                <h3 class="t-h2" title="Klaster Kirana — Tropical Contemporary">Klaster Kirana — Tropical Contemporary</h3>
+                <span class="status-pill status-available">Tersedia</span>
+              </div>
+              <p class="t-body">Hunian dua lantai dengan inner courtyard, kisi kayu jati, dan ventilasi silang optimal.</p>
+              <div class="cluster-footer">
+                <span class="t-amount">Rp 4.250.000.000</span>
+                <span class="t-caption">LT 144–180 m² · LB 165–210 m²</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-24 cluster-item" data-status="limited">
+            <img class="cluster-card-img" src="../assets/arch/cluster-swarnabhumi.svg" alt="Klaster Swarnabhumi" width="960" height="640" />
+            <div class="cluster-card-body">
+              <div class="card-header-row">
+                <h3 class="t-h2" title="Klaster Swarnabhumi — Estate Villa &amp; Pool">Klaster Swarnabhumi — Estate Villa &amp; Pool</h3>
+                <span class="status-pill status-limited">Terbatas</span>
+              </div>
+              <p class="t-body">Vila batu Palimanan dan kayu jati dengan dek kolam privat menghadap koridor hijau.</p>
+              <div class="cluster-footer">
+                <span class="t-amount">Rp 6.800.000.000</span>
+                <span class="t-caption">LT 240–320 m² · LB 285–360 m²</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-24 cluster-item" data-status="available">
+            <img class="cluster-card-img" src="../assets/arch/cluster-mandala.svg" alt="Klaster Mandala" width="960" height="640" />
+            <div class="cluster-card-body">
+              <div class="card-header-row">
+                <h3 class="t-h2" title="Klaster Mandala — Executive Townhouse">Klaster Mandala — Executive Townhouse</h3>
+                <span class="status-pill status-available">Tersedia</span>
+              </div>
+              <p class="t-body">Townhouse tiga lantai efisien dengan loggia privat dan taman atap modular.</p>
+              <div class="cluster-footer">
+                <span class="t-amount">Rp 3.450.000.000</span>
+                <span class="t-caption">LT 112 m² · LB 135 m²</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card-24 cluster-item" data-status="sold_out">
+            <img class="cluster-card-img" src="../assets/arch/cluster-wisesa.svg" alt="Klaster Wisesa" width="960" height="640" />
+            <div class="cluster-card-body">
+              <div class="card-header-row">
+                <h3 class="t-h2" title="Klaster Wisesa — Koleksi Kavling Sudut">Klaster Wisesa — Koleksi Kavling Sudut</h3>
+                <span class="status-pill status-sold">Terjual Habis</span>
+              </div>
+              <p class="t-body">Koleksi perdana kaveling sudut dua muka Fase I yang telah terserap penuh.</p>
+              <div class="cluster-footer">
+                <span class="t-amount" style="color:var(--ink-h2);">Rp 9.500.000.000</span>
+                <span class="t-caption">LT 410 m² · LB 450 m²</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Floorplan Switcher + Interactive KPR Calculator -->
+    <section id="denah" class="section">
+      <div class="container tools-grid">
+        <div class="card-24 tool-pad">
+          <div class="card-header-row">
+            <h2 class="t-h2" title="Denah Teknis Interaktif — Tipe Kirana Courtyard 210">Denah Teknis — Tipe Kirana Courtyard 210</h2>
+            <span class="status-pill status-available">Skala 1:100</span>
+          </div>
+          <div class="tab-row" role="tablist" aria-label="Pilih lantai denah">
+            <button id="tabC1" class="tab-pill is-active" type="button" role="tab" aria-selected="true">Lantai 1</button>
+            <button id="tabC2" class="tab-pill" type="button" role="tab" aria-selected="false">Lantai 2</button>
+          </div>
+          <div style="border-radius:16px; overflow:hidden; background:#FAF8F3;">
+            <img id="fpImgC" src="../assets/arch/floorplan-lantai-1.svg" alt="Denah Lantai 1" width="1000" height="760" />
+          </div>
+          <p id="fpCaptionC" class="t-caption" style="margin-top:10px;">
+            Lantai 1: Carport 2 mobil, foyer, ruang tamu/makan terbuka, inner courtyard, pantry, dan area servis terpisah.
+          </p>
+        </div>
+
+        <div id="kpr" class="card-24 tool-pad">
+          <div class="card-header-row" style="margin-bottom:14px;">
+            <h2 class="t-h2" title="Simulasi Angsuran KPR (Format id-ID)">Simulasi Angsuran KPR</h2>
+            <span class="status-pill status-limited">Bunga 6,75%</span>
+          </div>
+
+          <div class="kpr-field">
+            <label class="t-label" for="kprPriceInput" title="Harga Properti (Rupiah)">Harga Properti (Rupiah)</label>
+            <div class="kpr-input-wrap">
+              <span class="kpr-prefix">Rp</span>
+              <input id="kprPriceInput" class="kpr-input" type="text" inputmode="numeric" value="4.250.000.000" aria-label="Harga Properti dalam Rupiah" />
+            </div>
+          </div>
+
+          <div class="kpr-field">
+            <div class="card-header-row">
+              <label class="t-label" for="kprDpRange" title="Uang Muka (DP)">Uang Muka (DP)</label>
+              <span id="kprDpLabel" class="t-caption" style="font-weight:700; color:var(--ink-h1);">20% (Rp 850.000.000)</span>
+            </div>
+            <input id="kprDpRange" class="kpr-range" type="range" min="15" max="50" step="5" value="20" />
+          </div>
+
+          <div class="kpr-field">
+            <span class="t-label" title="Tenor Pembiayaan">Tenor Pembiayaan</span>
+            <div class="tenor-pills" role="group" aria-label="Pilih tenor KPR">
+              <button class="tenor-btn" type="button" data-tenor="10">10 Tahun</button>
+              <button class="tenor-btn is-active" type="button" data-tenor="15">15 Tahun</button>
+              <button class="tenor-btn" type="button" data-tenor="20">20 Tahun</button>
+            </div>
+          </div>
+
+          <div class="kpr-result">
+            <div>
+              <span class="t-label" title="Estimasi Cicilan per Bulan">Estimasi Cicilan / Bulan</span>
+              <span class="t-caption" id="kprPrincipalLabel">Pokok KPR: Rp 3.400.000.000</span>
+            </div>
+            <div id="kprMonthlyOut" class="t-amount">Rp 30.086.912</div>
+          </div>
+          <p class="t-caption" style="margin:12px 0 0;">
+            Simulasi indikatif suku bunga tetap 6,75% p.a. Seluruh nominal terformat otomatis menggunakan standar <code>id-ID</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Masterplan & 4 Facilities -->
+    <section id="fasilitas" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="t-label" title="Masterplan 4,2 Ha &amp; Fasilitas Kawasan">Masterplan 4,2 Ha &amp; Fasilitas Kawasan</span>
+            <h2 class="t-section-h2">Tata Tapak &amp; Ekosistem Penghuni</h2>
+          </div>
+        </div>
+        <div class="card-24" style="padding:14px; margin-bottom:20px;">
+          <img src="../assets/arch/masterplan-estate.svg" alt="Masterplan Kawasan" width="1200" height="820" />
+        </div>
+        <div class="four-grid">
+          <article class="card-24">
+            <img src="../assets/arch/facility-clubhouse.svg" alt="Nawasena Clubhouse" width="900" height="600" />
+            <div class="mini-card-body">
+              <div class="card-header-row">
+                <h3 class="t-h2" title="Nawasena Clubhouse">Nawasena Clubhouse</h3>
+                <span class="status-pill status-available">1.200 m²</span>
+              </div>
+              <p class="t-caption" style="margin-top:6px;">Lounge privat penghuni dan ruang pertemuan tepi kolam.</p>
+            </div>
+          </article>
+          <article class="card-24">
+            <img src="../assets/arch/facility-botanical.svg" alt="Koridor Trembesi" width="900" height="600" />
+            <div class="mini-card-body">
+              <div class="card-header-row">
+                <h3 class="t-h2" title="Koridor Botani Trembesi">Koridor Botani Trembesi</h3>
+                <span class="status-pill status-available">48% RTH</span>
+              </div>
+              <p class="t-caption" style="margin-top:6px;">Jalur joging teduh dengan kanopi pohon dewasa.</p>
+            </div>
+          </article>
+          <article class="card-24">
+            <img src="../assets/arch/facility-wellness.svg" alt="Kolam Lap &amp; Yoga" width="900" height="600" />
+            <div class="mini-card-body">
+              <div class="card-header-row">
+                <h3 class="t-h2" title="Kolam Lap 25m &amp; Yoga">Kolam Lap 25m &amp; Yoga</h3>
+                <span class="status-pill status-limited">Wellness</span>
+              </div>
+              <p class="t-caption" style="margin-top:6px;">Kolam batu hijau Sukabumi dan paviliun yoga terbuka.</p>
+            </div>
+          </article>
+          <article class="card-24">
+            <img src="../assets/arch/facility-security.svg" alt="Gerbang RFID" width="900" height="600" />
+            <div class="mini-card-body">
+              <div class="card-header-row">
+                <h3 class="t-h2" title="One-Gate RFID 24 Jam">One-Gate RFID 24 Jam</h3>
+                <span class="status-pill status-available">24/7</span>
+              </div>
+              <p class="t-caption" style="margin-top:6px;">Sistem akses satu gerbang terintegrasi RFID dan CCTV.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Gallery Cards -->
+    <section id="galeri" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="t-label" title="Galeri Arsitektur &amp; Detail Ruang">Galeri Arsitektur &amp; Detail Ruang</span>
+            <h2 class="t-section-h2">Sorotan Visual Kemala Nawasena</h2>
+          </div>
+        </div>
+        <div class="four-grid">
+          <article class="card-24">
+            <img src="../assets/arch/gallery-courtyard.svg" alt="Inner Courtyard" width="960" height="720" />
+            <div class="mini-card-body">
+              <h3 class="t-h2" title="Inner Courtyard Garden">Inner Courtyard Garden</h3>
+              <span class="t-caption">Ventilasi silang &amp; taman tengah</span>
+            </div>
+          </article>
+          <article class="card-24">
+            <img src="../assets/arch/gallery-living.svg" alt="Living Pavilion" width="960" height="720" />
+            <div class="mini-card-body">
+              <h3 class="t-h2" title="Double-Height Living Pavilion">Double-Height Living Pavilion</h3>
+              <span class="t-caption">Plafon kayu jati coffer 6,4 meter</span>
+            </div>
+          </article>
+          <article class="card-24">
+            <img src="../assets/arch/gallery-facade.svg" alt="Material Travertin" width="960" height="720" />
+            <div class="mini-card-body">
+              <h3 class="t-h2" title="Travertin &amp; Jati Perhutani">Travertin &amp; Jati Perhutani</h3>
+              <span class="t-caption">Studi detail sambungan 10mm</span>
+            </div>
+          </article>
+          <article class="card-24">
+            <img src="../assets/arch/gallery-pavilion.svg" alt="Twilight Terrace" width="960" height="720" />
+            <div class="mini-card-body">
+              <h3 class="t-h2" title="Twilight Reflection Terrace">Twilight Reflection Terrace</h3>
+              <span class="t-caption">Teras makan malam di tepi kolam</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px; align-items:center;">
+      <div>
+        <strong style="color:var(--ink-h1);">PT Kemala Nawasena Propertindo</strong><br />
+        <span class="t-caption">Jl. Kemala Raya No. 18, Cilandak, Jakarta Selatan · NIB 0220108471923</span>
+      </div>
+      <span class="t-caption">Opsi C — Tropical Modernist Pavilion (pavilion)</span>
+    </div>
+  </footer>
+
+  <nav class="mobile-bottom-nav" aria-label="Navigasi Cepat Bawah">
+    <a href="#beranda">Beranda</a>
+    <a href="#klaster">Klaster</a>
+    <a href="#denah">Denah</a>
+    <a href="#kpr" class="is-primary">KPR</a>
+  </nav>
+
+  <script>
+    (function () {
+      var menuBtn = document.getElementById('menuBtnC');
+      var drawer = document.getElementById('mobileDrawerC');
+      if (menuBtn && drawer) {
+        menuBtn.addEventListener('click', function () {
+          var open = drawer.classList.toggle('is-open');
+          menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        drawer.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            drawer.classList.remove('is-open');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      /* Cluster Status Filter Pills */
+      var filterButtons = document.querySelectorAll('.filter-btn');
+      var clusterCards = document.querySelectorAll('.cluster-item');
+      filterButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = btn.getAttribute('data-filter');
+          filterButtons.forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          clusterCards.forEach(function (card) {
+            var st = card.getAttribute('data-status');
+            if (target === 'all' || st === target) {
+              card.classList.remove('is-hidden');
+            } else {
+              card.classList.add('is-hidden');
+            }
+          });
+        });
+      });
+
+      /* Floorplan Switcher */
+      var tab1 = document.getElementById('tabC1');
+      var tab2 = document.getElementById('tabC2');
+      var fpImg = document.getElementById('fpImgC');
+      var fpCap = document.getElementById('fpCaptionC');
+      function setFloor(n) {
+        if (n === 1) {
+          tab1.classList.add('is-active'); tab1.setAttribute('aria-selected', 'true');
+          tab2.classList.remove('is-active'); tab2.setAttribute('aria-selected', 'false');
+          fpImg.src = '../assets/arch/floorplan-lantai-1.svg';
+          fpImg.alt = 'Denah Lantai 1';
+          fpCap.textContent = 'Lantai 1: Carport 2 mobil, foyer, ruang tamu/makan terbuka, inner courtyard, pantry, dan area servis terpisah.';
+        } else {
+          tab2.classList.add('is-active'); tab2.setAttribute('aria-selected', 'true');
+          tab1.classList.remove('is-active'); tab1.setAttribute('aria-selected', 'false');
+          fpImg.src = '../assets/arch/floorplan-lantai-2.svg';
+          fpImg.alt = 'Denah Lantai 2';
+          fpCap.textContent = 'Lantai 2: Master Suite 6,0m × 4,8m, walk-in closet, 2 kamar anak, ruang studi, dan double-height void atrium.';
+        }
+      }
+      if (tab1 && tab2) {
+        tab1.addEventListener('click', function () { setFloor(1); });
+        tab2.addEventListener('click', function () { setFloor(2); });
+      }
+
+      /* Interactive id-ID Rupiah KPR Calculator */
+      var fmt = new Intl.NumberFormat('id-ID');
+      var priceInput = document.getElementById('kprPriceInput');
+      var dpRange = document.getElementById('kprDpRange');
+      var dpLabel = document.getElementById('kprDpLabel');
+      var principalLabel = document.getElementById('kprPrincipalLabel');
+      var monthlyOut = document.getElementById('kprMonthlyOut');
+      var tenorBtns = document.querySelectorAll('.tenor-btn');
+      var activeTenor = 15;
+
+      function parseDigits(str) {
+        var digits = String(str || '').replace(/[^\d]/g, '');
+        return digits ? parseInt(digits, 10) : 0;
+      }
+
+      function recalcKpr() {
+        var price = parseDigits(priceInput.value);
+        var dpPct = parseInt(dpRange.value, 10) || 20;
+        var dpAmount = Math.round(price * (dpPct / 100));
+        var principal = Math.max(0, price - dpAmount);
+        var monthlyRate = 0.0675 / 12;
+        var months = activeTenor * 12;
+        var monthly = 0;
+        if (principal > 0 && months > 0) {
+          var factor = Math.pow(1 + monthlyRate, months);
+          monthly = Math.round((principal * monthlyRate * factor) / (factor - 1));
+        }
+        dpLabel.textContent = dpPct + '% (Rp ' + fmt.format(dpAmount) + ')';
+        principalLabel.textContent = 'Pokok KPR: Rp ' + fmt.format(principal);
+        monthlyOut.textContent = 'Rp ' + fmt.format(monthly);
+      }
+
+      if (priceInput && dpRange) {
+        priceInput.addEventListener('input', function () {
+          var numeric = parseDigits(priceInput.value);
+          priceInput.value = numeric > 0 ? fmt.format(numeric) : '';
+          recalcKpr();
+        });
+        dpRange.addEventListener('input', recalcKpr);
+        tenorBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            tenorBtns.forEach(function (b) { b.classList.remove('is-active'); });
+            btn.classList.add('is-active');
+            activeTenor = parseInt(btn.getAttribute('data-tenor'), 10) || 15;
+            recalcKpr();
+          });
+        });
+        recalcKpr();
+      }
+    })();
+  </script>
+</body>
+</html>

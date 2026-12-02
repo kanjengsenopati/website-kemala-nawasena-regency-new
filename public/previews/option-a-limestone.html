@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opsi A: Warm Limestone Editorial — Kemala Nawasena Residence</title>
+  <style>
+    :root {
+      --bg-canvas: #F7F4EE;
+      --bg-surface: #EFEAE0;
+      --bg-card: #FAF8F4;
+      --ink-primary: #1C1917;
+      --ink-secondary: #44403C;
+      --accent-sage: #2F4F3E;
+      --accent-terra: #9A4D33;
+      --rule-stone: #D6CFC2;
+      --font-display: 'Cormorant Garamond', 'Palatino Linotype', 'Georgia', serif;
+      --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'Consolas', monospace;
+      --radius-frame: 2px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      letter-spacing: -0.015em;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    img, svg { display: block; max-width: 100%; height: auto; }
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding-inline: 24px;
+    }
+
+    /* Sticky Editorial Navbar */
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(247, 244, 238, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule-stone);
+    }
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+      height: 70px;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+    .hub-back {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-sage);
+      border: 1px solid var(--rule-stone);
+      background: var(--bg-card);
+      padding: 5px 10px;
+      border-radius: var(--radius-frame);
+      white-space: nowrap;
+    }
+    .hub-label-short { display: none; }
+    .wordmark {
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--ink-primary);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+    .nav-links a:hover { color: var(--accent-sage); }
+    .nav-cta {
+      padding: 9px 16px;
+      background: var(--accent-sage);
+      color: #F7F4EE;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: var(--radius-frame);
+      white-space: nowrap;
+    }
+    .menu-toggle {
+      display: none;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: var(--bg-card);
+      border: 1px solid var(--rule-stone);
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+    .mobile-drawer {
+      display: none;
+      border-top: 1px solid var(--rule-stone);
+      background: var(--bg-card);
+      padding: 16px 24px 20px;
+    }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer a {
+      display: block;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--rule-stone);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .mobile-drawer a:last-child { border-bottom: none; }
+
+    /* Section 01: Asymmetric 12-Col Hero */
+    .hero {
+      padding-block: 48px 56px;
+      border-bottom: 1px solid var(--rule-stone);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 32px;
+      align-items: center;
+    }
+    .hero-left { grid-column: span 7; min-width: 0; }
+    .hero-right { grid-column: span 5; min-width: 0; }
+    .eyebrow {
+      margin: 0 0 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--accent-terra);
+    }
+    .hero-h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 4.6vw, 4.1rem);
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+    }
+    .hero-sub {
+      margin: 18px 0 26px;
+      font-size: 16px;
+      color: var(--ink-secondary);
+      max-width: 58ch;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      padding: 12px 22px;
+      background: var(--ink-primary);
+      color: #F7F4EE;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: var(--radius-frame);
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      padding: 12px 22px;
+      border: 1px solid var(--ink-primary);
+      color: var(--ink-primary);
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: var(--radius-frame);
+    }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--rule-stone);
+      border-bottom: 1px solid var(--rule-stone);
+    }
+    .kpi-cell {
+      padding: 14px 12px 14px 0;
+      border-right: 1px solid var(--rule-stone);
+    }
+    .kpi-cell:last-child { border-right: none; }
+    .kpi-cell + .kpi-cell { padding-left: 14px; }
+    .kpi-val {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--ink-primary);
+    }
+    .kpi-lbl {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-top: 3px;
+    }
+    .plate-frame {
+      background: var(--bg-surface);
+      border: 1px solid var(--rule-stone);
+      padding: 12px;
+      border-radius: var(--radius-frame);
+    }
+    .plate-caption {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-terra);
+    }
+
+    /* Section 02: Philosophy & Architect */
+    .section {
+      padding-block: 58px;
+      border-bottom: 1px solid var(--rule-stone);
+    }
+    .section-alt { background: var(--bg-surface); }
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .sec-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 3vw, 2.55rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+    }
+    .philo-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 36px;
+    }
+    .dropcap::first-letter {
+      float: left;
+      font-family: var(--font-display);
+      font-size: 3.4rem;
+      line-height: 0.85;
+      padding-right: 10px;
+      padding-top: 4px;
+      font-weight: 700;
+      color: var(--accent-sage);
+    }
+    .quote-card {
+      background: var(--bg-card);
+      border: 1px solid var(--rule-stone);
+      border-left: 4px solid var(--accent-sage);
+      padding: 24px;
+    }
+    .quote-card blockquote {
+      margin: 0 0 14px;
+      font-family: var(--font-display);
+      font-size: 22px;
+      line-height: 1.35;
+      color: var(--ink-primary);
+    }
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .trust-badge {
+      padding: 6px 12px;
+      border: 1px solid var(--rule-stone);
+      background: var(--bg-card);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-sage);
+    }
+
+    /* Section 03: Clusters 2x2 & Interactive Floorplan */
+    .cluster-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin-bottom: 42px;
+    }
+    .cluster-card {
+      background: var(--bg-card);
+      border: 1px solid var(--rule-stone);
+      border-radius: var(--radius-frame);
+      overflow: hidden;
+      min-width: 0;
+    }
+    .cluster-img {
+      aspect-ratio: 3 / 2;
+      overflow: hidden;
+      border-bottom: 1px solid var(--rule-stone);
+    }
+    .cluster-img img { width: 100%; height: 100%; object-fit: cover; }
+    .cluster-body { padding: 20px; min-width: 0; }
+    .cluster-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+    .cluster-name {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      min-width: 0;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status-tag {
+      flex-shrink: 0;
+      white-space: nowrap;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border: 1px solid var(--accent-sage);
+      color: var(--accent-sage);
+      background: #E8F0EA;
+    }
+    .status-tag.limited { border-color: var(--accent-terra); color: var(--accent-terra); background: #F5EAE5; }
+    .status-tag.sold { border-color: #78716C; color: #44403C; background: #E7E5E4; }
+    .cluster-price {
+      margin: 10px 0 8px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent-sage);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .spec-strip {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--rule-stone);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    /* Interactive CAD Floorplan Viewer */
+    .fp-box {
+      background: var(--bg-card);
+      border: 1px solid var(--rule-stone);
+      padding: 24px;
+    }
+    .fp-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .fp-tab {
+      padding: 9px 16px;
+      border: 1px solid var(--rule-stone);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .fp-tab.is-active {
+      background: var(--accent-sage);
+      border-color: var(--accent-sage);
+      color: #F7F4EE;
+    }
+    .fp-viewer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.9fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .fp-canvas {
+      border: 1px solid var(--rule-stone);
+      background: #FAF8F3;
+      padding: 8px;
+    }
+    .fp-summary {
+      background: var(--bg-surface);
+      border: 1px solid var(--rule-stone);
+      padding: 18px;
+    }
+    .fp-summary h4 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: 20px;
+    }
+    .fp-summary ul {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    /* Masterplan & Facilities */
+    .fac-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 28px;
+    }
+    .fac-card {
+      background: var(--bg-card);
+      border: 1px solid var(--rule-stone);
+      overflow: hidden;
+      min-width: 0;
+    }
+    .fac-card img { aspect-ratio: 3 / 2; width: 100%; object-fit: cover; }
+    .fac-card-body { padding: 14px; min-width: 0; }
+    .fac-card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fac-card p { margin: 0; font-size: 13px; color: var(--ink-secondary); }
+
+    /* Gallery Mosaic & Footer Inquiry */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .gallery-card {
+      background: var(--bg-card);
+      border: 1px solid var(--rule-stone);
+      min-width: 0;
+    }
+    .gallery-card img { aspect-ratio: 4 / 3; width: 100%; object-fit: cover; }
+    .gallery-cap {
+      padding: 12px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .footer {
+      background: #22382C;
+      color: #F7F4EE;
+      padding-block: 48px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: 32px;
+      align-items: start;
+    }
+    .footer h2 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-size: 28px;
+    }
+    .footer p { margin: 0 0 10px; font-size: 14px; color: #E2DDD3; }
+    .inquiry-form {
+      background: #FAF8F4;
+      color: var(--ink-primary);
+      padding: 22px;
+      border-radius: var(--radius-frame);
+      display: grid;
+      gap: 12px;
+    }
+    .inquiry-form label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin-bottom: 4px;
+    }
+    .inquiry-form input, .inquiry-form select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--rule-stone);
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+    }
+    .submit-btn {
+      padding: 11px 18px;
+      background: var(--accent-terra);
+      color: #FFFFFF;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .toast {
+      display: none;
+      padding: 10px 12px;
+      background: #E8F0EA;
+      border: 1px solid var(--accent-sage);
+      color: var(--accent-sage);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .toast.is-visible { display: block; }
+
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+      .hero-left, .hero-right { grid-column: auto; min-width: 0; }
+      .philo-grid, .fp-viewer-grid, .footer-grid { grid-template-columns: 1fr; }
+      .fac-grid, .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 899px) {
+      .nav-links, .nav-cta { display: none; }
+      .menu-toggle { display: inline-flex; }
+      .hub-back { padding: 4px 8px; }
+      .hub-label-full { display: none; }
+      .hub-label-short { display: inline; }
+      .wordmark { font-size: 15px; }
+    }
+    @media (max-width: 640px) {
+      .container { padding-inline: 20px; }
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-cell { border-right: none; padding-left: 0 !important; border-bottom: 1px solid var(--rule-stone); }
+      .cluster-grid, .fac-grid, .gallery-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav-wrap">
+    <div class="container nav-bar">
+      <div class="brand-group">
+        <a class="hub-back" href="index.html"><span class="hub-label-full">← Hub Opsi</span><span class="hub-label-short">← Hub</span></a>
+        <span class="wordmark">KEMALA NAWASENA</span>
+      </div>
+      <nav class="nav-links" aria-label="Navigasi Opsi A">
+        <a href="#filosofi">Filosofi</a>
+        <a href="#klaster">Klaster</a>
+        <a href="#denah">Denah CAD</a>
+        <a href="#masterplan">Masterplan</a>
+        <a href="#galeri">Galeri</a>
+      </nav>
+      <a class="nav-cta" href="#kunjungan">Jadwalkan Survei</a>
+      <button id="menuBtnA" class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobileDrawerA" aria-label="Buka menu navigasi">☰</button>
+    </div>
+    <div id="mobileDrawerA" class="mobile-drawer" aria-label="Menu Seluler">
+      <a href="#filosofi">Filosofi &amp; Arsitek</a>
+      <a href="#klaster">Koleksi Klaster</a>
+      <a href="#denah">Denah Interaktif</a>
+      <a href="#masterplan">Masterplan &amp; Fasilitas</a>
+      <a href="#galeri">Galeri Arsitektur</a>
+      <a href="#kunjungan">Jadwalkan Survei Privat</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Section 01: Asymmetric 12-Col Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-left">
+          <p class="eyebrow">01 · KORIDOR CILANDAK — JAKARTA SELATAN</p>
+          <h1 class="hero-h1">Arsitektur Tropis yang Bernapas Bersama Alam.</h1>
+          <p class="hero-sub">
+            Enklave residensial berkepadatan rendah seluas 4,2 hektare persembahan PT Kemala Nawasena Propertindo. Dirancang dengan halaman dalam berpencahayaan alami, kisi jati Perhutani, dan 48% koridor botani Trembesi.
+          </p>
+          <div class="btn-row">
+            <a class="btn-primary" href="#klaster">Jelajahi Klaster</a>
+            <a class="btn-secondary" href="#denah">Lihat Denah CAD</a>
+          </div>
+          <div class="kpi-strip">
+            <div class="kpi-cell">
+              <div class="kpi-val">2016</div>
+              <div class="kpi-lbl">Berdiri Sejak</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-val">4,2 Ha</div>
+              <div class="kpi-lbl">Luas Kawasan</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-val">78 Unit</div>
+              <div class="kpi-lbl">Koleksi Privat</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-val">48%</div>
+              <div class="kpi-lbl">Ruang Terbuka Hijau</div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-right">
+          <figure class="plate-frame" style="margin:0;">
+            <img src="../assets/arch/hero-residence.svg" alt="Elevasi Paviliun Utama Kemala Nawasena Residence" width="1400" height="880" />
+            <figcaption class="plate-caption">
+              <span>PLATE 01 // PAVILIUN UTAMA</span>
+              <span>SKALA KONSEPTUAL</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 02: Philosophy & Principal Architect -->
+    <section id="filosofi" class="section section-alt">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <p class="eyebrow">02 · FILOSOFI &amp; REKAM JEJAK ARSITEKTUR</p>
+            <h2 class="sec-title">Keseimbangan Iklim Mikro, Privasi, &amp; Ketahanan Material</h2>
+          </div>
+        </div>
+        <div class="philo-grid">
+          <div>
+            <p class="dropcap">
+              Setiap kaveling di Kemala Nawasena Residence direncanakan untuk memaksimalkan ventilasi silang alami serta meredam panas matahari sore melalui orientasi bangunan Utara–Selatan dan kantilever atap sedalam 3,2 meter. Batu travertin, andesit Palimanan, dan kayu jati pilihan berpadu membentuk hunian yang menua dengan anggun di tengah hutan kota Jakarta Selatan.
+            </p>
+            <div class="trust-row">
+              <span class="trust-badge">SHM Pecah per Kaveling</span>
+              <span class="trust-badge">PBG &amp; SLF Resmi</span>
+              <span class="trust-badge">Utilitas Bawah Tanah</span>
+            </div>
+          </div>
+          <div class="quote-card">
+            <blockquote>
+              “Rumah tropis terbaik tidak menutup diri dari matahari dan hujan, melainkan merangkul keduanya melalui teras teduh, taman dalam, dan bayangan kisi kayu.”
+            </blockquote>
+            <strong>Ir. Aryo Bimantoro, IAI</strong><br />
+            <span style="font-size:13px; color: var(--ink-secondary);">Principal Architect · PT Kemala Nawasena Propertindo</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 03: Clusters 2x2 & Interactive CAD Floorplan -->
+    <section id="klaster" class="section">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <p class="eyebrow">03 · KOLEKSI KLASTER RESIDENSIAL</p>
+            <h2 class="sec-title">Empat Tipologi Hunian di Koridor Cilandak</h2>
+          </div>
+        </div>
+
+        <div class="cluster-grid">
+          <article class="cluster-card">
+            <div class="cluster-img"><img src="../assets/arch/cluster-kirana.svg" alt="Klaster Kirana" width="960" height="640" /></div>
+            <div class="cluster-body">
+              <div class="cluster-top">
+                <h3 class="cluster-name" title="Klaster Kirana — Tropical Contemporary">Klaster Kirana — Tropical Contemporary</h3>
+                <span class="status-tag">Tersedia</span>
+              </div>
+              <div class="cluster-price">Mulai Rp 4.250.000.000</div>
+              <p style="margin:0; font-size:14px; color:var(--ink-secondary);">Fasad travertin bersih dengan inner courtyard hijau dan carport 2 mobil.</p>
+              <div class="spec-strip">LT 144–180 m² · LB 165–210 m² · 3+1 Kamar Tidur</div>
+            </div>
+          </article>
+
+          <article class="cluster-card">
+            <div class="cluster-img"><img src="../assets/arch/cluster-swarnabhumi.svg" alt="Klaster Swarnabhumi" width="960" height="640" /></div>
+            <div class="cluster-body">
+              <div class="cluster-top">
+                <h3 class="cluster-name" title="Klaster Swarnabhumi — Estate Villa &amp; Pool">Klaster Swarnabhumi — Estate Villa &amp; Pool</h3>
+                <span class="status-tag limited">Unit Terbatas</span>
+              </div>
+              <div class="cluster-price">Mulai Rp 6.800.000.000</div>
+              <p style="margin:0; font-size:14px; color:var(--ink-secondary);">Vila batu alam tepi koridor botani lengkap dengan dek jati dan plunge pool privat.</p>
+              <div class="spec-strip">LT 240–320 m² · LB 285–360 m² · 4+1 Kamar Tidur</div>
+            </div>
+          </article>
+
+          <article class="cluster-card">
+            <div class="cluster-img"><img src="../assets/arch/cluster-mandala.svg" alt="Klaster Mandala" width="960" height="640" /></div>
+            <div class="cluster-body">
+              <div class="cluster-top">
+                <h3 class="cluster-name" title="Klaster Mandala — Executive Townhouse">Klaster Mandala — Executive Townhouse</h3>
+                <span class="status-tag">Tersedia</span>
+              </div>
+              <div class="cluster-price">Mulai Rp 3.450.000.000</div>
+              <p style="margin:0; font-size:14px; color:var(--ink-secondary);">Townhouse tiga lantai berkonsep loggia privat dan taman atap modular.</p>
+              <div class="spec-strip">LT 112 m² · LB 135 m² · 3 Kamar Tidur</div>
+            </div>
+          </article>
+
+          <article class="cluster-card">
+            <div class="cluster-img"><img src="../assets/arch/cluster-wisesa.svg" alt="Klaster Wisesa" width="960" height="640" /></div>
+            <div class="cluster-body">
+              <div class="cluster-top">
+                <h3 class="cluster-name" title="Klaster Wisesa — Koleksi Kavling Sudut">Klaster Wisesa — Koleksi Kavling Sudut</h3>
+                <span class="status-tag sold">Terjual Habis</span>
+              </div>
+              <div class="cluster-price">Mulai Rp 9.500.000.000</div>
+              <p style="margin:0; font-size:14px; color:var(--ink-secondary);">Mahakarya kaveling sudut dua muka Fase I dengan pilar batu kapur agung.</p>
+              <div class="spec-strip">LT 410 m² · LB 450 m² · 5+2 Kamar Tidur</div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Interactive Floorplan Viewer -->
+        <div id="denah" class="fp-box">
+          <p class="eyebrow" style="margin-bottom:6px;">PENAMPIL DENAH TEKNIS INTERAKTIF</p>
+          <div class="fp-tabs" role="tablist" aria-label="Pilih lantai denah">
+            <button id="tabL1" class="fp-tab is-active" type="button" role="tab" aria-selected="true">Lantai 01 — Area Sosial &amp; Courtyard</button>
+            <button id="tabL2" class="fp-tab" type="button" role="tab" aria-selected="false">Lantai 02 — Master Suite &amp; Void</button>
+          </div>
+          <div class="fp-viewer-grid">
+            <div class="fp-canvas">
+              <img id="fpImgA" src="../assets/arch/floorplan-lantai-1.svg" alt="Denah Lantai 01 Tipe Kirana Courtyard 210" width="1000" height="760" />
+            </div>
+            <aside class="fp-summary">
+              <h4 id="fpTitleA">Denah Lantai 01 — Area Sosial</h4>
+              <p id="fpDescA" style="margin:0; font-size:14px; color:var(--ink-secondary);">
+                Menghubungkan carport 2 mobil dan foyer langsung menuju ruang tamu terbuka, taman dalam (courtyard), pantry island, serta jalur servis terpisah.
+              </p>
+              <ul id="fpSpecsA">
+                <li>Dimensi Tapak: 10,0 m × 18,0 m (LT 180 m²)</li>
+                <li>Ruang Tamu &amp; Makan: 7,2 m × 5,8 m (Plafon 3,6 m)</li>
+                <li>Courtyard Taman Dalam + Kolam Refleksi: 3,5 m × 4,5 m</li>
+                <li>Area Servis Terpisah + Koridor Samping 1,1 m</li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 04: Masterplan & Facilities -->
+    <section id="masterplan" class="section section-alt">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <p class="eyebrow">04 · PETA TAPAK 4,2 HA &amp; FASILITAS EKOSISTEM</p>
+            <h2 class="sec-title">Masterplan Kawasan &amp; Ruang Komunal</h2>
+          </div>
+        </div>
+        <div class="plate-frame">
+          <img src="../assets/arch/masterplan-estate.svg" alt="Masterplan Kemala Nawasena Residence 4,2 Ha" width="1200" height="820" />
+        </div>
+        <div class="fac-grid">
+          <article class="fac-card">
+            <img src="../assets/arch/facility-clubhouse.svg" alt="Nawasena Private Clubhouse" width="900" height="600" />
+            <div class="fac-card-body">
+              <h3 title="Nawasena Private Clubhouse">Nawasena Private Clubhouse</h3>
+              <p>Paviliun privat penghuni 1.200 m² dengan lounge dan ruang pertemuan.</p>
+            </div>
+          </article>
+          <article class="fac-card">
+            <img src="../assets/arch/facility-botanical.svg" alt="Koridor Botani Trembesi" width="900" height="600" />
+            <div class="fac-card-body">
+              <h3 title="Koridor Botani Trembesi">Koridor Botani Trembesi</h3>
+              <p>48% ruang terbuka hijau dilengkapi lintasan joging permeabel.</p>
+            </div>
+          </article>
+          <article class="fac-card">
+            <img src="../assets/arch/facility-wellness.svg" alt="Kolam Renang Lap &amp; Yoga" width="900" height="600" />
+            <div class="fac-card-body">
+              <h3 title="Kolam Renang Lap 25m &amp; Yoga">Kolam Renang Lap 25m &amp; Yoga</h3>
+              <p>Kolam batu hijau Sukabumi dan paviliun yoga terbuka di tepi air.</p>
+            </div>
+          </article>
+          <article class="fac-card">
+            <img src="../assets/arch/facility-security.svg" alt="Gerbang RFID 24 Jam" width="900" height="600" />
+            <div class="fac-card-body">
+              <h3 title="One-Gate RFID &amp; Keamanan 24 Jam">One-Gate RFID &amp; Keamanan 24 Jam</h3>
+              <p>Akses satu pintu otomatis, pengawasan CCTV perimeter, dan patroli.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 05: Gallery Mosaic -->
+    <section id="galeri" class="section">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <p class="eyebrow">05 · GALERI ARSITEKTUR &amp; DETAIL MATERIAL</p>
+            <h2 class="sec-title">Kurasi Ruang Dalam &amp; Tekstur Alami</h2>
+          </div>
+        </div>
+        <div class="gallery-grid">
+          <figure class="gallery-card" style="margin:0;">
+            <img src="../assets/arch/gallery-courtyard.svg" alt="Inner Courtyard Garden" width="960" height="720" />
+            <figcaption class="gallery-cap" title="Inner Courtyard Garden">Inner Courtyard Garden</figcaption>
+          </figure>
+          <figure class="gallery-card" style="margin:0;">
+            <img src="../assets/arch/gallery-living.svg" alt="Double-Height Living Pavilion" width="960" height="720" />
+            <figcaption class="gallery-cap" title="Double-Height Living Pavilion">Double-Height Living Pavilion</figcaption>
+          </figure>
+          <figure class="gallery-card" style="margin:0;">
+            <img src="../assets/arch/gallery-facade.svg" alt="Studi Material Travertin &amp; Jati" width="960" height="720" />
+            <figcaption class="gallery-cap" title="Studi Material Travertin &amp; Jati">Studi Material Travertin &amp; Jati</figcaption>
+          </figure>
+          <figure class="gallery-card" style="margin:0;">
+            <img src="../assets/arch/gallery-pavilion.svg" alt="Twilight Reflection Terrace" width="960" height="720" />
+            <figcaption class="gallery-cap" title="Twilight Reflection Terrace">Twilight Reflection Terrace</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="kunjungan" class="footer">
+    <div class="container footer-grid">
+      <div>
+        <h2>Kunjungan Privat Marketing Gallery</h2>
+        <p>Jl. Kemala Raya No. 18, Cilandak – Kemang Selatan, Jakarta Selatan</p>
+        <p>Buka Setiap Hari · 09.00 – 18.00 WIB · (021) 7591-8840</p>
+        <p style="margin-top:20px; font-family:var(--font-mono); font-size:12px;">
+          © PT Kemala Nawasena Propertindo · NIB 0220108471923 · Opsi A (limestone)
+        </p>
+      </div>
+      <form id="inquiryFormA" class="inquiry-form">
+        <strong style="font-size:16px;">Jadwalkan Kunjungan Privat (Simulasi Preview)</strong>
+        <div>
+          <label for="namaA">Nama Lengkap</label>
+          <input id="namaA" type="text" required placeholder="Contoh: Hendra Wijaya" />
+        </div>
+        <div>
+          <label for="telpA">Nomor WhatsApp</label>
+          <input id="telpA" type="text" required placeholder="0812-8890-4410" />
+        </div>
+        <div>
+          <label for="klasterA">Klaster Minat</label>
+          <select id="klasterA">
+            <option>Klaster Kirana (Mulai Rp 4.250.000.000)</option>
+            <option>Klaster Swarnabhumi (Mulai Rp 6.800.000.000)</option>
+            <option>Klaster Mandala (Mulai Rp 3.450.000.000)</option>
+          </select>
+        </div>
+        <button class="submit-btn" type="submit">Kirim Permintaan Kunjungan</button>
+        <div id="toastA" class="toast" role="status">Terima kasih. Tim Private Concierge Kemala Nawasena telah mencatat jadwal pratinjau Anda.</div>
+      </form>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var menuBtn = document.getElementById('menuBtnA');
+      var drawer = document.getElementById('mobileDrawerA');
+      if (menuBtn && drawer) {
+        menuBtn.addEventListener('click', function () {
+          var open = drawer.classList.toggle('is-open');
+          menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        drawer.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            drawer.classList.remove('is-open');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      var tabL1 = document.getElementById('tabL1');
+      var tabL2 = document.getElementById('tabL2');
+      var fpImg = document.getElementById('fpImgA');
+      var fpTitle = document.getElementById('fpTitleA');
+      var fpDesc = document.getElementById('fpDescA');
+      var fpSpecs = document.getElementById('fpSpecsA');
+
+      function setFloor(floor) {
+        if (floor === 1) {
+          tabL1.classList.add('is-active');
+          tabL1.setAttribute('aria-selected', 'true');
+          tabL2.classList.remove('is-active');
+          tabL2.setAttribute('aria-selected', 'false');
+          fpImg.src = '../assets/arch/floorplan-lantai-1.svg';
+          fpImg.alt = 'Denah Lantai 01 Tipe Kirana Courtyard 210';
+          fpTitle.textContent = 'Denah Lantai 01 — Area Sosial';
+          fpDesc.textContent = 'Menghubungkan carport 2 mobil dan foyer langsung menuju ruang tamu terbuka, taman dalam (courtyard), pantry island, serta jalur servis terpisah.';
+          fpSpecs.innerHTML = '<li>Dimensi Tapak: 10,0 m × 18,0 m (LT 180 m²)</li><li>Ruang Tamu &amp; Makan: 7,2 m × 5,8 m (Plafon 3,6 m)</li><li>Courtyard Taman Dalam + Kolam Refleksi: 3,5 m × 4,5 m</li><li>Area Servis Terpisah + Koridor Samping 1,1 m</li>';
+        } else {
+          tabL2.classList.add('is-active');
+          tabL2.setAttribute('aria-selected', 'true');
+          tabL1.classList.remove('is-active');
+          tabL1.setAttribute('aria-selected', 'false');
+          fpImg.src = '../assets/arch/floorplan-lantai-2.svg';
+          fpImg.alt = 'Denah Lantai 02 Area Privat dan Master Suite';
+          fpTitle.textContent = 'Denah Lantai 02 — Area Privat & Master Suite';
+          fpDesc.textContent = 'Zona istirahat keluarga yang tenang dengan Master Suite menghadap kisi jati depan, walk-in closet, dua kamar tidur anak, dan void atrium ganda.';
+          fpSpecs.innerHTML = '<li>Master Suite Utama: 6,0 m × 4,8 m + Balkon Depan</li><li>Walk-In Closet &amp; Master En-Suite (Bathtub + Shower)</li><li>2 Kamar Tidur Anak (3,8 m × 4,0 m) + Ruang Studi</li><li>Double-Height Void Atrium ke Courtyard Lantai 1</li>';
+        }
+      }
+      if (tabL1 && tabL2) {
+        tabL1.addEventListener('click', function () { setFloor(1); });
+        tabL2.addEventListener('click', function () { setFloor(2); });
+      }
+
+      var form = document.getElementById('inquiryFormA');
+      var toast = document.getElementById('toastA');
+      if (form && toast) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          toast.classList.add('is-visible');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

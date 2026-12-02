@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" width="1200" height="820" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title-mp desc-mp">
+  <title id="title-mp">Peta Tapak Kawasan — Kemala Nawasena Residence (4,2 Ha)</title>
+  <desc id="desc-mp">Siteplan masterplan Kemala Nawasena Residence seluas 4,2 hektare dengan 78 unit dalam 4 zona klaster, 48 persen ruang terbuka hijau, koridor Trembesi, clubhouse, dan gerbang RFID.</desc>
+  <defs>
+    <pattern id="soldHatch" width="10" height="10" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="#EADAD3"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#9A4D33" stroke-width="1.5"/>
+    </pattern>
+    <style>
+      .mp-h { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #1C1917; }
+      .mp-s { font-family: 'Consolas', monospace; font-size: 10px; fill: #3E3A36; }
+      .mp-zone { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 11px; font-weight: 700; fill: #1C1917; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="820" fill="#F5F2EB"/>
+
+  <!-- Surrounding Street & Green Buffer -->
+  <rect x="0" y="705" width="1200" height="55" fill="#D9D3C7"/>
+  <text x="260" y="738" class="mp-h">JL. KEMALA RAYA — KORIDOR CILANDAK SELATAN</text>
+
+  <!-- Estate Boundary 4.2 Ha -->
+  <polygon points="75,65 1115,65 1135,685 65,685" fill="#E8EFE9" stroke="#1C1917" stroke-width="2.5" stroke-dasharray="12 4 3 4"/>
+
+  <!-- Central Botanical Corridor & Jogging Track (48% RTH) -->
+  <g id="layer-green-corridor">
+    <path d="M90 365 C280 315 520 420 790 355 C950 320 1040 340 1110 385 L1110 470 C950 430 740 465 510 495 C290 520 170 460 90 450 Z" fill="#D5E4D8"/>
+    <path d="M120 410 C310 355 540 455 810 390 C940 360 1030 375 1090 425" fill="none" stroke="#8B5E3C" stroke-width="3" stroke-dasharray="7 5"/>
+    <!-- Trembesi Canopy Circles -->
+    <g fill="#2F4F3E" opacity="0.72">
+      <circle cx="135" cy="395" r="24"/><circle cx="245" cy="378" r="20"/><circle cx="380" cy="402" r="26"/>
+      <circle cx="695" cy="408" r="24"/><circle cx="845" cy="372" r="28"/><circle cx="1015" cy="405" r="22"/>
+      <circle cx="1065" cy="115" r="22"/><circle cx="120" cy="120" r="24"/><circle cx="1075" cy="635" r="22"/>
+    </g>
+    <g fill="#4D7C5F" opacity="0.65">
+      <circle cx="185" cy="422" r="16"/><circle cx="315" cy="368" r="15"/><circle cx="765" cy="430" r="18"/><circle cx="930" cy="395" r="19"/>
+    </g>
+  </g>
+
+  <!-- Road Network (9m Main Boulevard & 7m Cluster Loops) -->
+  <g id="layer-road-network" fill="none" stroke="#D6D1C7" stroke-linecap="round">
+    <path d="M585 705 L585 115" stroke-width="26"/>
+    <path d="M120 225 L1060 225" stroke-width="18"/>
+    <path d="M120 555 L1060 555" stroke-width="18"/>
+    <circle cx="585" cy="555" r="34" fill="#D6D1C7" stroke="#9C9589" stroke-width="2"/>
+    <circle cx="585" cy="555" r="16" fill="#2F4F3E"/>
+  </g>
+
+  <!-- Zone C: Klaster Mandala (Northwest, 28 Townhouse Plots) -->
+  <g id="zone-c">
+    <rect x="115" y="95" width="420" height="190" rx="8" fill="#E2E8F0" fill-opacity="0.75" stroke="#334155" stroke-width="1.6"/>
+    <g fill="#CBD5E1" stroke="#334155" stroke-width="1">
+      <rect x="135" y="115" width="24" height="46"/><rect x="163" y="115" width="24" height="46"/><rect x="191" y="115" width="24" height="46"/><rect x="219" y="115" width="24" height="46"/>
+      <rect x="247" y="115" width="24" height="46"/><rect x="275" y="115" width="24" height="46"/><rect x="303" y="115" width="24" height="46"/><rect x="331" y="115" width="24" height="46"/>
+      <rect x="359" y="115" width="24" height="46"/><rect x="387" y="115" width="24" height="46"/><rect x="415" y="115" width="24" height="46"/><rect x="443" y="115" width="24" height="46"/>
+      <rect x="471" y="115" width="24" height="46"/><rect x="499" y="115" width="24" height="46"/>
+      <rect x="135" y="236" width="24" height="36"/><rect x="163" y="236" width="24" height="36"/><rect x="191" y="236" width="24" height="36"/><rect x="219" y="236" width="24" height="36"/>
+      <rect x="247" y="236" width="24" height="36"/><rect x="275" y="236" width="24" height="36"/><rect x="303" y="236" width="24" height="36"/><rect x="331" y="236" width="24" height="36"/>
+    </g>
+    <text x="135" y="186" class="mp-zone">ZONA C — KLASTER MANDALA (28 UNIT TOWNHOUSE)</text>
+  </g>
+
+  <!-- Zone A: Klaster Kirana (Northeast, 24 Plots) -->
+  <g id="zone-a">
+    <rect x="635" y="95" width="440" height="205" rx="8" fill="#DDE9E0" fill-opacity="0.78" stroke="#2F4F3E" stroke-width="1.6"/>
+    <g fill="#C7D6CC" stroke="#2F4F3E" stroke-width="1.1">
+      <rect x="655" y="115" width="38" height="52"/><rect x="699" y="115" width="38" height="52"/><rect x="743" y="115" width="38" height="52"/><rect x="787" y="115" width="38" height="52"/>
+      <rect x="831" y="115" width="38" height="52"/><rect x="875" y="115" width="38" height="52"/><rect x="919" y="115" width="38" height="52"/><rect x="963" y="115" width="38" height="52"/>
+      <rect x="655" y="238" width="38" height="48"/><rect x="699" y="238" width="38" height="48"/><rect x="743" y="238" width="38" height="48"/><rect x="787" y="238" width="38" height="48"/>
+      <rect x="831" y="238" width="38" height="48"/><rect x="875" y="238" width="38" height="48"/>
+    </g>
+    <text x="655" y="192" class="mp-zone">ZONA A — KLASTER KIRANA (24 UNIT · TERSEDIA)</text>
+  </g>
+
+  <!-- Zone D: Klaster Wisesa (Southwest, 12 Corner Plots - Sold Out) -->
+  <g id="zone-d">
+    <rect x="115" y="485" width="390" height="175" rx="8" fill="url(#soldHatch)" stroke="#9A4D33" stroke-width="1.8"/>
+    <g fill="#E6CEC4" stroke="#9A4D33" stroke-width="1.1">
+      <rect x="135" y="505" width="48" height="42"/><rect x="191" y="505" width="48" height="42"/><rect x="247" y="505" width="48" height="42"/><rect x="303" y="505" width="48" height="42"/>
+      <rect x="135" y="582" width="48" height="55"/><rect x="191" y="582" width="48" height="55"/><rect x="247" y="582" width="48" height="55"/><rect x="303" y="582" width="48" height="55"/>
+    </g>
+    <rect x="366" y="505" width="120" height="24" rx="4" fill="#9A4D33"/>
+    <text x="426" y="521" fill="#FFFFFF" font-family="Consolas, monospace" font-size="10" font-weight="bold" text-anchor="middle">SOLD OUT</text>
+    <text x="135" y="572" class="mp-zone">ZONA D — KLASTER WISESA (12 UNIT)</text>
+  </g>
+
+  <!-- Zone B: Klaster Swarnabhumi (Southeast, 14 Large Waterfront Estate Plots) -->
+  <g id="zone-b">
+    <rect x="655" y="475" width="420" height="185" rx="8" fill="#EDE4D7" fill-opacity="0.85" stroke="#8B5E3C" stroke-width="1.8"/>
+    <g fill="#DFD3C3" stroke="#8B5E3C" stroke-width="1.2">
+      <rect x="675" y="492" width="54" height="52"/><rect x="737" y="492" width="54" height="52"/><rect x="799" y="492" width="54" height="52"/><rect x="861" y="492" width="54" height="52"/><rect x="923" y="492" width="54" height="52"/>
+      <rect x="675" y="588" width="54" height="54"/><rect x="737" y="588" width="54" height="54"/><rect x="799" y="588" width="54" height="54"/><rect x="861" y="588" width="54" height="54"/>
+    </g>
+    <text x="675" y="572" class="mp-zone">ZONA B — KLASTER SWARNABHUMI (14 UNIT · TERBATAS)</text>
+  </g>
+
+  <!-- Landmarks: Clubhouse, Gate, Solar Hub -->
+  <g id="layer-landmarks">
+    <!-- Clubhouse & Pool -->
+    <rect x="445" y="348" width="175" height="94" rx="6" fill="#FAF7F2" stroke="#1C1917" stroke-width="2"/>
+    <rect x="458" y="362" width="84" height="46" fill="#1F4E46"/>
+    <text x="532" y="428" class="mp-zone" text-anchor="middle">NAWASENA CLUBHOUSE</text>
+    <!-- Main RFID Gate -->
+    <rect x="520" y="662" width="130" height="32" rx="4" fill="#1C1917"/>
+    <text x="585" y="682" fill="#F5F3EE" font-family="Consolas, monospace" font-size="10" text-anchor="middle">GERBANG RFID 24J</text>
+    <!-- Solar Utility Hub -->
+    <rect x="550" y="84" width="70" height="28" rx="4" fill="#334155"/>
+    <text x="585" y="102" fill="#FFFFFF" font-family="Consolas, monospace" font-size="9" text-anchor="middle">SOLAR HUB</text>
+  </g>
+
+  <!-- Compass Rose Top-Left & Legend Top-Right -->
+  <g transform="translate(108,105)">
+    <circle cx="0" cy="0" r="22" fill="#FFFFFF" stroke="#1C1917" stroke-width="1.2"/>
+    <polygon points="0,-16 6,6 0,2 -6,6" fill="#1C1917"/>
+    <text x="0" y="-26" class="mp-zone" text-anchor="middle">U</text>
+  </g>
+  <rect x="920" y="82" width="185" height="118" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#1C1917" stroke-width="1.2"/>
+  <text x="934" y="101" class="mp-zone">LEGENDA TAPAK</text>
+  <rect x="934" y="112" width="14" height="10" fill="#C7D6CC" stroke="#2F4F3E"/><text x="955" y="121" class="mp-s">Zona A: Kirana</text>
+  <rect x="934" y="130" width="14" height="10" fill="#DFD3C3" stroke="#8B5E3C"/><text x="955" y="139" class="mp-s">Zona B: Swarnabhumi</text>
+  <rect x="934" y="148" width="14" height="10" fill="#CBD5E1" stroke="#334155"/><text x="955" y="157" class="mp-s">Zona C: Mandala</text>
+  <rect x="934" y="166" width="14" height="10" fill="url(#soldHatch)" stroke="#9A4D33"/><text x="955" y="175" class="mp-s">Zona D: Wisesa</text>
+  <line x1="934" y1="188" x2="948" y2="188" stroke="#8B5E3C" stroke-width="2.5" stroke-dasharray="4 2"/><text x="955" y="191" class="mp-s">Jalur Jogging &amp; RTH 48%</text>
+
+  <!-- Bottom Title & Scale Bar -->
+  <rect x="65" y="768" width="1070" height="40" fill="#FFFFFF" stroke="#1C1917" stroke-width="1.2"/>
+  <text x="84" y="793" class="mp-h">PETA TAPAK KAWASAN — KEMALA NAWASENA RESIDENCE | LUAS 4,2 HA · 78 UNIT · 48% RTH</text>
+  <g transform="translate(960,782)">
+    <rect x="0" y="6" width="30" height="5" fill="#1C1917"/>
+    <rect x="30" y="6" width="30" height="5" fill="#FFFFFF" stroke="#1C1917"/>
+    <rect x="60" y="6" width="60" height="5" fill="#1C1917"/>
+    <text x="0" y="2" class="mp-s">0</text><text x="30" y="2" class="mp-s">25</text><text x="60" y="2" class="mp-s">50</text><text x="115" y="2" class="mp-s">100 m</text>
+  </g>
+</svg>

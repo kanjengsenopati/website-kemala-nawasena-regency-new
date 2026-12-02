@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hub Pratinjau Desain — Kemala Nawasena Residence</title>
+  <script>
+    if (location.pathname === '/previews') {
+      location.replace('/previews/index.html' + location.search + location.hash);
+    }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: #F4F2ED;
+      color: #1C1917;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      letter-spacing: -0.015em;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    img, svg { display: block; max-width: 100%; height: auto; }
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding-inline: 20px;
+    }
+
+    /* Header Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(244, 242, 237, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #DDD8CE;
+    }
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-block: 14px;
+    }
+    .brand-eyebrow {
+      font-family: 'Consolas', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #1C1917;
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid #C9C1B2;
+      background: #FFFFFF;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .chip-accent {
+      background: #1C1917;
+      border-color: #1C1917;
+      color: #F7F4EE;
+    }
+
+    /* Intro Banner */
+    .intro {
+      padding-block: 42px 28px;
+      border-bottom: 1px solid #DDD8CE;
+    }
+    .intro-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 28px;
+      align-items: end;
+    }
+    .overline {
+      margin: 0 0 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: -0.015em;
+      color: #2F4F3E;
+    }
+    .hero-h1 {
+      margin: 0;
+      font-family: 'Cormorant Garamond', 'Georgia', serif;
+      font-size: clamp(2rem, 3.8vw, 3.1rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: #1C1917;
+    }
+    .intro-copy {
+      margin: 14px 0 0;
+      font-size: 15px;
+      color: #44403C;
+      max-width: 65ch;
+    }
+    .preset-box {
+      background: #FFFFFF;
+      border: 1px solid #DDD8CE;
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .preset-box strong {
+      display: block;
+      font-size: 13px;
+      color: #1C1917;
+      margin-bottom: 6px;
+    }
+    .preset-box p {
+      margin: 0;
+      font-size: 13px;
+      color: #475569;
+    }
+    .code-tag {
+      font-family: 'Consolas', monospace;
+      font-size: 12px;
+      background: #EFEAE0;
+      color: #1C1917;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* 3-Column Option Cards Grid */
+    .options-section {
+      padding-block: 36px 44px;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .option-card {
+      background: #FFFFFF;
+      border: 1px solid #DDD8CE;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 6px 24px rgba(28, 25, 23, 0.04);
+    }
+    .option-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 34px rgba(28, 25, 23, 0.08);
+    }
+    .preview-frame {
+      padding: 16px;
+      border-bottom: 1px solid #E7E2D8;
+    }
+    .frame-a { background: #F7F4EE; }
+    .frame-b { background: #111214; border-bottom-color: #2C2F36; }
+    .frame-c { background: #FAFAFA; }
+
+    .frame-shot {
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      position: relative;
+    }
+    .frame-a .frame-shot { border-radius: 2px; border: 1px solid #D6CFC2; }
+    .frame-b .frame-shot { border-radius: 4px; border: 1px solid #C5A059; }
+    .frame-c .frame-shot { border-radius: 24px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08); }
+    .frame-shot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .frame-badge {
+      display: inline-block;
+      margin-bottom: 10px;
+      font-family: 'Consolas', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 4px;
+    }
+    .frame-a .frame-badge { background: #EFEAE0; color: #2F4F3E; }
+    .frame-b .frame-badge { background: #1B1D21; color: #C5A059; border: 1px solid rgba(197, 160, 89, 0.45); }
+    .frame-c .frame-badge { background: #ECFDF5; color: #047857; border-radius: 999px; }
+
+    .card-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+      min-width: 0;
+    }
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #0F172A;
+      min-width: 0;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .preset-pill {
+      flex-shrink: 0;
+      white-space: nowrap;
+      font-family: 'Consolas', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      background: #F1F5F9;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .swatch {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'Consolas', monospace;
+      font-size: 11px;
+      color: #334155;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+      padding: 3px 6px;
+    }
+    .swatch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid rgba(15, 23, 42, 0.2);
+      flex-shrink: 0;
+    }
+    .specimen {
+      font-size: 13px;
+      color: #334155;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #F8F6F2;
+      border: 1px solid #E7E2D8;
+    }
+    .specimen span {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #475569;
+      margin-bottom: 3px;
+    }
+    .philosophy {
+      margin: 0;
+      font-size: 14px;
+      color: #334155;
+      flex: 1;
+    }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      transition: opacity 0.15s ease;
+    }
+    .cta-btn:hover { opacity: 0.9; }
+    .cta-a { background: #2F4F3E; color: #F7F4EE; }
+    .cta-b { background: #111214; color: #C5A059; border: 1px solid #C5A059; }
+    .cta-c { background: #2563EB; color: #FFFFFF; }
+
+    /* Side-by-Side Comparison Matrix */
+    .matrix-section {
+      padding-bottom: 48px;
+    }
+    .section-h2 {
+      margin: 0 0 16px;
+      font-family: 'Cormorant Garamond', 'Georgia', serif;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #1C1917;
+    }
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      background: #FFFFFF;
+      border: 1px solid #DDD8CE;
+      border-radius: 14px;
+    }
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13.5px;
+    }
+    th, td {
+      padding: 13px 16px;
+      border-bottom: 1px solid #ECE7DD;
+      vertical-align: top;
+      color: #334155;
+    }
+    th {
+      background: #FAF8F4;
+      color: #0F172A;
+      font-weight: 700;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Footer Checklist */
+    .footer-checklist {
+      border-top: 1px solid #DDD8CE;
+      background: #ECE7DD;
+      padding-block: 28px 36px;
+    }
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .checklist-grid h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: #1C1917;
+    }
+    .checklist-grid ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: #44403C;
+    }
+    .legal-note {
+      font-size: 13px;
+      color: #44403C;
+      background: #FAF8F4;
+      border: 1px solid #D6CFC2;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    @media (max-width: 1023px) {
+      .options-grid { grid-template-columns: 1fr; }
+      .intro-grid, .checklist-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-eyebrow">KEMALA NAWASENA RESIDENCE // PRATINJAU ARAH VISUAL (R1)</div>
+      <div class="chip-row">
+        <span class="chip chip-accent">3 Opsi Desain Independen</span>
+        <span class="chip">Desktop 1440×900</span>
+        <span class="chip">Mobile 390×844</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div class="container intro-grid">
+        <div>
+          <p class="overline">PT Kemala Nawasena Propertindo · Kurasi Purwarupa Stakeholder</p>
+          <h1 class="hero-h1">Tiga Arah Visual Independen untuk Kemala Nawasena Residence</h1>
+          <p class="intro-copy">
+            Setiap opsi di bawah ini dirancang secara menyeluruh dengan karakter editorial, palet warna, pasangan tipografi, dan komposisi ruang yang berbeda untuk dipresentasikan kepada pemangku kepentingan sebelum penetapan tema final pada aplikasi web dinamis Laravel + SQLite + React.
+          </p>
+        </div>
+        <div class="preset-box">
+          <strong>Integrasi Langsung ke Admin Panel CMS</strong>
+          <p>
+            Ketiga arah desain di hub ini dipetakan langsung ke kolom <span class="code-tag">active_theme_preset</span> pada tabel SQLite <span class="code-tag">company_profiles</span> (<span class="code-tag">limestone</span> | <span class="code-tag">noir</span> | <span class="code-tag">pavilion</span>) sehingga dapat diaktifkan sewaktu-waktu melalui Admin Panel.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="options-section">
+      <div class="container options-grid">
+        <!-- Option A -->
+        <article class="option-card">
+          <div class="preview-frame frame-a">
+            <span class="frame-badge">01 · LIMESTONE EDITORIAL</span>
+            <div class="frame-shot">
+              <img src="../assets/arch/hero-residence.svg" alt="Pratinjau Opsi A Warm Limestone Editorial" width="1400" height="880" />
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row">
+              <h2 class="card-title" title="Opsi A — Warm Limestone &amp; Botanical Editorial">Opsi A — Warm Limestone &amp; Botanical Editorial</h2>
+              <span class="preset-pill">limestone</span>
+            </div>
+            <div class="swatches" aria-label="Palet warna Opsi A">
+              <span class="swatch"><span class="swatch-dot" style="background:#F7F4EE"></span>#F7F4EE</span>
+              <span class="swatch"><span class="swatch-dot" style="background:#EFEAE0"></span>#EFEAE0</span>
+              <span class="swatch"><span class="swatch-dot" style="background:#1C1917"></span>#1C1917</span>
+              <span class="swatch"><span class="swatch-dot" style="background:#2F4F3E"></span>#2F4F3E</span>
+              <span class="swatch"><span class="swatch-dot" style="background:#9A4D33"></span>#9A4D33</span>
+            </div>
+            <div class="specimen">
+              <span>Pasangan Tipografi</span>
+              <strong style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 16px;">Cormorant Garamond</strong> + Plus Jakarta Sans
+            </div>
+            <p class="philosophy">
+              Monograf arsitektur bernuansa batu kapur hangat — ideal untuk penekanan heritage, ketenangan resor privat, dan narasi desain Principal Architect.
+            </p>
+            <a class="cta-btn cta-a" href="option-a-limestone.html">Buka Pratinjau Opsi A →</a>
+          </div>
+        </article>
+
+        <!-- Option B -->
+        <article class="option-card">
+          <div class="preview-frame frame-b">
+            <span class="frame-badge">02 · NOIR MONOLITH &amp; BRASS</span>
+            <div class="frame-shot">
+              <img src="../assets/arch/gallery-pavilion.svg" alt="Pratinjau Opsi B Noir Monolith dan Brushed Brass" width="960" height="720" />
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row">
+              <h2 class="card-title" title="Opsi B — Noir Monolith &amp; Brushed Brass">Opsi B — Noir Monolith &amp; Brushed Brass</h2>
+              <span class="preset-pill">noir</span>
+            </div>
+            <div class="swatches" aria-label="Palet warna Opsi B">
+              <span class="swatch"><span class="swatch-dot" style="background:#111214"></span>#111214</span>
+              <span class="swatch"><span class="swatch-dot" style="background:#1B1D21"></span>#1B1D21</span>
+              <span class="swatch"><span class="swatch-dot" style="background:#F5F3EE"></span>#F5F3EE</span>
+              <span class="swatch"><span class="swatch-dot" style="background:#CBD5E1"></span>#CBD5E1</span>
+              <span class="swatch"><span class="swatch-dot" style="background:#C5A059"></span>#C5A059</span>
+            </div>
+            <div class="specimen">
+              <span>Pasangan Tipografi</span>
+              <strong style="font-family: 'Bodoni Moda', Didot, Georgia, serif; font-size: 16px;">Bodoni Moda</strong> + DM Sans
+            </div>
+            <p class="philosophy">
+              Galeri malam kontras tinggi dengan aksen kuningan sikat — ideal untuk presentasi flagship ultra-eksklusif dan segmen investor privat.
+            </p>
+            <a class="cta-btn cta-b" href="option-b-noir-monolith.html">Buka Pratinjau Opsi B →</a>
+          </div>
+        </article>
+
+        <!-- Option C -->
+        <article class="option-card">
+          <div class="preview-frame frame-c">
+            <span class="frame-badge">03 · TROPICAL PAVILION</span>
+            <div class="frame-shot">
+              <img src="../assets/arch/cluster-kirana.svg" alt="Pratinjau Opsi C Tropical Modernist Pavilion" width="960" height="640" />
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row">
+              <h2 class="card-title" title="Opsi C — Tropical Modernist Pavilion">Opsi C — Tropical Modernist Pavilion</h2>
+              <span class="preset-pill">pavilion</span>
+            </div>
+            <div class="swatches" aria-label="Palet warna Opsi C">
+              <span class="swatch"><span class="swatch-dot" style="background:#FAFAFA"></span>#FAFAFA</span>
+              <span class="swatch"><span class="swatch-dot" style="background:#F1F5F9"></span>#F1F5F9</span>
+              <span class="swatch"><span class="swatch-dot" style="background:#0F172A"></span>#0F172A</span>
+              <span class="swatch"><span class="swatch-dot" style="background:#047857"></span>#047857</span>
+              <span class="swatch"><span class="swatch-dot" style="background:#2563EB"></span>#2563EB</span>
+            </div>
+            <div class="specimen">
+              <span>Pasangan Tipografi</span>
+              <strong style="font-family: 'Fraunces', Georgia, serif; font-size: 16px;">Fraunces</strong> + Plus Jakarta Sans + Mono
+            </div>
+            <p class="philosophy">
+              Presisi modular 24px beraksen zamrud dan metrik terstruktur — ideal untuk keterbacaan katalog klaster, filter status, dan simulasi KPR langsung.
+            </p>
+            <a class="cta-btn cta-c" href="option-c-tropical-pavilion.html">Buka Pratinjau Opsi C →</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="matrix-section">
+      <div class="container">
+        <h2 class="section-h2">Matriks Perbandingan Arah Desain</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Dimensi Evaluasi</th>
+                <th>Opsi A · Warm Limestone Editorial</th>
+                <th>Opsi B · Noir Monolith &amp; Brushed Brass</th>
+                <th>Opsi C · Tropical Modernist Pavilion</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Persona Merek</strong></td>
+                <td>Monograf arsitektur &amp; galeri batu alam hangat</td>
+                <td>Atelier malam galeri privat &amp; kolektor properti</td>
+                <td>Studio modernis tropis berstandar keterukuran tinggi</td>
+              </tr>
+              <tr>
+                <td><strong>Polaritas Permukaan</strong></td>
+                <td>Terang hangat (<em>Alabaster #F7F4EE</em>)</td>
+                <td>Gelap obsidian (<em>#111214</em> &amp; <em>#1B1D21</em>)</td>
+                <td>Terang bersih (<em>Gallery White #FAFAFA</em> &amp; kartu putih)</td>
+              </tr>
+              <tr>
+                <td><strong>Geometri &amp; Elevasi</strong></td>
+                <td>Bingkai tajam <code>2px</code>, garis batu <code>1px #D6CFC2</code></td>
+                <td>Bingkai <code>4px</code>, garis kuningan sikat <code>#C5A059</code></td>
+                <td>Kartu mutlak <code>24px</code>, bayangan <code>0 8px 30px rgba(0,0,0,0.04)</code> tanpa border</td>
+              </tr>
+              <tr>
+                <td><strong>Penyajian Denah CAD</strong></td>
+                <td>Langsung di atas vellum hangat dengan tab Lantai 1 &amp; 2</td>
+                <td>Lampu sorot galeri dengan mat gading <code>#F5F3EE</code> agar garis CAD 100% terbaca</td>
+                <td>Bento 24px dengan tab Lantai 1 &amp; 2 plus ringkasan teknis</td>
+              </tr>
+              <tr>
+                <td><strong>Navigasi Mobile (390px)</strong></td>
+                <td>Header lengket + drawer hamburger responsif</td>
+                <td>Header kaca obsidian + bilah aksi cepat bawah (Concierge &amp; Klaster)</td>
+                <td>Header kaca <code>white/80</code> + bilah navigasi bawah <em>glassmorphism</em></td>
+              </tr>
+              <tr>
+                <td><strong>Modul Interaktif Utama</strong></td>
+                <td>Tab Denah Lantai 1/2, formulir survei dengan konfirmasi toast</td>
+                <td>Tab Denah Lantai 1/2, kartu klaster kurasi galeri</td>
+                <td>Filter status klaster live, Tab Denah, Kalkulator KPR format <code>id-ID</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-checklist">
+    <div class="container checklist-grid">
+      <div>
+        <h3>Panduan Peninjauan Stakeholder (Desktop 1440px &amp; Mobile 390px)</h3>
+        <ul>
+          <li>Buka setiap tautan opsi di atas dan uji pergantian tab <strong>Denah Lantai 01 / Lantai 02</strong>.</li>
+          <li>Pada Opsi C, uji filter status klaster (<em>Tersedia, Terbatas, Terjual Habis</em>) serta kalkulator KPR berformat Rupiah <code>id-ID</code>.</li>
+          <li>Ubah lebar jendela browser ke <code>390px</code> untuk memeriksa menu mobile, ketiadaan gulir horizontal, serta keterbacaan tipografi.</li>
+        </ul>
+      </div>
+      <div class="legal-note">
+        <strong>PT Kemala Nawasena Propertindo</strong><br />
+        NIB 0220108471923 · Koridor Cilandak – Kemang Selatan, Jakarta Selatan.<br />
+        Seluruh 16 ilustrasi arsitektur dibundel lokal di <code>public/assets/arch/*.svg</code> tanpa ketergantungan jaringan eksternal.
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

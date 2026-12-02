@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title-swarna desc-swarna">
+  <title id="title-swarna">Klaster Swarnabhumi — Paviliun Batu Alam &amp; Kolam Privat</title>
+  <desc id="desc-swarna">Hunian resor Klaster Swarnabhumi berdinding batu Palimanan dan kayu jati dengan atap limasan tropis, dek kayu, dan kolam renang privat.</desc>
+  <defs>
+    <linearGradient id="skySwarna" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DCE4DC"/>
+      <stop offset="60%" stop-color="#EDEAE0"/>
+      <stop offset="100%" stop-color="#F4EFE4"/>
+    </linearGradient>
+    <linearGradient id="plungePool" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E5249"/>
+      <stop offset="100%" stop-color="#133832"/>
+    </linearGradient>
+    <pattern id="ashlarStone" width="48" height="24" patternUnits="userSpaceOnUse">
+      <rect width="48" height="24" fill="#9E9589"/>
+      <rect x="1" y="1" width="22" height="10" fill="#ABA296"/>
+      <rect x="25" y="1" width="22" height="10" fill="#8C8378"/>
+      <rect x="12" y="13" width="24" height="10" fill="#A59C90"/>
+      <rect x="0" y="13" width="10" height="10" fill="#867D72"/>
+      <rect x="38" y="13" width="10" height="10" fill="#867D72"/>
+    </pattern>
+    <style>
+      .stamp { font-family: 'Consolas', monospace; font-size: 9.5px; fill: #292524; }
+    </style>
+  </defs>
+
+  <rect width="960" height="640" fill="url(#skySwarna)"/>
+  <!-- Foliage Canopy -->
+  <path d="M40 460 C70 290 205 210 340 245 C420 265 470 350 480 460 Z" fill="#2A4738" opacity="0.86"/>
+  <path d="M620 460 C650 280 790 215 925 260 C950 270 960 320 960 460 Z" fill="#223B2E" opacity="0.9"/>
+
+  <!-- Rustic Stone Courtyard Wall -->
+  <rect x="95" y="295" width="235" height="185" fill="url(#ashlarStone)" stroke="#1C1917" stroke-width="2.2"/>
+  <!-- Main Tropical Pavilion Lower -->
+  <rect x="330" y="305" width="490" height="175" fill="#F4EFE4" stroke="#1C1917" stroke-width="2.2"/>
+  <rect x="365" y="330" width="320" height="150" fill="#27322E" stroke="#1C1917" stroke-width="1.8"/>
+  <rect x="372" y="336" width="306" height="138" fill="#E8A956" opacity="0.58"/>
+  <line x1="472" y1="330" x2="472" y2="480" stroke="#1C1917" stroke-width="1.3"/>
+  <line x1="578" y1="330" x2="578" y2="480" stroke="#1C1917" stroke-width="1.3"/>
+
+  <!-- Upper Floor & Tropical Hip Roof -->
+  <rect x="355" y="198" width="430" height="107" fill="#EAE2D3" stroke="#1C1917" stroke-width="2"/>
+  <rect x="392" y="216" width="250" height="74" fill="#242E2B" stroke="#1C1917" stroke-width="1.5"/>
+  <rect x="398" y="222" width="238" height="62" fill="#EBB467" opacity="0.52"/>
+  <!-- Pitched Hip Roof with Deep Eaves -->
+  <polygon points="270,198 465,102 700,102 865,198" fill="#3B3530" stroke="#1C1917" stroke-width="2.6"/>
+  <polygon points="270,198 865,198 845,212 290,212" fill="#7C5234" stroke="#1C1917" stroke-width="1.2"/>
+  <!-- Exposed Timber Rafters -->
+  <g stroke="#52341F" stroke-width="1.4">
+    <line x1="330" y1="198" x2="330" y2="212"/>
+    <line x1="380" y1="198" x2="380" y2="212"/>
+    <line x1="430" y1="198" x2="430" y2="212"/>
+    <line x1="480" y1="198" x2="480" y2="212"/>
+    <line x1="530" y1="198" x2="530" y2="212"/>
+    <line x1="580" y1="198" x2="580" y2="212"/>
+    <line x1="630" y1="198" x2="630" y2="212"/>
+    <line x1="680" y1="198" x2="680" y2="212"/>
+    <line x1="730" y1="198" x2="730" y2="212"/>
+    <line x1="780" y1="198" x2="780" y2="212"/>
+  </g>
+  <!-- Lower Pavilion Eave -->
+  <polygon points="300,295 855,295 870,312 288,312" fill="#292524" stroke="#1C1917" stroke-width="2"/>
+
+  <!-- Teak Poolside Deck & Plunge Pool -->
+  <rect x="0" y="480" width="960" height="160" fill="#E1D8C9"/>
+  <polygon points="295,480 845,480 885,542 260,542" fill="#B68D65" stroke="#6E4E30" stroke-width="1.4"/>
+  <g stroke="#8F6944" stroke-width="0.8" opacity="0.7">
+    <line x1="286" y1="495" x2="854" y2="495"/>
+    <line x1="278" y1="510" x2="864" y2="510"/>
+    <line x1="270" y1="525" x2="874" y2="525"/>
+  </g>
+  <!-- Emerald-Teal Plunge Pool -->
+  <polygon points="335,515 795,515 845,608 285,608" fill="url(#plungePool)" stroke="#1C1917" stroke-width="1.6"/>
+  <g stroke="#7FC4B5" stroke-width="1" opacity="0.35">
+    <line x1="365" y1="540" x2="690" y2="540"/>
+    <line x1="420" y1="564" x2="770" y2="564"/>
+    <line x1="340" y1="588" x2="720" y2="588"/>
+  </g>
+  <!-- Stone Stepping Pads & Frangipani Tree -->
+  <rect x="135" y="512" width="84" height="18" rx="3" fill="#78716C"/>
+  <rect x="155" y="546" width="88" height="20" rx="3" fill="#78716C"/>
+  <path d="M180 480 C175 435 160 400 130 375 M175 430 C205 405 225 385 245 370" stroke="#5A4634" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="185" cy="360" rx="68" ry="34" fill="#3C5E4A"/>
+  <circle cx="155" cy="355" r="4" fill="#FAF7F2"/>
+  <circle cx="205" cy="348" r="4" fill="#FAF7F2"/>
+  <circle cx="182" cy="370" r="3.5" fill="#FAF7F2"/>
+
+  <!-- Plate Stamp -->
+  <rect x="440" y="588" width="490" height="32" fill="#F4EFE4" stroke="#1C1917" stroke-width="1"/>
+  <text x="454" y="608" class="stamp">KLASTER SWARNABHUMI // LT 240–320 m² · LB 285–360 m² · PRIVATE PLUNGE POOL</text>
+</svg>

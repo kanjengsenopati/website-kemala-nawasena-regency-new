@@ -1,0 +1,321 @@
+export interface CompanyProfile {
+    id: number;
+    company_name: string;
+    brand_name: string;
+    tagline: string;
+    hero_eyebrow: string | null;
+    hero_title: string;
+    hero_subtitle: string;
+    hero_cta_label: string;
+    hero_secondary_cta_label: string | null;
+    hero_image: string | null;
+    about_title: string;
+    about_summary: string;
+    philosophy_title: string | null;
+    philosophy_body: string | null;
+    vision: string;
+    mission: string;
+    principal_architect_name: string | null;
+    principal_architect_role: string | null;
+    principal_architect_quote: string | null;
+    established_year: number;
+    total_land_area_sqm: number;
+    total_units_count: number;
+    green_ratio_percent: number;
+    office_address: string;
+    marketing_gallery_address: string | null;
+    marketing_hours: string | null;
+    phone: string;
+    whatsapp: string | null;
+    email: string;
+    nib_number: string | null;
+    legal_entity_name: string | null;
+    active_theme_preset: string;
+    show_unit_availability?: boolean;
+    kpr_interest_rate?: number;
+    kpr_min_dp?: number;
+    kpr_max_dp?: number;
+    kpr_default_dp?: number;
+    kpr_default_tenor?: number;
+    updated_at?: string;
+}
+
+export interface MarketingContact {
+    id: number;
+    name: string;
+    role_label: string;
+    phone_display: string;
+    whatsapp_number: string;
+    avatar_url: string | null;
+    sort_order: number;
+    is_active: boolean;
+}
+
+export interface MapPoint {
+    id: number;
+    name: string;
+    map_layer: 'access' | 'masterplan';
+    category: string;
+    distance_label: string | null;
+    description: string | null;
+    x_percent: number;
+    y_percent: number;
+    sort_order: number;
+    is_published: boolean;
+}
+
+export interface UnitTourHotspot {
+    id: string;
+    label: string;
+    target_room_id: string;
+    yaw: number;
+    pitch: number;
+}
+
+export interface UnitTourRoom {
+    id: string;
+    name: string;
+    description: string;
+    initial_yaw: number;
+    panorama_image: string;
+    hotspots: UnitTourHotspot[];
+}
+
+export interface UnitType {
+    id: number;
+    cluster_id: number;
+    name: string;
+    type_label?: string | null;
+    slug: string;
+    price: number;
+    land_area_sqm: number;
+    building_area_sqm: number;
+    floors: number;
+    bedrooms: number;
+    bathrooms: number;
+    carports: number;
+    electricity_va: number | null;
+    water_source: string | null;
+    orientation: string | null;
+    specifications_summary: string | null;
+    finishing_materials: string[] | null;
+    floorplan_image: string | null;
+    cover_image: string | null;
+    gallery_images?: string[] | null;
+    tour_rooms?: UnitTourRoom[] | null;
+    status: string;
+    is_featured?: boolean;
+    sort_order: number;
+    is_published: boolean;
+    cluster?: {
+        id: number;
+        name: string;
+        slug: string;
+    };
+}
+
+export interface GalleryItem {
+    id: number;
+    cluster_id: number | null;
+    title: string;
+    slug: string;
+    category: string;
+    caption: string | null;
+    story_body: string | null;
+    image_path: string;
+    is_featured: boolean;
+    sort_order: number;
+    is_published: boolean;
+    cluster?: {
+        id: number;
+        name: string;
+        slug: string;
+    } | null;
+}
+
+export interface Cluster {
+    id: number;
+    name: string;
+    slug: string;
+    tagline: string | null;
+    description: string;
+    architectural_style: string | null;
+    location_zone: string | null;
+    starting_price: number;
+    total_units: number;
+    available_units: number;
+    status: string;
+    cover_image: string | null;
+    siteplan_zone_code: string | null;
+    is_featured: boolean;
+    sort_order: number;
+    is_published: boolean;
+    unit_types_count?: number;
+    min_price?: number;
+    unit_types?: UnitType[];
+    gallery_items?: GalleryItem[];
+}
+
+export interface Facility {
+    id: number;
+    name: string;
+    slug: string;
+    category: string;
+    summary: string;
+    description: string | null;
+    icon_name: string | null;
+    image_path: string | null;
+    highlight_metric: string | null;
+    is_featured: boolean;
+    sort_order: number;
+    is_published: boolean;
+}
+
+export interface Milestone {
+    id: number;
+    year: string;
+    title: string;
+    description: string;
+    location: string | null;
+    project_scale: string | null;
+    sort_order: number;
+    is_published: boolean;
+}
+
+export interface Award {
+    id: number;
+    title: string;
+    issuer: string;
+    year: string;
+    category: string | null;
+    description: string | null;
+    sort_order: number;
+    is_published: boolean;
+}
+
+export interface Testimonial {
+    id: number;
+    author_name: string;
+    author_role: string | null;
+    cluster_name: string | null;
+    quote: string;
+    rating: number;
+    is_featured: boolean;
+    sort_order: number;
+    is_published: boolean;
+}
+
+export interface VirtualTourScene {
+    id: number;
+    unit_type_id: number | null;
+    room_code: string;
+    title: string;
+    description: string | null;
+    panorama_image: string;
+    hotspot_label: string | null;
+    hotspot_target_code: string | null;
+    hotspot_yaw: number;
+    hotspot_pitch: number;
+    floorplan_x: number;
+    floorplan_y: number;
+    sort_order: number;
+    is_published: boolean;
+    unit_type?: {
+        id: number;
+        name: string;
+        slug: string;
+    } | null;
+}
+
+export interface Article {
+    id: number;
+    title: string;
+    slug: string;
+    category: string;
+    author_name: string;
+    read_time_minutes: number;
+    excerpt: string;
+    body: string;
+    cover_image: string | null;
+    published_at: string | null;
+    is_featured: boolean;
+    is_published: boolean;
+}
+
+export interface Faq {
+    id: number;
+    category: string;
+    question: string;
+    answer: string;
+    sort_order: number;
+    is_published: boolean;
+}
+
+export interface Inquiry {
+    id: number;
+    cluster_id: number | null;
+    unit_type_id: number | null;
+    full_name: string;
+    email: string;
+    phone: string;
+    preferred_visit_date: string | null;
+    subject: string;
+    message: string;
+    status: 'new' | 'contacted' | 'scheduled' | 'closed' | string;
+    admin_notes: string | null;
+    created_at: string;
+    cluster?: { id: number; name: string; slug: string } | null;
+    unit_type?: { id: number; name: string; slug: string } | null;
+}
+
+export interface HomePayload {
+    profile: CompanyProfile;
+    featured_clusters: Cluster[];
+    featured_facilities: Facility[];
+    featured_gallery: GalleryItem[];
+    gallery_items?: GalleryItem[];
+    milestones: Milestone[];
+    awards: Award[];
+    testimonials: Testimonial[];
+    tour_scenes: VirtualTourScene[];
+    articles: Article[];
+    faqs: Faq[];
+    marketing_contacts?: MarketingContact[];
+    map_points?: MapPoint[];
+}
+
+export interface TrackRecordPayload {
+    milestones: Milestone[];
+    awards: Award[];
+    testimonials: Testimonial[];
+}
+
+export interface DashboardPayload {
+    stats: {
+        clusters: number;
+        unit_types: number;
+        facilities: number;
+        gallery_items: number;
+        milestones: number;
+        awards: number;
+        testimonials: number;
+        virtual_tours: number;
+        articles: number;
+        faqs: number;
+        users?: number;
+        marketing_contacts?: number;
+        map_points?: number;
+        inquiries_total: number;
+        inquiries_new: number;
+        active_theme_preset: string;
+    };
+    recent_inquiries: Inquiry[];
+}
+
+export interface AdminUser {
+    id: number;
+    name: string;
+    email: string;
+    role: string;
+    created_at?: string;
+}

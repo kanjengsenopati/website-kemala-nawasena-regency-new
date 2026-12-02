@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 1024" width="2048" height="1024">
+  <defs>
+    <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#354A59"/>
+      <stop offset="55%" stop-color="#8FA7AC"/>
+      <stop offset="100%" stop-color="#DFC4A1"/>
+    </linearGradient>
+    <linearGradient id="pool" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3A6D6E"/>
+      <stop offset="100%" stop-color="#1E4145"/>
+    </linearGradient>
+  </defs>
+  <rect width="2048" height="540" fill="url(#gSky)"/>
+  <rect y="540" width="2048" height="484" fill="#6F665B"/>
+  <!-- Reflection Pool -->
+  <rect x="480" y="610" width="1080" height="270" rx="10" fill="url(#pool)" stroke="#D9D0C3" stroke-width="8"/>
+  <!-- Tropical Garden Canopy -->
+  <g fill="#2C4936">
+    <circle cx="210" cy="480" r="150"/>
+    <circle cx="430" cy="510" r="120"/>
+    <circle cx="1640" cy="495" r="145"/>
+    <circle cx="1870" cy="470" r="160"/>
+  </g>
+  <!-- Architectural Pavilion Facade -->
+  <rect x="640" y="340" width="760" height="220" fill="#1C1B18" stroke="#9A6B3F" stroke-width="6"/>
+  <rect x="690" y="380" width="660" height="150" fill="#F2C88B" fill-opacity="0.48"/>
+  <!-- Warm Landscape Bollard Lights -->
+  <circle cx="520" cy="590" r="14" fill="#F4CC8E"/>
+  <circle cx="1520" cy="590" r="14" fill="#F4CC8E"/>
+</svg>

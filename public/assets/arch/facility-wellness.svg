@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title-fac-well desc-fac-well">
+  <title id="title-fac-well">Kolam Renang Lap 25m &amp; Paviliun Yoga</title>
+  <desc id="desc-fac-well">Kolam renang semi-olimpik batu hijau Sukabumi sepanjang 25 meter di samping dek kayu jati dan paviliun yoga terbuka.</desc>
+  <defs>
+    <linearGradient id="wellSky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E1EAE7"/>
+      <stop offset="100%" stop-color="#F6F4ED"/>
+    </linearGradient>
+    <linearGradient id="sukabumiPool" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0F766E"/>
+      <stop offset="65%" stop-color="#134E4A"/>
+      <stop offset="100%" stop-color="#0C3835"/>
+    </linearGradient>
+    <style>
+      .stamp { font-family: 'Consolas', monospace; font-size: 9.5px; fill: #0F172A; }
+    </style>
+  </defs>
+
+  <rect width="900" height="600" fill="url(#wellSky)"/>
+  <!-- Bamboo Screen & Palms -->
+  <rect x="0" y="175" width="900" height="190" fill="#2A483A" opacity="0.16"/>
+  <g stroke="#4D6E58" stroke-width="3" opacity="0.6">
+    <line x1="65" y1="165" x2="65" y2="380"/><line x1="82" y1="150" x2="82" y2="380"/><line x1="99" y1="175" x2="99" y2="380"/>
+    <line x1="815" y1="160" x2="815" y2="380"/><line x1="832" y1="145" x2="832" y2="380"/><line x1="849" y1="170" x2="849" y2="380"/>
+  </g>
+
+  <!-- Open-Sided Minimalist Yoga Pavilion -->
+  <rect x="495" y="185" width="295" height="195" fill="#F7F4EE" stroke="#1C1917" stroke-width="2"/>
+  <polygon points="465,162 820,162 835,185 450,185" fill="#292524" stroke="#1C1917" stroke-width="2"/>
+  <rect x="470" y="185" width="340" height="9" fill="#8B5E3C"/>
+  <!-- Sheer Flowing Curtains & Timber Columns -->
+  <rect x="520" y="194" width="44" height="186" fill="#FFFFFF" opacity="0.72"/>
+  <rect x="720" y="194" width="44" height="186" fill="#FFFFFF" opacity="0.72"/>
+  <rect x="505" y="194" width="12" height="186" fill="#7C5234"/>
+  <rect x="638" y="194" width="12" height="186" fill="#7C5234"/>
+  <rect x="768" y="194" width="12" height="186" fill="#7C5234"/>
+
+  <!-- Teak Boardwalk Deck -->
+  <polygon points="0,380 900,380 900,600 0,600" fill="#B58B62"/>
+  <g stroke="#8A633E" stroke-width="0.9" opacity="0.65">
+    <line x1="0" y1="398" x2="900" y2="398"/>
+    <line x1="0" y1="418" x2="900" y2="418"/>
+    <line x1="0" y1="442" x2="900" y2="442"/>
+  </g>
+
+  <!-- Semi-Olympic 25m Lap Pool in Perspective -->
+  <polygon points="155,392 485,392 545,600 35,600" fill="url(#sukabumiPool)" stroke="#1C1917" stroke-width="2"/>
+  <!-- Lane Lines in Perspective -->
+  <line x1="265" y1="392" x2="210" y2="600" stroke="#99F6E4" stroke-width="2" stroke-dasharray="14 8" opacity="0.65"/>
+  <line x1="375" y1="392" x2="380" y2="600" stroke="#99F6E4" stroke-width="2" stroke-dasharray="14 8" opacity="0.65"/>
+  <!-- Pool Copings -->
+  <polygon points="145,392 162,392 46,600 18,600" fill="#EAE3D5" stroke="#1C1917" stroke-width="1"/>
+  <polygon points="478,392 495,392 562,600 534,600" fill="#EAE3D5" stroke="#1C1917" stroke-width="1"/>
+  <!-- Sun Loungers on Right Deck -->
+  <rect x="615" y="438" width="92" height="24" rx="4" fill="#FAF7F2" stroke="#1C1917" stroke-width="1.2"/>
+  <rect x="635" y="486" width="96" height="26" rx="4" fill="#FAF7F2" stroke="#1C1917" stroke-width="1.2"/>
+
+  <rect x="555" y="548" width="315" height="30" fill="#FFFFFF" stroke="#0F172A" stroke-width="1"/>
+  <text x="570" y="567" class="stamp">LAP POOL 25M &amp; PAVILIUN YOGA</text>
+</svg>

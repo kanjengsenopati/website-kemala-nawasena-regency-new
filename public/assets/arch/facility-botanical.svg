@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title-fac-bot desc-fac-bot">
+  <title id="title-fac-bot">Taman Botani &amp; Koridor Pohon Trembesi</title>
+  <desc id="desc-fac-bot">Perspektif lorong kanopi pohon Trembesi dengan lintasan joging batu permeabel, dinding taman batu kapur, dan berkas cahaya matahari pagi.</desc>
+  <defs>
+    <linearGradient id="botSky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#DCE8DE"/>
+      <stop offset="100%" stop-color="#F2F6F0"/>
+    </linearGradient>
+    <style>
+      .stamp { font-family: 'Consolas', monospace; font-size: 9.5px; fill: #1E3A2F; }
+    </style>
+  </defs>
+
+  <rect width="900" height="600" fill="url(#botSky)"/>
+
+  <!-- Dappled Sunbeams -->
+  <polygon points="320,0 440,0 590,600 390,600" fill="#FFFDF6" opacity="0.28"/>
+  <polygon points="500,0 590,0 740,600 610,600" fill="#FFFDF6" opacity="0.22"/>
+
+  <!-- Overarching Trembesi Trunks & Canopies -->
+  <path d="M70 480 C95 340 120 260 220 190 M115 320 C165 270 240 240 360 220" stroke="#4D3C2E" stroke-width="18" fill="none" stroke-linecap="round"/>
+  <path d="M830 480 C800 340 770 250 670 185 M785 315 C730 265 650 235 520 215" stroke="#4D3C2E" stroke-width="18" fill="none" stroke-linecap="round"/>
+
+  <path d="M0 0 L900 0 L900 270 C760 320 620 245 450 265 C280 285 130 330 0 260 Z" fill="#1E3A2F" opacity="0.9"/>
+  <path d="M0 40 C170 90 310 175 460 155 C610 135 760 80 900 130 L900 240 C740 275 590 215 450 225 C310 235 160 285 0 230 Z" fill="#2F4F3E" opacity="0.82"/>
+  <ellipse cx="220" cy="180" rx="165" ry="95" fill="#527962" opacity="0.55"/>
+  <ellipse cx="680" cy="175" rx="175" ry="95" fill="#527962" opacity="0.55"/>
+
+  <!-- Ground Meadow, Dry-Stacked Limestone Walls, & Jogging Track -->
+  <rect x="0" y="385" width="900" height="215" fill="#B8CBB8"/>
+  <!-- Dry-stacked Limestone Garden Walls -->
+  <polygon points="0,355 340,390 340,425 0,440" fill="#DED7C8" stroke="#6E675C" stroke-width="1.2"/>
+  <polygon points="900,355 560,390 560,425 900,440" fill="#DED7C8" stroke="#6E675C" stroke-width="1.2"/>
+  <!-- Meandering Permeable Jogging Track -->
+  <path d="M395 390 C420 440 365 510 315 600 L595 600 C540 510 475 440 465 390 Z" fill="#E3DDD0" stroke="#9C9589" stroke-width="1.5"/>
+  <path d="M430 392 C442 440 420 515 445 600" fill="none" stroke="#9A4D33" stroke-width="1.4" stroke-dasharray="8 6"/>
+  <!-- Reflection Stream Edge -->
+  <polygon points="620,425 900,445 900,560 660,520" fill="#284A40" opacity="0.88"/>
+  <!-- Timber Seating Bench -->
+  <rect x="215" y="458" width="95" height="16" rx="2" fill="#8B5E3C" stroke="#1C1917" stroke-width="1.1"/>
+  <rect x="225" y="474" width="10" height="14" fill="#44403C"/>
+  <rect x="290" y="474" width="10" height="14" fill="#44403C"/>
+
+  <rect x="520" y="548" width="350" height="30" fill="#F2F6F0" stroke="#1E3A2F" stroke-width="1"/>
+  <text x="536" y="567" class="stamp">KORIDOR BOTANI TREMBESI // 48% RTH</text>
+</svg>

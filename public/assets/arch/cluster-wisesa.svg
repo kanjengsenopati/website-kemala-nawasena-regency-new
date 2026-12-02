@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title-wisesa desc-wisesa">
+  <title id="title-wisesa">Klaster Wisesa — Koleksi Kavling Sudut</title>
+  <desc id="desc-wisesa">Vila sudut agung Klaster Wisesa dengan dua sayap terhubung kantilever, pilar batu kapur monumental, dan kanopi Trembesi dewasa.</desc>
+  <defs>
+    <linearGradient id="skyWisesa" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#CFC8BC"/>
+      <stop offset="55%" stop-color="#E5DED2"/>
+      <stop offset="100%" stop-color="#EFE9DF"/>
+    </linearGradient>
+    <style>
+      .stamp { font-family: 'Consolas', monospace; font-size: 9.5px; fill: #F5F3EE; }
+    </style>
+  </defs>
+
+  <rect width="960" height="640" fill="url(#skyWisesa)"/>
+  <!-- Mature Trembesi Canopy -->
+  <path d="M0 490 C40 300 185 215 330 235 C415 245 450 320 465 490 Z" fill="#22382D" opacity="0.88"/>
+  <path d="M620 490 C650 320 790 250 960 280 L960 490 Z" fill="#2A4436" opacity="0.85"/>
+
+  <!-- Ground & Corner Perimeter Wall -->
+  <rect x="0" y="490" width="960" height="150" fill="#DCD4C6"/>
+  <rect x="85" y="445" width="790" height="45" fill="#A99F91" stroke="#1C1917" stroke-width="1.6"/>
+  <rect x="430" y="445" width="120" height="45" fill="#292524"/>
+
+  <!-- Left Wing Villa -->
+  <rect x="115" y="295" width="295" height="150" fill="#EAE3D5" stroke="#1C1917" stroke-width="2.2"/>
+  <rect x="145" y="322" width="220" height="106" fill="#2B3632"/>
+  <rect x="150" y="328" width="210" height="94" fill="#E6A954" opacity="0.54"/>
+
+  <!-- Right Wing Villa -->
+  <rect x="530" y="295" width="320" height="150" fill="#F2ECE1" stroke="#1C1917" stroke-width="2.2"/>
+  <rect x="565" y="322" width="250" height="106" fill="#2B3632"/>
+  <rect x="570" y="328" width="240" height="94" fill="#E6A954" opacity="0.54"/>
+
+  <!-- Sculptural Corner Limestone Feature Pillar -->
+  <rect x="410" y="182" width="120" height="263" fill="#D5CCB9" stroke="#1C1917" stroke-width="2.4"/>
+  <line x1="410" y1="248" x2="530" y2="248" stroke="#9C9283" stroke-width="1"/>
+  <line x1="410" y1="318" x2="530" y2="318" stroke="#9C9283" stroke-width="1"/>
+  <line x1="410" y1="388" x2="530" y2="388" stroke="#9C9283" stroke-width="1"/>
+
+  <!-- Upper Dual-Wing Cantilevered Terraces -->
+  <rect x="155" y="175" width="655" height="112" fill="#F7F4EE" stroke="#1C1917" stroke-width="2.4"/>
+  <rect x="180" y="192" width="205" height="72" fill="#232D29"/>
+  <rect x="186" y="198" width="193" height="60" fill="#ECC079" opacity="0.5"/>
+  <rect x="555" y="192" width="230" height="72" fill="#232D29"/>
+  <rect x="561" y="198" width="218" height="60" fill="#ECC079" opacity="0.5"/>
+
+  <!-- Roof Slabs & Soffits -->
+  <polygon points="105,152 855,152 870,175 95,175" fill="#292524" stroke="#1C1917" stroke-width="2.4"/>
+  <polygon points="105,282 865,282 878,298 95,298" fill="#322D2A" stroke="#1C1917" stroke-width="2"/>
+  <rect x="115" y="175" width="740" height="9" fill="#8B5E3C"/>
+
+  <!-- Brass / Terracotta Corner Badge Stamp -->
+  <rect x="520" y="578" width="405" height="34" fill="#9A4D33" stroke="#1C1917" stroke-width="1"/>
+  <text x="536" y="599" class="stamp">KOLEKSI KAVLING SUDUT // FASE I · TERJUAL HABIS</text>
+</svg>

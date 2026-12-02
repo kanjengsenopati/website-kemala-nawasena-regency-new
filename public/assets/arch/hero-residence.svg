@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 880" width="1400" height="880" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title-hero desc-hero">
+  <title id="title-hero">Kemala Nawasena Residence — Elevasi Paviliun Utama</title>
+  <desc id="desc-hero">Perspektif arsitektur dua lantai bergaya Tropical Modernist Courtyard Living saat senja keemasan dengan atap kantilever jati, fasad travertin, kaca frameless tinggi ganda, dan kolam refleksi.</desc>
+  <defs>
+    <linearGradient id="skyTwilight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D7CEBF"/>
+      <stop offset="52%" stop-color="#ECE4D6"/>
+      <stop offset="100%" stop-color="#F6F0E6"/>
+    </linearGradient>
+    <radialGradient id="sunHalo" cx="77%" cy="24%" r="28%">
+      <stop offset="0%" stop-color="#FFF5E0" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#F2D7AE" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ECE4D6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="interiorGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F7C77D"/>
+      <stop offset="55%" stop-color="#E59E4A"/>
+      <stop offset="100%" stop-color="#9A5A28"/>
+    </linearGradient>
+    <linearGradient id="waterPool" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#273E37"/>
+      <stop offset="60%" stop-color="#1D302A"/>
+      <stop offset="100%" stop-color="#13211D"/>
+    </linearGradient>
+    <linearGradient id="teakSoffit" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#764C2E"/>
+      <stop offset="50%" stop-color="#946542"/>
+      <stop offset="100%" stop-color="#6B4429"/>
+    </linearGradient>
+    <pattern id="limestoneAshlar" width="80" height="36" patternUnits="userSpaceOnUse">
+      <rect width="80" height="36" fill="#EAE3D5"/>
+      <path d="M0 18 H80 M0 36 H80 M40 0 V18 M20 18 V36 M60 18 V36" stroke="#CFC5B4" stroke-width="0.7" fill="none"/>
+    </pattern>
+    <clipPath id="poolClip">
+      <rect x="0" y="662" width="1400" height="218"/>
+    </clipPath>
+    <style>
+      .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 10px; letter-spacing: 0.4px; fill: #3E3A36; }
+      .plate-title { font-family: 'Georgia', serif; font-size: 13px; fill: #1C1917; font-weight: bold; }
+    </style>
+  </defs>
+
+  <!-- Layer: Sky & Twilight Sun Halo -->
+  <g id="layer-sky">
+    <rect width="1400" height="665" fill="url(#skyTwilight)"/>
+    <rect width="1400" height="665" fill="url(#sunHalo)"/>
+    <circle cx="1080" cy="210" r="140" fill="none" stroke="#D5C4A7" stroke-width="0.8" opacity="0.55"/>
+    <circle cx="1080" cy="210" r="210" fill="none" stroke="#D5C4A7" stroke-width="0.6" stroke-dasharray="4 6" opacity="0.4"/>
+    <path d="M0 490 Q320 450 680 480 T1400 465 L1400 665 L0 665 Z" fill="#D5CCB9" opacity="0.45"/>
+  </g>
+
+  <!-- Layer: Backdrop Trembesi & Palm Foliage -->
+  <g id="layer-backdrop-foliage">
+    <path d="M60 560 C80 410 190 310 340 315 C450 318 520 390 540 560 Z" fill="#294536" opacity="0.88"/>
+    <path d="M180 560 C210 440 310 375 430 385 C530 392 590 455 615 560 Z" fill="#345644" opacity="0.8"/>
+    <path d="M890 560 C920 360 1060 250 1220 265 C1330 275 1390 365 1400 560 Z" fill="#243D30" opacity="0.9"/>
+    <path d="M980 560 C1020 420 1120 340 1260 350 C1340 358 1390 420 1400 560 Z" fill="#315241" opacity="0.82"/>
+    <path d="M1110 215 Q1160 165 1215 190 M1110 215 Q1165 205 1205 245 M1110 215 Q1055 180 1015 215 M1110 215 Q1075 150 1110 120" stroke="#243D30" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- Layer: Architecture Massing -->
+  <g id="layer-architecture-mass">
+    <!-- Ground Basalt Plinth & Terrace -->
+    <polygon points="180,625 1220,625 1245,662 155,662" fill="#292524" stroke="#1C1917" stroke-width="2"/>
+    <rect x="210" y="610" width="980" height="16" fill="#44403C"/>
+    <!-- Left Limestone Pavilion Wall -->
+    <rect x="235" y="388" width="235" height="224" fill="url(#limestoneAshlar)" stroke="#1C1917" stroke-width="2.4"/>
+    <rect x="235" y="388" width="235" height="18" fill="rgba(28,25,23,0.18)"/>
+    <!-- Right Limestone Wing -->
+    <rect x="920" y="395" width="245" height="217" fill="url(#limestoneAshlar)" stroke="#1C1917" stroke-width="2.4"/>
+    <!-- Upper Cantilevered Volume -->
+    <rect x="330" y="218" width="690" height="165" fill="#F2ECE1" stroke="#1C1917" stroke-width="2.6"/>
+    <!-- Cantilever Cast Shadow -->
+    <polygon points="330,383 1020,383 1020,406 348,406" fill="#1C1917" opacity="0.22"/>
+    <!-- Upper Flat Roof Slab & Teak Soffit -->
+    <polygon points="268,184 1096,184 1116,204 282,204" fill="#292524" stroke="#1C1917" stroke-width="2.8"/>
+    <polygon points="282,204 1116,204 1092,222 302,222" fill="url(#teakSoffit)" stroke="#1C1917" stroke-width="1.4"/>
+    <!-- Soffit Rib Lines -->
+    <g stroke="#5C3A21" stroke-width="0.7" opacity="0.65">
+      <line x1="320" y1="210" x2="1085" y2="210"/>
+      <line x1="312" y1="215" x2="1080" y2="215"/>
+      <line x1="305" y1="219" x2="1076" y2="219"/>
+    </g>
+    <!-- Lower Canopy Overhang -->
+    <polygon points="210,375 1190,375 1205,392 198,392" fill="#302B28" stroke="#1C1917" stroke-width="2.4"/>
+  </g>
+
+  <!-- Layer: Glazing Warmth & Teak Brise-Soleil Louvers -->
+  <g id="layer-glazing-warmth">
+    <!-- Upper Glazing Bay -->
+    <rect x="365" y="238" width="320" height="130" fill="url(#interiorGlow)" stroke="#1C1917" stroke-width="1.8"/>
+    <!-- Upper Bedroom Glazing Right -->
+    <rect x="720" y="238" width="265" height="130" fill="#2A3230" stroke="#1C1917" stroke-width="1.8"/>
+    <rect x="725" y="243" width="255" height="120" fill="url(#interiorGlow)" opacity="0.72"/>
+    <!-- Vertical Teak Louvers Screen (x=460..685) -->
+    <g id="teak-louvers" stroke="#5A3820" stroke-width="1">
+      <rect x="462" y="226" width="8" height="149" fill="#8B5E3C"/>
+      <rect x="478" y="226" width="8" height="149" fill="#8B5E3C"/>
+      <rect x="494" y="226" width="8" height="149" fill="#8B5E3C"/>
+      <rect x="510" y="226" width="8" height="149" fill="#8B5E3C"/>
+      <rect x="526" y="226" width="8" height="149" fill="#8B5E3C"/>
+      <rect x="542" y="226" width="8" height="149" fill="#8B5E3C"/>
+      <rect x="558" y="226" width="8" height="149" fill="#8B5E3C"/>
+      <rect x="574" y="226" width="8" height="149" fill="#8B5E3C"/>
+      <rect x="590" y="226" width="8" height="149" fill="#8B5E3C"/>
+      <rect x="606" y="226" width="8" height="149" fill="#8B5E3C"/>
+      <rect x="622" y="226" width="8" height="149" fill="#8B5E3C"/>
+      <rect x="638" y="226" width="8" height="149" fill="#8B5E3C"/>
+      <rect x="654" y="226" width="8" height="149" fill="#8B5E3C"/>
+      <rect x="670" y="226" width="8" height="149" fill="#8B5E3C"/>
+    </g>
+    <!-- Double-Height Ground Living Pavilion Glazing -->
+    <rect x="490" y="396" width="415" height="214" fill="url(#interiorGlow)" stroke="#1C1917" stroke-width="2"/>
+    <!-- Floating Timber Staircase Silhouette -->
+    <g fill="#5C3A21" opacity="0.8">
+      <rect x="528" y="575" width="44" height="7"/>
+      <rect x="546" y="555" width="44" height="7"/>
+      <rect x="564" y="535" width="44" height="7"/>
+      <rect x="582" y="515" width="44" height="7"/>
+      <rect x="600" y="495" width="44" height="7"/>
+      <rect x="618" y="475" width="44" height="7"/>
+      <rect x="636" y="455" width="44" height="7"/>
+    </g>
+    <!-- Frameless Mullions & Pendant Lights -->
+    <g stroke="#1C1917" stroke-width="1.4">
+      <line x1="594" y1="396" x2="594" y2="610"/>
+      <line x1="698" y1="396" x2="698" y2="610"/>
+      <line x1="802" y1="396" x2="802" y2="610"/>
+      <line x1="825" y1="238" x2="825" y2="368"/>
+      <line x1="905" y1="238" x2="905" y2="368"/>
+    </g>
+    <g fill="#FFF7DF">
+      <line x1="742" y1="396" x2="742" y2="450" stroke="#1C1917" stroke-width="0.9"/>
+      <circle cx="742" cy="454" r="6"/>
+      <line x1="766" y1="396" x2="766" y2="464" stroke="#1C1917" stroke-width="0.9"/>
+      <circle cx="766" cy="468" r="5"/>
+    </g>
+    <!-- Limestone Feature Entry & Planter -->
+    <rect x="295" y="445" width="110" height="165" fill="#5E4029" stroke="#1C1917" stroke-width="1.8"/>
+    <rect x="975" y="438" width="145" height="172" fill="#3B3632" stroke="#1C1917" stroke-width="1.6"/>
+    <rect x="985" y="448" width="125" height="152" fill="url(#interiorGlow)" opacity="0.58"/>
+  </g>
+
+  <!-- Layer: Infinity Reflection Pool & Inverted Reflection -->
+  <g id="layer-water-reflection" clip-path="url(#poolClip)">
+    <rect x="0" y="662" width="1400" height="218" fill="url(#waterPool)"/>
+    <!-- Inverted Architectural Reflection -->
+    <g opacity="0.24" transform="translate(0, 1324) scale(1, -1)">
+      <rect x="490" y="396" width="415" height="214" fill="#F4B860"/>
+      <rect x="365" y="238" width="620" height="130" fill="#E59E4A"/>
+      <rect x="235" y="388" width="235" height="224" fill="#D5CCB9"/>
+      <rect x="920" y="395" width="245" height="217" fill="#D5CCB9"/>
+    </g>
+    <!-- Stepping Pads over Pool -->
+    <rect x="330" y="675" width="90" height="18" rx="2" fill="#44403C" stroke="#1C1917" stroke-width="1"/>
+    <rect x="310" y="715" width="105" height="22" rx="2" fill="#44403C" stroke="#1C1917" stroke-width="1"/>
+    <rect x="285" y="762" width="120" height="26" rx="2" fill="#44403C" stroke="#1C1917" stroke-width="1"/>
+    <!-- Subtle Water Ripples -->
+    <g stroke="#8FA89B" stroke-width="0.9" opacity="0.35">
+      <line x1="460" y1="686" x2="940" y2="686"/>
+      <line x1="510" y1="708" x2="880" y2="708"/>
+      <line x1="430" y1="734" x2="980" y2="734"/>
+      <line x1="540" y1="762" x2="910" y2="762"/>
+      <line x1="480" y1="792" x2="860" y2="792"/>
+      <line x1="600" y1="820" x2="1040" y2="820"/>
+    </g>
+  </g>
+
+  <!-- Layer: Foreground Tropical Framing Flora -->
+  <g id="layer-foreground-flora">
+    <path d="M0 662 L195 662 L165 625 L0 625 Z" fill="#292524"/>
+    <path d="M1205 662 L1400 662 L1400 625 L1235 625 Z" fill="#292524"/>
+    <path d="M0 490 C55 470 115 510 140 570 C165 620 120 655 0 655 Z" fill="#1F362B"/>
+    <path d="M25 560 C85 535 150 565 180 628 C125 635 55 635 0 625 Z" fill="#2F4F3E"/>
+    <path d="M1400 475 C1330 465 1270 510 1250 578 C1240 620 1290 655 1400 655 Z" fill="#1A2E24"/>
+    <path d="M1370 555 C1310 538 1250 570 1225 625 C1285 635 1350 635 1400 625 Z" fill="#2F4F3E"/>
+  </g>
+
+  <!-- Layer: Architectural Plate Stamp -->
+  <g id="layer-cad-annotations">
+    <rect x="860" y="812" width="510" height="44" fill="#F7F4EE" fill-opacity="0.93" stroke="#1C1917" stroke-width="1"/>
+    <line x1="874" y1="833" x2="1356" y2="833" stroke="#9A4D33" stroke-width="0.9"/>
+    <text x="876" y="827" class="plate-title">KEMALA NAWASENA RESIDENCE</text>
+    <text x="876" y="848" class="mono">ELEVASI PAVILIUN UTAMA // TROPICAL MODERNIST COURTYARD LIVING</text>
+  </g>
+</svg>

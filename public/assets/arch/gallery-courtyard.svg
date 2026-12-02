@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title-gal-court desc-gal-court">
+  <title id="title-gal-court">Inner Courtyard Garden — Taman Dalam Residensial</title>
+  <desc id="desc-gal-court">Perspektif taman courtyard tengah dengan pohon Kamboja, kolam batu alam, kisi kayu vertikal, dan cahaya matahari miring di lantai travertin.</desc>
+  <defs>
+    <linearGradient id="courtSky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#DCE6DF"/>
+      <stop offset="100%" stop-color="#F6F2E9"/>
+    </linearGradient>
+    <style>
+      .stamp { font-family: 'Consolas', monospace; font-size: 9.5px; fill: #1C1917; }
+    </style>
+  </defs>
+
+  <rect width="960" height="720" fill="url(#courtSky)"/>
+  <!-- Flanking Interior Corridor Walls -->
+  <polygon points="0,0 245,110 245,560 0,720" fill="#E8E1D3" stroke="#1C1917" stroke-width="2"/>
+  <polygon points="960,0 715,110 715,560 960,720" fill="#DDD5C5" stroke="#1C1917" stroke-width="2"/>
+  <!-- Upper Bridge & Timber Battens -->
+  <rect x="245" y="110" width="470" height="82" fill="#292524" stroke="#1C1917" stroke-width="2"/>
+  <g fill="#8B5E3C">
+    <rect x="275" y="118" width="10" height="66"/><rect x="305" y="118" width="10" height="66"/><rect x="335" y="118" width="10" height="66"/>
+    <rect x="365" y="118" width="10" height="66"/><rect x="395" y="118" width="10" height="66"/><rect x="425" y="118" width="10" height="66"/>
+    <rect x="455" y="118" width="10" height="66"/><rect x="485" y="118" width="10" height="66"/><rect x="515" y="118" width="10" height="66"/>
+    <rect x="545" y="118" width="10" height="66"/><rect x="575" y="118" width="10" height="66"/><rect x="605" y="118" width="10" height="66"/>
+    <rect x="635" y="118" width="10" height="66"/><rect x="665" y="118" width="10" height="66"/>
+  </g>
+
+  <!-- Floor Travertine Tiles & Diagonal Sunlight Shaft -->
+  <polygon points="0,720 245,560 715,560 960,720" fill="#EFEAE0" stroke="#1C1917" stroke-width="1.6"/>
+  <polygon points="290,192 610,192 480,720 110,720" fill="#FFF7DF" opacity="0.34"/>
+
+  <!-- Central Glass Sliding Frames -->
+  <rect x="245" y="192" width="470" height="368" fill="none" stroke="#1C1917" stroke-width="2.4"/>
+  <line x1="480" y1="192" x2="480" y2="560" stroke="#1C1917" stroke-width="1.5"/>
+
+  <!-- Sunken Pebble Planter, Water Feature & Sculptural Frangipani -->
+  <rect x="305" y="510" width="350" height="52" fill="#57534E" stroke="#1C1917" stroke-width="1.4"/>
+  <rect x="320" y="520" width="145" height="32" fill="#23443C"/>
+  <path d="M510 520 C505 450 485 385 435 335 M505 430 C545 390 580 355 615 330" stroke="#5A4634" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <ellipse cx="520" cy="310" rx="135" ry="62" fill="#2F4F3E" opacity="0.92"/>
+  <ellipse cx="450" cy="335" rx="75" ry="38" fill="#456B55" opacity="0.88"/>
+  <circle cx="465" cy="305" r="5" fill="#FAF7F2"/><circle cx="545" cy="295" r="5" fill="#FAF7F2"/><circle cx="585" cy="322" r="4.5" fill="#FAF7F2"/>
+
+  <rect x="575" y="666" width="355" height="30" fill="#FAF7F2" stroke="#1C1917" stroke-width="1"/>
+  <text x="590" y="685" class="stamp">INTERIOR COURTYARD GARDEN // VENTILASI SILANG</text>
+</svg>

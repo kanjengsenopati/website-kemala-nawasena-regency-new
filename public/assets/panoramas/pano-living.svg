@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 1024" width="2048" height="1024">
+  <defs>
+    <linearGradient id="ceil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D7CEC1"/>
+      <stop offset="100%" stop-color="#EDE7DD"/>
+    </linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E7DFD3"/>
+      <stop offset="25%" stop-color="#F5F1E8"/>
+      <stop offset="50%" stop-color="#DFD5C6"/>
+      <stop offset="75%" stop-color="#F1ECE2"/>
+      <stop offset="100%" stop-color="#E7DFD3"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C9BDA9"/>
+      <stop offset="100%" stop-color="#9A8B74"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9DB6C4"/>
+      <stop offset="65%" stop-color="#D7E2DE"/>
+      <stop offset="100%" stop-color="#76906F"/>
+    </linearGradient>
+  </defs>
+  <!-- Ceiling & Floor -->
+  <rect width="2048" height="310" fill="url(#ceil)"/>
+  <rect y="310" width="2048" height="410" fill="url(#wall)"/>
+  <rect y="720" width="2048" height="304" fill="url(#floor)"/>
+  <!-- Teak Ceiling Slats -->
+  <g stroke="#9A6B3F" stroke-opacity="0.32" stroke-width="5">
+    <line x1="0" y1="110" x2="2048" y2="110"/>
+    <line x1="0" y1="165" x2="2048" y2="165"/>
+    <line x1="0" y1="220" x2="2048" y2="220"/>
+    <line x1="0" y1="275" x2="2048" y2="275"/>
+  </g>
+  <!-- Panoramic Garden Window (Center) -->
+  <rect x="640" y="340" width="760" height="360" fill="url(#sky)" stroke="#5A4531" stroke-width="10"/>
+  <g stroke="#5A4531" stroke-width="6">
+    <line x1="893" y1="340" x2="893" y2="700"/>
+    <line x1="1146" y1="340" x2="1146" y2="700"/>
+  </g>
+  <!-- Tropical Foliage Silhouettes -->
+  <g fill="#3E5C45" fill-opacity="0.72">
+    <circle cx="760" cy="610" r="95"/>
+    <circle cx="960" cy="635" r="115"/>
+    <circle cx="1230" cy="600" r="105"/>
+  </g>
+  <!-- Travertine Feature Wall (Left) -->
+  <rect x="110" y="355" width="420" height="345" fill="#D5C8B5" stroke="#B6A58D" stroke-width="3"/>
+  <rect x="175" y="425" width="290" height="175" fill="#1C1B18" rx="4"/>
+  <!-- Teak Louver Screen (Right) -->
+  <g fill="#8B5E34" fill-opacity="0.78">
+    <rect x="1500" y="340" width="16" height="380"/>
+    <rect x="1536" y="340" width="16" height="380"/>
+    <rect x="1572" y="340" width="16" height="380"/>
+    <rect x="1608" y="340" width="16" height="380"/>
+    <rect x="1644" y="340" width="16" height="380"/>
+    <rect x="1680" y="340" width="16" height="380"/>
+    <rect x="1716" y="340" width="16" height="380"/>
+    <rect x="1752" y="340" width="16" height="380"/>
+  </g>
+  <!-- Low Architectural Sofa & Travertine Coffee Table -->
+  <rect x="740" y="655" width="520" height="85" rx="10" fill="#ECE6DC" stroke="#BFB4A3" stroke-width="3"/>
+  <rect x="850" y="750" width="300" height="58" rx="6" fill="#B5A48B" stroke="#8C7B63" stroke-width="3"/>
+  <!-- Warm Ambient Cove Glow -->
+  <rect y="302" width="2048" height="12" fill="#E8B979" fill-opacity="0.45"/>
+</svg>

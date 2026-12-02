@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title-fac-club desc-fac-club">
+  <title id="title-fac-club">Nawasena Private Clubhouse &amp; Lounge</title>
+  <desc id="desc-fac-club">Paviliun clubhouse eksklusif berbahan kayu jati dan batu kapur di tepi kolam refleksi dengan pencahayaan hangat dan kanopi Trembesi.</desc>
+  <defs>
+    <linearGradient id="clubSky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D7D0C3"/>
+      <stop offset="100%" stop-color="#F2ECE0"/>
+    </linearGradient>
+    <linearGradient id="clubGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F6C87A"/>
+      <stop offset="100%" stop-color="#B97331"/>
+    </linearGradient>
+    <style>
+      .stamp { font-family: 'Consolas', monospace; font-size: 9.5px; fill: #292524; }
+    </style>
+  </defs>
+
+  <rect width="900" height="600" fill="url(#clubSky)"/>
+  <path d="M0 430 C35 270 155 180 280 215 C345 235 385 310 395 430 Z" fill="#294536" opacity="0.86"/>
+  <path d="M580 430 C610 250 755 170 900 210 L900 430 Z" fill="#21382C" opacity="0.88"/>
+
+  <!-- Limestone Clubhouse Base & Terrace -->
+  <rect x="85" y="255" width="730" height="175" fill="#EDE6D8" stroke="#1C1917" stroke-width="2.2"/>
+  <rect x="135" y="268" width="630" height="162" fill="#242C29" stroke="#1C1917" stroke-width="1.6"/>
+  <rect x="145" y="276" width="610" height="146" fill="url(#clubGlow)" opacity="0.62"/>
+
+  <!-- Lounge Seating Silhouettes -->
+  <g fill="#2C231D" opacity="0.72">
+    <rect x="200" y="388" width="110" height="24" rx="4"/>
+    <rect x="235" y="402" width="42" height="12" rx="2"/>
+    <rect x="375" y="388" width="125" height="24" rx="4"/>
+    <rect x="570" y="388" width="110" height="24" rx="4"/>
+  </g>
+  <!-- Structural Timber Columns -->
+  <g fill="#7C5234" stroke="#1C1917" stroke-width="1.2">
+    <rect x="140" y="255" width="14" height="175"/>
+    <rect x="340" y="255" width="14" height="175"/>
+    <rect x="546" y="255" width="14" height="175"/>
+    <rect x="746" y="255" width="14" height="175"/>
+  </g>
+
+  <!-- Long Horizontal Roof Plane & Timber Soffit -->
+  <polygon points="55,222 845,222 865,244 40,244" fill="#292524" stroke="#1C1917" stroke-width="2.4"/>
+  <polygon points="40,244 865,244 838,258 66,258" fill="#8B5E3C" stroke="#1C1917" stroke-width="1.1"/>
+
+  <!-- Reflection Water Court & Stepping Stones -->
+  <rect x="0" y="430" width="900" height="170" fill="#233B34"/>
+  <rect x="115" y="438" width="670" height="14" fill="#44403C"/>
+  <g opacity="0.22" transform="translate(0,876) scale(1,-1)">
+    <rect x="145" y="276" width="610" height="146" fill="#F4B860"/>
+  </g>
+  <rect x="355" y="465" width="190" height="20" rx="3" fill="#78716C" stroke="#1C1917" stroke-width="1"/>
+  <rect x="345" y="498" width="210" height="22" rx="3" fill="#78716C" stroke="#1C1917" stroke-width="1"/>
+  <g stroke="#8FA89B" stroke-width="0.9" opacity="0.35">
+    <line x1="90" y1="478" x2="310" y2="478"/>
+    <line x1="590" y1="478" x2="810" y2="478"/>
+    <line x1="140" y1="538" x2="760" y2="538"/>
+  </g>
+
+  <rect x="495" y="550" width="375" height="30" fill="#F7F4EE" stroke="#1C1917" stroke-width="1"/>
+  <text x="510" y="569" class="stamp">NAWASENA PRIVATE CLUBHOUSE // 1.200 m²</text>
+</svg>

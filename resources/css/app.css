@@ -1,0 +1,44 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.{ts,tsx}';
+
+@theme {
+    --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --color-ivory: #FAF8F4;
+    --color-stone-warm: #F2EFE9;
+    --color-stone-hover: #EAE4D8;
+    --color-sand-border: #E3DDD3;
+    --color-ink: #1C1B18;
+    --color-ink-muted: #666159;
+    --color-bronze: #9A6B3F;
+    --color-bronze-hover: #7D5530;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        font-family: var(--font-sans);
+    }
+
+    body {
+        background-color: #FAF8F4;
+        color: #1C1B18;
+        font-family: var(--font-sans);
+    }
+}
+
+.font-display,
+.font-editorial {
+    font-family: var(--font-display);
+}
+
+.font-mono-tech {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}

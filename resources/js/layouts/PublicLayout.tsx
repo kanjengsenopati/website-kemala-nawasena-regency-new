@@ -1,0 +1,162 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, ShieldCheck, X } from 'lucide-react';
+import { publicApi } from '../lib/api';
+import type { CompanyProfile } from '../types/domain';
+import { FloatingWhatsApp } from '../components/public/FloatingWhatsApp';
+
+const SECTION_NAV = [
+    { label: 'Hunian', sectionId: 'hunian', fallbackPath: '/hunian' },
+    { label: 'Tur 360°', sectionId: 'tur-360', fallbackPath: '/' },
+    { label: 'Lokasi', sectionId: 'lokasi', fallbackPath: '/' },
+    { label: 'Berita', sectionId: 'berita', fallbackPath: '/' },
+];
+
+export function PublicLayout({ children }: { children: ReactNode }) {
+    const [profile, setProfile] = useState<CompanyProfile | null>(null);
+    const [mobileOpen, setMobileOpen] = useState(false);
+    const location = useLocation();
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        publicApi.getProfile().then(setProfile).catch(() => {});
+    }, []);
+
+    useEffect(() => {
+        setMobileOpen(false);
+    }, [location.pathname]);
+
+    const goToSection = (sectionId: string) => {
+        setMobileOpen(false);
+        if (location.pathname !== '/') {
+            navigate('/');
+            setTimeout(() => {
+                document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+            }, 180);
+            return;
+        }
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    return (
+        <div className="min-h-screen bg-[#FAF8F4] text-[#1C1B18] flex flex-col">
+            {/* Sticky Editorial Header — Vercel Reference Composition */}
+            <header className="sticky top-0 z-40 h-16 border-b border-[#E3DDD3] bg-[#FAF8F4]/95 backdrop-blur-sm">
+                <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between px-5 md:px-8">
+                    <button
+                        type="button"
+                        onClick={() => {
+                            if (location.pathname !== '/') navigate('/');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="flex items-center gap-3 text-left min-w-0 cursor-pointer"
+                    >
+                        <img
+                            src="/assets/production/logo-kemala.png"
+                            alt="Logo Kemala Nawasena Residence"
+                            className="h-8 max-w-[140px] shrink-0 object-contain"
+                        />
+                        <span className="font-display text-xl sm:text-2xl font-semibold leading-none tracking-tight text-[#1C1B18] truncate">
+                            {profile?.brand_name ?? 'Kemala Nawasena Residence'}
+                        </span>
+                    </button>
+
+                    {/* 4-Link Centered Navigation */}
+                    <nav className="hidden items-center gap-7 lg:flex" aria-label="Navigasi Utama">
+                        {SECTION_NAV.map((item) => (
+                            <button
+                                key={item.sectionId}
+                                type="button"
+                                onClick={() => goToSection(item.sectionId)}
+                                className="text-[14px] font-medium text-[#666159] transition-colors hover:text-[#1C1B18] hover:underline hover:decoration-[#9A6B3F] hover:underline-offset-8 cursor-pointer"
+                            >
+                                {item.label}
+                            </button>
+                        ))}
+                    </nav>
+
+                    <div className="hidden items-center gap-2.5 lg:flex">
+                        <button
+                            type="button"
+                            onClick={() => goToSection('kontak')}
+                            className="rounded-lg bg-[#9A6B3F] px-4 py-2 text-[13px] font-semibold text-[#FAF8F4] transition hover:bg-[#7D5530] cursor-pointer"
+                        >
+                            Jadwalkan Kunjungan
+                        </button>
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={() => setMobileOpen((v) => !v)}
+                        className="inline-flex items-center justify-center rounded-lg border border-[#E3DDD3] p-2 text-[#1C1B18] lg:hidden"
+                        aria-label="Buka menu navigasi"
+                    >
+                        {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                    </button>
+                </div>
+
+                {/* Mobile Drawer */}
+                {mobileOpen && (
+                    <div className="border-t border-[#E3DDD3] bg-[#FAF8F4] px-5 py-4 lg:hidden shadow-lg">
+                        <div className="flex flex-col gap-2.5">
+                            {SECTION_NAV.map((item) => (
+                                <button
+                                    key={item.sectionId}
+                                    type="button"
+                                    onClick={() => goToSection(item.sectionId)}
+                                    className="py-1.5 text-left text-[15px] font-medium text-[#1C1B18]"
+                                >
+                                    {item.label}
+                                </button>
+                            ))}
+                            <button
+                                type="button"
+                                onClick={() => goToSection('kontak')}
+                                className="mt-2 rounded-lg bg-[#9A6B3F] px-4 py-2.5 text-[13px] font-semibold text-[#FAF8F4]"
+                            >
+                                Jadwalkan Kunjungan
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </header>
+
+            <main className="flex-1">{children}</main>
+
+            {/* Horizontal Editorial Footer */}
+            <footer className="border-t border-[#E3DDD3] bg-[#FAF8F4] py-10 text-[#1C1B18]">
+                <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-5 md:flex-row md:items-center md:justify-between md:px-8">
+                    <div className="space-y-1">
+                        <div className="font-display text-xl font-semibold tracking-tight">
+                            {profile?.brand_name ?? 'Kemala Nawasena Residence'}
+                        </div>
+                        <p className="text-[12px] text-[#666159]">
+                            {profile?.marketing_gallery_address ?? 'Jl. Merak 74C, Mangunsari, Sidomukti, Kota Salatiga'}
+                        </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-5 text-[13px] font-medium text-[#666159]">
+                        <button type="button" onClick={() => goToSection('hunian')} className="hover:text-[#1C1B18] cursor-pointer">Koleksi Hunian</button>
+                        <button type="button" onClick={() => goToSection('tur-360')} className="hover:text-[#1C1B18] cursor-pointer">Tur 360°</button>
+                        <button type="button" onClick={() => goToSection('lokasi')} className="hover:text-[#1C1B18] cursor-pointer">Peta Lokasi</button>
+                        <button type="button" onClick={() => goToSection('berita')} className="hover:text-[#1C1B18] cursor-pointer">Berita Properti</button>
+                        <button type="button" onClick={() => goToSection('faq')} className="hover:text-[#1C1B18] cursor-pointer">FAQ Pembeli</button>
+                        <Link
+                            to="/admin"
+                            className="inline-flex items-center gap-1 font-semibold text-[#9A6B3F] hover:text-[#1C1B18]"
+                        >
+                            <ShieldCheck className="h-3.5 w-3.5" />
+                            Admin CMS
+                        </Link>
+                    </div>
+
+                    <div className="font-mono-tech text-[11px] text-[#666159]">
+                        © {new Date().getFullYear()} {profile?.brand_name ?? 'Kemala Nawasena Residence'}
+                    </div>
+                </div>
+            </footer>
+
+            <FloatingWhatsApp phone={profile?.whatsapp ?? profile?.phone} />
+        </div>
+    );
+}

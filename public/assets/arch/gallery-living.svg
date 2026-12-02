@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title-gal-liv desc-gal-liv">
+  <title id="title-gal-liv">Double-Height Living Pavilion — Ruang Keluarga Plafon 6,4 Meter</title>
+  <desc id="desc-gal-liv">Perspektif interior ruang tamu tinggi ganda berplafon kayu jati coffer, dinding perapian travertin, sofa linen modular, dan pintu geser ke taman.</desc>
+  <defs>
+    <linearGradient id="livWarm" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5EFE4"/>
+      <stop offset="100%" stop-color="#DFD5C3"/>
+    </linearGradient>
+    <style>
+      .stamp { font-family: 'Consolas', monospace; font-size: 9.5px; fill: #1C1917; }
+    </style>
+  </defs>
+
+  <rect width="960" height="720" fill="url(#livWarm)"/>
+  <!-- Perspective Teak Coffered Ceiling -->
+  <polygon points="0,0 960,0 740,145 220,145" fill="#6F4A2E" stroke="#1C1917" stroke-width="2"/>
+  <g stroke="#442B19" stroke-width="1.4">
+    <line x1="160" y1="0" x2="295" y2="145"/>
+    <line x1="360" y1="0" x2="415" y2="145"/>
+    <line x1="600" y1="0" x2="545" y2="145"/>
+    <line x1="800" y1="0" x2="665" y2="145"/>
+    <line x1="85" y1="55" x2="875" y2="55"/>
+    <line x1="155" y1="102" x2="805" y2="102"/>
+  </g>
+
+  <!-- Travertine Feature Wall Left & Sliding Garden Doors Center -->
+  <polygon points="0,0 220,145 220,565 0,720" fill="#DDD4C3" stroke="#1C1917" stroke-width="2"/>
+  <rect x="220" y="145" width="520" height="420" fill="#DCE8DF" stroke="#1C1917" stroke-width="2"/>
+  <!-- Garden View Outside -->
+  <ellipse cx="380" cy="390" rx="130" ry="120" fill="#2F4F3E" opacity="0.86"/>
+  <ellipse cx="600" cy="360" rx="140" ry="145" fill="#223B2D" opacity="0.88"/>
+  <line x1="393" y1="145" x2="393" y2="565" stroke="#1C1917" stroke-width="2"/>
+  <line x1="566" y1="145" x2="566" y2="565" stroke="#1C1917" stroke-width="2"/>
+
+  <!-- Right Wall & Artwork -->
+  <polygon points="960,0 740,145 740,565 960,720" fill="#EDE6D8" stroke="#1C1917" stroke-width="2"/>
+  <polygon points="790,220 895,185 895,410 790,425" fill="#FAF7F2" stroke="#1C1917" stroke-width="1.5"/>
+  <polygon points="810,245 875,222 875,380 810,392" fill="#9A4D33" opacity="0.72"/>
+
+  <!-- Sculptural Pendant Lamps -->
+  <line x1="480" y1="102" x2="480" y2="275" stroke="#1C1917" stroke-width="1.4"/>
+  <ellipse cx="480" cy="285" rx="46" ry="12" fill="#C5A059" stroke="#1C1917" stroke-width="1.2"/>
+
+  <!-- Floor & Modular Linen Sofa -->
+  <polygon points="0,720 220,565 740,565 960,720" fill="#E8E1D5" stroke="#1C1917" stroke-width="1.6"/>
+  <rect x="275" y="585" width="410" height="92" rx="16" fill="#C8BEB0" opacity="0.55"/>
+  <rect x="240" y="510" width="380" height="82" rx="6" fill="#FAF8F3" stroke="#1C1917" stroke-width="1.6"/>
+  <rect x="255" y="485" width="110" height="32" rx="4" fill="#EFEAE0" stroke="#44403C" stroke-width="1"/>
+  <rect x="375" y="485" width="110" height="32" rx="4" fill="#EFEAE0" stroke="#44403C" stroke-width="1"/>
+  <rect x="495" y="485" width="110" height="32" rx="4" fill="#EFEAE0" stroke="#44403C" stroke-width="1"/>
+  <!-- Coffee Table -->
+  <rect x="360" y="618" width="180" height="44" rx="6" fill="#7C5234" stroke="#1C1917" stroke-width="1.4"/>
+
+  <rect x="570" y="666" width="360" height="30" fill="#FAF7F2" stroke="#1C1917" stroke-width="1"/>
+  <text x="586" y="685" class="stamp">DOUBLE-HEIGHT LIVING PAVILION // PLAFON 6,4M</text>
+</svg>

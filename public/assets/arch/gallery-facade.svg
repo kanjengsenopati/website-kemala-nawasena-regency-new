@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="title-gal-fac desc-gal-fac">
+  <title id="title-gal-fac">Studi Materialitas — Travertin, Jati Perhutani &amp; Perunggu</title>
+  <desc id="desc-gal-fac">Detail arsitektural komposisi pelapis batu travertin berurat dengan garis bayangan 10mm, kisi kayu jati, dan lis perunggu anodized.</desc>
+  <defs>
+    <pattern id="travertinePattern" width="240" height="120" patternUnits="userSpaceOnUse">
+      <rect width="240" height="120" fill="#EAE2D3"/>
+      <path d="M0 30 Q60 22 120 32 T240 28 M0 78 Q80 86 160 74 T240 82" stroke="#D5CBB8" stroke-width="1.5" fill="none"/>
+      <line x1="0" y1="60" x2="240" y2="60" stroke="#B6AB98" stroke-width="2"/>
+      <line x1="120" y1="0" x2="120" y2="60" stroke="#B6AB98" stroke-width="2"/>
+      <line x1="60" y1="60" x2="60" y2="120" stroke="#B6AB98" stroke-width="2"/>
+      <line x1="180" y1="60" x2="180" y2="120" stroke="#B6AB98" stroke-width="2"/>
+    </pattern>
+    <style>
+      .stamp { font-family: 'Consolas', monospace; font-size: 9.5px; fill: #1C1917; }
+    </style>
+  </defs>
+
+  <rect width="960" height="720" fill="url(#travertinePattern)"/>
+  <!-- Architectural 10mm Shadow-Gap Reveal -->
+  <rect x="468" y="0" width="10" height="720" fill="#1C1917"/>
+  <!-- Anodized Bronze Trim Reveal -->
+  <rect x="478" y="0" width="16" height="720" fill="#B0894C" stroke="#1C1917" stroke-width="1"/>
+
+  <!-- Rotating Javanese Teak Sun-Shading Fins (Right Half) -->
+  <rect x="494" y="0" width="466" height="720" fill="#2A2622"/>
+  <g>
+    <rect x="530" y="0" width="38" height="720" fill="#8B5E3C" stroke="#1C1917" stroke-width="1.4"/>
+    <rect x="568" y="0" width="16" height="720" fill="#181512" opacity="0.65"/>
+    <rect x="615" y="0" width="38" height="720" fill="#9A6A46" stroke="#1C1917" stroke-width="1.4"/>
+    <rect x="653" y="0" width="16" height="720" fill="#181512" opacity="0.65"/>
+    <rect x="700" y="0" width="38" height="720" fill="#8B5E3C" stroke="#1C1917" stroke-width="1.4"/>
+    <rect x="738" y="0" width="16" height="720" fill="#181512" opacity="0.65"/>
+    <rect x="785" y="0" width="38" height="720" fill="#9A6A46" stroke="#1C1917" stroke-width="1.4"/>
+    <rect x="823" y="0" width="16" height="720" fill="#181512" opacity="0.65"/>
+    <rect x="870" y="0" width="38" height="720" fill="#8B5E3C" stroke="#1C1917" stroke-width="1.4"/>
+  </g>
+  <!-- Horizontal Bronze Fixing Rail -->
+  <rect x="494" y="348" width="466" height="14" fill="#B0894C" stroke="#1C1917" stroke-width="1"/>
+
+  <!-- Material Callout Ticks -->
+  <g stroke="#1C1917" stroke-width="1.2">
+    <circle cx="240" cy="240" r="5" fill="#9A4D33"/>
+    <line x1="245" y1="240" x2="320" y2="240"/>
+  </g>
+  <rect x="280" y="220" width="168" height="32" fill="#FAF7F2" stroke="#1C1917" stroke-width="1"/>
+  <text x="292" y="240" class="stamp">HONED TRAVERTINE 20MM</text>
+
+  <rect x="570" y="664" width="360" height="32" fill="#FAF7F2" stroke="#1C1917" stroke-width="1"/>
+  <text x="586" y="684" class="stamp">TRAVERTIN · JATI PERHUTANI · BRONZE</text>
+</svg>
