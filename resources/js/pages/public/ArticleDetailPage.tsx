@@ -11,7 +11,7 @@ import {
     Share2,
     User as UserIcon,
 } from 'lucide-react';
-import { publicApi, resolveAssetUrl } from '../../lib/api';
+import { formatDate, publicApi, resolveAssetUrl } from '../../lib/api';
 import type { Article, CompanyProfile } from '../../types/domain';
 import { isRichHtml, sanitizeArticleHtml } from '../../components/admin/RichTextEditor';
 import { SocialLinksBar } from '../../components/public/SocialLinksBar';
@@ -201,7 +201,7 @@ export function ArticleDetailPage() {
                             {article.published_at && (
                                 <span className="inline-flex items-center gap-1.5 font-mono-tech text-[12px]">
                                     <Calendar className="h-3.5 w-3.5 text-[#9A6B3F]" />
-                                    {article.published_at}
+                                    {formatDate(article.published_at)}
                                 </span>
                             )}
                             <span className="inline-flex items-center gap-1.5 font-mono-tech text-[12px]">

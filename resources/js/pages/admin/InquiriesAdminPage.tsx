@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Trash2 } from 'lucide-react';
-import { adminApi } from '../../lib/api';
+import { adminApi, formatDate } from '../../lib/api';
 import { useFeedback } from '../../context/FeedbackContext';
 import type { Inquiry } from '../../types/domain';
 
@@ -112,8 +112,8 @@ export function InquiriesAdminPage() {
                                         <div className="font-medium text-[#1C1B18]">{inq.cluster?.name ?? inq.subject}</div>
                                         {inq.unit_type && <div className="text-[11px] text-[#9A6B3F]">{inq.unit_type.name}</div>}
                                     </td>
-                                    <td className="px-4 py-3.5 font-mono-tech text-[12px] text-[#666159]">
-                                        {inq.preferred_visit_date ?? '-'}
+                                    <td className="px-4 py-3.5 font-mono-tech text-[12px] text-[#524E46] whitespace-nowrap">
+                                        {formatDate(inq.preferred_visit_date)}
                                     </td>
                                     <td className="px-4 py-3.5">
                                         <select

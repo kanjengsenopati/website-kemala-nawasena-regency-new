@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Calculator, Info, MapPin, Sparkles, Upload } from 'lucide-react';
-import { adminApi, ApiError, resolveAssetUrl } from '../../lib/api';
+import { adminApi, ApiError, formatRupiah, resolveAssetUrl } from '../../lib/api';
 import { useFeedback } from '../../context/FeedbackContext';
 import type { CompanyProfile } from '../../types/domain';
 import { Text } from '../../components/ui/Typography';
@@ -94,7 +94,7 @@ export function ProfileAdminPage() {
     const r = rate / 100 / 12;
     const n = tenor * 12;
     const monthly = r === 0 ? principal / n : (principal * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
-    const fmt = (v: number) => 'Rp ' + new Intl.NumberFormat('id-ID').format(Math.round(v));
+    const fmt = (v: number) => formatRupiah(Math.round(v));
 
     return (
         <form onSubmit={handleSubmit} className="rounded-2xl border border-[#9A6B3F] bg-white p-6 space-y-5">

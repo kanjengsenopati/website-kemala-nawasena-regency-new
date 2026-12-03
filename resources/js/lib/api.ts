@@ -44,6 +44,47 @@ export function formatRupiah(value: number | string | null | undefined): string 
     return `Rp ${formatThousands(value)}`;
 }
 
+const ID_MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+/**
+ * Formats any date string (YYYY-MM-DD, ISO timestamp) or Date into global dd-mmm-yyyy (Indonesian short month).
+ * Example: "2026-09-29" -> "29-Sep-2026", "2026-12-03" -> "03-Des-2026".
+ */
+export function formatDate(value: string | Date | null | undefined, fallback = '-'): string {
+    if (!value) return fallback;
+
+    let day: number;
+    let monthIdx: number;
+    let year: number;
+
+    if (value instanceof Date) {
+        if (Number.isNaN(value.getTime())) return fallback;
+        day = value.getDate();
+        monthIdx = value.getMonth();
+        year = value.getFullYear();
+    } else {
+        const raw = String(value).trim();
+        const isoMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (isoMatch) {
+            year = Number(isoMatch[1]);
+            monthIdx = Number(isoMatch[2]) - 1;
+            day = Number(isoMatch[3]);
+        } else {
+            const parsed = new Date(raw);
+            if (Number.isNaN(parsed.getTime())) return raw;
+            day = parsed.getDate();
+            monthIdx = parsed.getMonth();
+            year = parsed.getFullYear();
+        }
+    }
+
+    if (monthIdx < 0 || monthIdx > 11 || !Number.isFinite(day) || !Number.isFinite(year)) {
+        return fallback;
+    }
+
+    return `${String(day).padStart(2, '0')}-${ID_MONTHS_SHORT[monthIdx]}-${year}`;
+}
+
 export function resolveAssetUrl(path: string | null | undefined, fallback = '/assets/arch/hero-limestone.svg'): string {
     if (!path) return fallback;
     if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('/')) {

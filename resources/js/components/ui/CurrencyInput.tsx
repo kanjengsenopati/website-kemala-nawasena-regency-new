@@ -42,7 +42,7 @@ export function CurrencyInput({
                 value={formatted}
                 onChange={handleChange}
                 placeholder={placeholder}
-                className={`w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-3.5 text-[14px] font-semibold tabular-nums tracking-[-0.015em] text-slate-900 placeholder:text-slate-500 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15 ${className}`}
+                className={`w-full rounded-xl border border-[#E3DDD3] bg-white py-2.5 pl-10 pr-3.5 text-[14px] font-semibold tabular-nums tracking-[-0.015em] text-[#1C1B18] placeholder:text-[#64748B] focus:border-[#9A6B3F] focus:outline-none focus:ring-2 focus:ring-[#9A6B3F]/15 ${className}`}
             />
         </div>
     );

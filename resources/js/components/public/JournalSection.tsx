@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Clock, Search } from 'lucide-react';
-import { resolveAssetUrl } from '../../lib/api';
+import { formatDate, resolveAssetUrl } from '../../lib/api';
 import type { Article } from '../../types/domain';
 
 export function JournalSection({ articles }: { articles: Article[] }) {
@@ -88,7 +88,7 @@ export function JournalSection({ articles }: { articles: Article[] }) {
                                 <p className="text-[14px] leading-relaxed text-[#666159]">{featured.excerpt}</p>
                                 <div className="flex items-center justify-between gap-3 pt-1">
                                     <span className="text-[12px] font-semibold text-[#1C1B18]">
-                                        {featured.author_name} {featured.published_at ? `· ${featured.published_at}` : ''}
+                                        {featured.author_name} {featured.published_at ? `· ${formatDate(featured.published_at)}` : ''}
                                     </span>
                                     <span className="text-[12px] font-semibold text-[#9A6B3F] group-hover:translate-x-0.5 transition">
                                         Baca Selengkapnya →

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Mail, Menu, Phone, ShieldCheck, X } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Mail, Menu, Phone, X } from 'lucide-react';
 import { publicApi } from '../lib/api';
 import type { CompanyProfile } from '../types/domain';
 import { FloatingWhatsApp } from '../components/public/FloatingWhatsApp';
@@ -190,17 +190,18 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                         </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E3DDD3] pt-6 text-[12px] text-[#524E46]">
+                    <div className="flex flex-col items-center justify-center gap-1.5 border-t border-[#E3DDD3] pt-6 text-center text-[12px] text-[#524E46]">
                         <div className="font-mono-tech text-[11px]">
                             © {new Date().getFullYear()} {profile?.brand_name ?? 'Kemala Nawasena Residence'}
                         </div>
-                        <Link
-                            to="/admin"
-                            className="inline-flex items-center gap-1.5 font-semibold text-[#9A6B3F] hover:text-[#1C1B18] transition"
+                        <a
+                            href="https://wa.me/6281225129109"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-[#9A6B3F] hover:text-[#1C1B18] hover:underline transition"
                         >
-                            <ShieldCheck className="h-3.5 w-3.5" />
-                            Admin CMS
-                        </Link>
+                            Web Design by Senopati
+                        </a>
                     </div>
                 </div>
             </footer>
