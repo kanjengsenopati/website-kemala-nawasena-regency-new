@@ -30,14 +30,9 @@ Route::get('/media/{path}', function (string $path) {
         abort(404);
     }
 
-    $disk = Storage::disk('public');
-
-    if (! $disk->exists($clean)) {
-        abort(404);
-    }
-
-    $root = realpath($disk->path(''));
-    $full = realpath($disk->path($clean));
+    $diskRoot = (string) config('filesystems.disks.public.root', storage_path('app/public'));
+    $root = realpath($diskRoot);
+    $full = realpath($diskRoot.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $clean));
 
     if ($root === false || $full === false || ! is_file($full)) {
         abort(404);

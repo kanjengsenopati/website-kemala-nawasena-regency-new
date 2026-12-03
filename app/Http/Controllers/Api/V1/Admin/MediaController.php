@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UploadMediaRequest;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -32,28 +32,31 @@ class MediaController extends Controller
         $folder = 'uploads/'.now()->format('Y/m');
         $ext = strtolower($file->getClientOriginalExtension()) ?: 'jpg';
         $filename = Str::random(40).'.'.$ext;
+        $relativePath = $folder.'/'.$filename;
 
         try {
-            $disk = Storage::disk('public');
-            $disk->makeDirectory($folder);
+            // Write directly to public disk root using native PHP filesystem
+            // so uploads work reliably even on VPS servers without php_fileinfo.
+            $diskRoot = rtrim((string) config('filesystems.disks.public.root', storage_path('app/public')), '/\\');
+            $targetDir = $diskRoot.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $folder);
 
-            $storedPath = $disk->putFileAs($folder, $file, $filename);
+            File::ensureDirectoryExists($targetDir, 0775, true);
+            $file->move($targetDir, $filename);
 
-            if (! is_string($storedPath) || $storedPath === '' || ! $disk->exists($storedPath)) {
-                Log::error('Media upload failed to persist on public disk', [
-                    'folder' => $folder,
-                    'filename' => $filename,
-                    'root' => $disk->path(''),
+            $fullPath = $targetDir.DIRECTORY_SEPARATOR.$filename;
+            if (! is_file($fullPath)) {
+                Log::error('Media upload failed to persist on disk', [
+                    'target' => $fullPath,
                 ]);
 
                 return response()->json([
-                    'message' => 'Gagal menyimpan gambar ke folder storage/app/public. Pastikan permission folder storage dapat ditulisi oleh user web server (www).',
+                    'message' => 'Gagal menyimpan gambar ke folder storage/app/public. Pastikan permission folder storage dimiliki oleh www-data.',
                 ], 500);
             }
 
             return response()->json([
-                'path' => $storedPath,
-                'url' => '/media/'.$storedPath,
+                'path' => $relativePath,
+                'url' => '/media/'.$relativePath,
             ], 201);
         } catch (Throwable $e) {
             Log::error('Media upload exception: '.$e->getMessage(), [
@@ -62,7 +65,7 @@ class MediaController extends Controller
             ]);
 
             return response()->json([
-                'message' => 'Gagal menyimpan gambar di server: periksa permission folder storage/app/public pada VPS.',
+                'message' => 'Gagal menyimpan gambar di server: '.$e->getMessage(),
             ], 500);
         }
     }
