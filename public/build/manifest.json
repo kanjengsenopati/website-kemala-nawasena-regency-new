@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-DOpCG_Zp.css",
+    "file": "assets/app-BRXPLKp5.css",
     "name": "app",
     "names": [
       "app.css"
@@ -9,12 +9,12 @@
     "isEntry": true
   },
   "resources/js/main.tsx": {
-    "file": "assets/main-BT-3EadU.js",
+    "file": "assets/main-Ce2XuGHu.js",
     "name": "main",
     "src": "resources/js/main.tsx",
     "isEntry": true,
     "css": [
-      "assets/app-DOpCG_Zp.css"
+      "assets/app-BRXPLKp5.css"
     ]
   }
 }

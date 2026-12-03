@@ -202,10 +202,10 @@ export function ArticlesAdminPage() {
                         </div>
                     )}
 
-                    {/* 3-COLUMN SINGLE UI LAYOUT (6 : 3 : 3) */}
-                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
-                        {/* KOLOM 1 (6/12): KONTEN UTAMA & WYSIWYG */}
-                        <div className="lg:col-span-6 rounded-2xl border border-[#E3DDD3] bg-[#FAF8F4]/70 p-4 space-y-4 min-w-0">
+                    {/* 2-COLUMN BENTO LAYOUT (LEFT 7/12 FULL HEIGHT | RIGHT 5/12 STACKED MEDIA + PUBLIKASI) */}
+                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-stretch">
+                        {/* KOLOM KIRI (7/12): 1. KONTEN UTAMA & WYSIWYG */}
+                        <div className="lg:col-span-7 flex flex-col rounded-2xl border border-[#E3DDD3] bg-[#FAF8F4]/70 p-4 md:p-5 space-y-4 min-w-0">
                             <div className="flex items-center justify-between gap-2 border-b border-[#E3DDD3] pb-2.5">
                                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1C1B18]">
                                     <FileText className="h-4 w-4 text-[#9A6B3F]" />
@@ -235,7 +235,7 @@ export function ArticlesAdminPage() {
                                 />
                             </div>
 
-                            <div>
+                            <div className="flex-1 flex flex-col">
                                 <label className={labelCls}>Isi Artikel Lengkap *</label>
                                 <RichTextEditor
                                     value={form.body}
@@ -246,119 +246,139 @@ export function ArticlesAdminPage() {
                             </div>
                         </div>
 
-                        {/* KOLOM 2 (3/12): SAMPUL & MEDIA */}
-                        <div className="lg:col-span-3 rounded-2xl border border-[#E3DDD3] bg-[#FAF8F4]/70 p-4 space-y-3.5 min-w-0">
-                            <div className="flex items-center gap-1.5 border-b border-[#E3DDD3] pb-2.5 text-xs font-semibold text-[#1C1B18]">
-                                <ImageIcon className="h-4 w-4 text-[#9A6B3F]" />
-                                2. Sampul &amp; Media
-                            </div>
-
-                            <div className="overflow-hidden rounded-xl border border-[#E3DDD3] bg-[#EFECE6]">
-                                <img
-                                    src={resolveAssetUrl(form.cover_image, '/assets/production/hero-entrance.jpeg')}
-                                    alt={form.title || 'Cover Artikel'}
-                                    className="aspect-[16/10] w-full object-cover"
-                                />
-                            </div>
-
-                            <label className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#9A6B3F] hover:bg-[#7D5530] px-3 py-2 text-xs font-semibold text-white transition">
-                                <Upload className="h-3.5 w-3.5" /> Unggah Gambar Sampul
-                                <input
-                                    type="file"
-                                    accept="image/*"
-                                    className="hidden"
-                                    onChange={(e) => handleUploadCover(e.target.files?.[0])}
-                                />
-                            </label>
-
-                            <div>
-                                <label className={labelCls}>URL Gambar Sampul</label>
-                                <input
-                                    className={`${inputCls} font-mono-tech text-xs`}
-                                    value={form.cover_image}
-                                    onChange={(e) => setForm({ ...form, cover_image: e.target.value })}
-                                    placeholder="/assets/production/..."
-                                />
-                            </div>
-
-                            <p className="text-[11px] leading-relaxed text-[#524E46]">
-                                Disarankan rasio <strong>16:10</strong> atau <strong>16:9</strong> (JPG, PNG, WebP hingga 15 MB). Anda juga dapat menyisipkan gambar langsung di dalam isi artikel melalui ikon gambar pada toolbar editor.
-                            </p>
-                        </div>
-
-                        {/* KOLOM 3 (3/12): PUBLIKASI & METADATA */}
-                        <div className="lg:col-span-3 rounded-2xl border border-[#E3DDD3] bg-[#FAF8F4]/70 p-4 space-y-3.5 min-w-0">
-                            <div className="flex items-center gap-1.5 border-b border-[#E3DDD3] pb-2.5 text-xs font-semibold text-[#1C1B18]">
-                                <Send className="h-4 w-4 text-[#9A6B3F]" />
-                                3. Publikasi
-                            </div>
-
-                            <div>
-                                <label className={labelCls}>Kategori</label>
-                                <select
-                                    className={inputCls}
-                                    value={form.category}
-                                    onChange={(e) => setForm({ ...form, category: e.target.value })}
-                                >
-                                    <option value="Pembaruan Proyek">Pembaruan Proyek</option>
-                                    <option value="Edukasi Properti">Edukasi Properti</option>
-                                    <option value="Tips KPR & Legalitas">Tips KPR &amp; Legalitas</option>
-                                </select>
-                            </div>
-
-                            <div>
-                                <label className={labelCls}>Penulis</label>
-                                <input
-                                    className={inputCls}
-                                    value={form.author_name}
-                                    onChange={(e) => setForm({ ...form, author_name: e.target.value })}
-                                />
-                            </div>
-
-                            <div>
-                                <div className="mb-1.5 flex items-center justify-between gap-2">
-                                    <label className="text-[12px] font-medium text-[#524E46]">
-                                        Estimasi Baca (Menit)
-                                    </label>
-                                    <button
-                                        type="button"
-                                        onClick={() => setForm((p) => ({ ...p, read_time_minutes: suggestedReadMins }))}
-                                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#9A6B3F] hover:underline cursor-pointer"
-                                    >
-                                        <Sparkles className="h-3 w-3" /> Auto ({suggestedReadMins} mnt)
-                                    </button>
+                        {/* KOLOM KANAN (5/12): STACKED ATAS (SAMPUL & MEDIA) + BAWAH (PUBLIKASI 2x2) */}
+                        <div className="lg:col-span-5 flex flex-col gap-5 min-w-0">
+                            {/* KARTU KANAN ATAS: 2. SAMPUL & MEDIA */}
+                            <div className="rounded-2xl border border-[#E3DDD3] bg-[#FAF8F4]/70 p-4 md:p-5 space-y-3.5 min-w-0">
+                                <div className="flex items-center justify-between gap-2 border-b border-[#E3DDD3] pb-2.5">
+                                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1C1B18]">
+                                        <ImageIcon className="h-4 w-4 text-[#9A6B3F]" />
+                                        2. Sampul &amp; Media
+                                    </span>
+                                    <span className="font-mono-tech text-[11px] text-[#524E46]">16:10 · Maks 15 MB</span>
                                 </div>
-                                <input
-                                    className={`${inputCls} font-mono-tech`}
-                                    type="number"
-                                    min={1}
-                                    max={60}
-                                    value={form.read_time_minutes}
-                                    onChange={(e) => setForm({ ...form, read_time_minutes: Number(e.target.value) })}
-                                />
+
+                                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center">
+                                    <div className="sm:col-span-5 overflow-hidden rounded-xl border border-[#E3DDD3] bg-[#EFECE6]">
+                                        <img
+                                            src={resolveAssetUrl(form.cover_image, '/assets/production/hero-entrance.jpeg')}
+                                            alt={form.title || 'Cover Artikel'}
+                                            className="aspect-[16/10] w-full object-cover"
+                                        />
+                                    </div>
+                                    <div className="sm:col-span-7 space-y-2.5 min-w-0">
+                                        <label className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#9A6B3F] hover:bg-[#7D5530] px-3 py-2 text-xs font-semibold text-white transition">
+                                            <Upload className="h-3.5 w-3.5" /> Unggah Gambar Sampul
+                                            <input
+                                                type="file"
+                                                accept="image/*"
+                                                className="hidden"
+                                                onChange={(e) => handleUploadCover(e.target.files?.[0])}
+                                            />
+                                        </label>
+                                        <div>
+                                            <label className="mb-1 block text-[11px] font-medium text-[#524E46]">
+                                                URL Gambar Sampul
+                                            </label>
+                                            <input
+                                                className="w-full rounded-xl border border-[#E3DDD3] bg-white px-3 py-2 font-mono-tech text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
+                                                value={form.cover_image}
+                                                onChange={(e) => setForm({ ...form, cover_image: e.target.value })}
+                                                placeholder="/assets/production/..."
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <p className="text-[11px] leading-relaxed text-[#524E46]">
+                                    Mendukung JPG, PNG, WebP (maks. 15 MB). Anda juga dapat menyisipkan foto inline langsung di dalam editor teks.
+                                </p>
                             </div>
 
-                            <div>
-                                <label className={labelCls}>Status Terbit</label>
-                                <select
-                                    className={inputCls}
-                                    value={form.is_published ? 'published' : 'draft'}
-                                    onChange={(e) => setForm({ ...form, is_published: e.target.value === 'published' })}
-                                >
-                                    <option value="published">Terbit (Tampil di Publik)</option>
-                                    <option value="draft">Draf (Disimpan Internal)</option>
-                                </select>
-                            </div>
+                            {/* KARTU KANAN BAWAH: 3. PUBLIKASI (2x2 GRID) */}
+                            <div className="flex-1 flex flex-col justify-between rounded-2xl border border-[#E3DDD3] bg-[#FAF8F4]/70 p-4 md:p-5 space-y-4 min-w-0">
+                                <div className="space-y-4">
+                                    <div className="flex items-center gap-1.5 border-b border-[#E3DDD3] pb-2.5 text-xs font-semibold text-[#1C1B18]">
+                                        <Send className="h-4 w-4 text-[#9A6B3F]" />
+                                        3. Publikasi
+                                    </div>
 
-                            <label className="flex items-start gap-2 rounded-xl border border-[#E3DDD3] bg-white px-3 py-2.5 text-xs font-medium text-[#1C1B18] cursor-pointer">
-                                <input
-                                    type="checkbox"
-                                    className="mt-0.5 accent-[#9A6B3F]"
-                                    checked={form.is_featured}
-                                    onChange={(e) => setForm({ ...form, is_featured: e.target.checked })}
-                                />
-                                <span>Jadikan artikel unggulan di beranda</span>
-                            </label>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                        <div>
+                                            <label className={labelCls}>Kategori</label>
+                                            <select
+                                                className={inputCls}
+                                                value={form.category}
+                                                onChange={(e) => setForm({ ...form, category: e.target.value })}
+                                            >
+                                                <option value="Pembaruan Proyek">Pembaruan Proyek</option>
+                                                <option value="Edukasi Properti">Edukasi Properti</option>
+                                                <option value="Tips KPR & Legalitas">Tips KPR &amp; Legalitas</option>
+                                            </select>
+                                        </div>
+
+                                        <div>
+                                            <label className={labelCls}>Penulis</label>
+                                            <input
+                                                className={inputCls}
+                                                value={form.author_name}
+                                                onChange={(e) => setForm({ ...form, author_name: e.target.value })}
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <div className="mb-1.5 flex items-center justify-between gap-2">
+                                                <label className="text-[12px] font-medium text-[#524E46]">
+                                                    Estimasi Baca
+                                                </label>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setForm((p) => ({ ...p, read_time_minutes: suggestedReadMins }))
+                                                    }
+                                                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#9A6B3F] hover:underline cursor-pointer"
+                                                >
+                                                    <Sparkles className="h-3 w-3" /> Auto ({suggestedReadMins} mnt)
+                                                </button>
+                                            </div>
+                                            <input
+                                                className={`${inputCls} font-mono-tech`}
+                                                type="number"
+                                                min={1}
+                                                max={60}
+                                                value={form.read_time_minutes}
+                                                onChange={(e) =>
+                                                    setForm({ ...form, read_time_minutes: Number(e.target.value) })
+                                                }
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className={labelCls}>Status Terbit</label>
+                                            <select
+                                                className={inputCls}
+                                                value={form.is_published ? 'published' : 'draft'}
+                                                onChange={(e) =>
+                                                    setForm({ ...form, is_published: e.target.value === 'published' })
+                                                }
+                                            >
+                                                <option value="published">Terbit (Publik)</option>
+                                                <option value="draft">Draf (Internal)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <label className="flex items-center gap-2.5 rounded-xl border border-[#E3DDD3] bg-white px-3.5 py-3 text-xs font-medium text-[#1C1B18] cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        className="accent-[#9A6B3F]"
+                                        checked={form.is_featured}
+                                        onChange={(e) => setForm({ ...form, is_featured: e.target.checked })}
+                                    />
+                                    <span>Jadikan artikel unggulan di beranda</span>
+                                </label>
+                            </div>
                         </div>
                     </div>
 
