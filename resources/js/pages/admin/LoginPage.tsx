@@ -103,16 +103,16 @@ export function LoginPage() {
                 {/* Bottom 3 Numbered Pillars */}
                 <div className="relative z-10 grid grid-cols-3 gap-4 border-t border-white/15 pt-6">
                     <div>
-                        <div className="font-mono-tech text-[11px] text-[#D6C2A8]">01. Akses Privat</div>
-                        <div className="mt-0.5 text-[12px] text-[#E5DFD5]/80">Khusus Email Terdaftar</div>
+                        <div className="font-mono-tech text-[11px] text-[#D6C2A8]">01. Hunian Eksklusif</div>
+                        <div className="mt-0.5 text-[12px] text-[#E5DFD5]/80">Arsitektur Tropis Modern</div>
                     </div>
                     <div>
-                        <div className="font-mono-tech text-[11px] text-[#D6C2A8]">02. Data Aman</div>
-                        <div className="mt-0.5 text-[12px] text-[#E5DFD5]/80">SQLite & Sanctum Auth</div>
+                        <div className="font-mono-tech text-[11px] text-[#D6C2A8]">02. Kawasan Terpadu</div>
+                        <div className="mt-0.5 text-[12px] text-[#E5DFD5]/80">Fasilitas & Keamanan 24 Jam</div>
                     </div>
                     <div>
-                        <div className="font-mono-tech text-[11px] text-[#D6C2A8]">03. Real-Time</div>
-                        <div className="mt-0.5 text-[12px] text-[#E5DFD5]/80">Sinkronisasi Instan</div>
+                        <div className="font-mono-tech text-[11px] text-[#D6C2A8]">03. Lokasi Strategis</div>
+                        <div className="mt-0.5 text-[12px] text-[#E5DFD5]/80">Akses Mudah & Bernilai Tinggi</div>
                     </div>
                 </div>
             </div>
@@ -201,8 +201,8 @@ export function LoginPage() {
                             </form>
 
                             <div className="flex items-center justify-between border-t border-[#E3DDD3] pt-5 text-[12px] text-[#666159]">
-                                <span>Kredensial lokal: <span className="font-mono-tech text-[#1C1B18]">admin@kemalanawasena.id</span></span>
-                                <span className="font-mono-tech text-[#9A6B3F]">Sanctum</span>
+                                <span>Kemala Nawasena Residence</span>
+                                <span className="font-mono-tech text-[#9A6B3F]">Portal Resmi</span>
                             </div>
                         </>
                     ) : (
