@@ -21,13 +21,13 @@ export function FacilitiesPage() {
         <div className="mx-auto max-w-7xl px-5 py-14 lg:px-10 lg:py-20 space-y-10">
             <header className="flex flex-wrap items-end justify-between gap-6 border-b border-[#DDD5C7] pb-10">
                 <div className="max-w-2xl space-y-3">
-                    <div className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#9A7B4F]">
-                        Ekosistem & Fasilitas Kawasan
-                    </div>
-                    <h1 className="font-editorial text-4xl font-normal tracking-[-0.025em] text-[#1C1B19] sm:text-5xl">
+                    <span className="inline-flex items-center rounded-full bg-[#9A6B3F]/12 px-3 py-1 text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
+                        Ekosistem &amp; Fasilitas Kawasan
+                    </span>
+                    <h1 className="font-display text-[32px] sm:text-[40px] font-extrabold leading-[1.15] tracking-[-0.025em] text-[#1C1B18]">
                         Dirancang untuk Keseimbangan Hidup
                     </h1>
-                    <p className="text-[14px] leading-relaxed text-[#554F47]">
+                    <p className="text-[15px] leading-[1.65] text-[#524E46]">
                         Setiap fasilitas komunal dan infrastruktur lingkungan dihadirkan secara terkurasi untuk mendukung kenyamanan, kesehatan, dan keamanan penghuni.
                     </p>
                 </div>

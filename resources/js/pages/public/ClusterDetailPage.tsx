@@ -57,17 +57,19 @@ export function ClusterDetailPage() {
 
                 <div className="mt-6 grid grid-cols-1 gap-10 border-b border-[#DDD5C7] pb-12 lg:grid-cols-12 items-end">
                     <div className="lg:col-span-6 space-y-4">
-                        <div className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[-0.015em]">
-                            <span className="text-[#9A7B4F]">{cluster.architectural_style ?? 'Arsitektur Modern'}</span>
-                            <span className="border border-[#DDD5C7] px-2 py-0.5 text-[#554F47]">{cluster.status}</span>
+                        <div className="flex items-center gap-2.5 text-[12px] font-semibold uppercase tracking-[-0.015em]">
+                            <span className="inline-flex items-center rounded-full bg-[#9A6B3F]/12 px-3 py-1 text-[#9A6B3F]">
+                                {cluster.architectural_style ?? 'Arsitektur Modern'}
+                            </span>
+                            <span className="rounded-full border border-[#E3DDD3] px-2.5 py-1 text-[#524E46]">{cluster.status}</span>
                         </div>
-                        <h1 className="font-editorial text-4xl font-normal tracking-[-0.025em] text-[#1C1B19] sm:text-5xl">
+                        <h1 className="font-display text-[32px] sm:text-[42px] font-extrabold leading-[1.15] tracking-[-0.025em] text-[#1C1B18]">
                             {cluster.name}
                         </h1>
                         {cluster.tagline && (
-                            <p className="font-editorial text-xl text-[#554F47]">{cluster.tagline}</p>
+                            <p className="font-display text-[18px] font-semibold text-[#524E46]">{cluster.tagline}</p>
                         )}
-                        <p className="text-[14px] leading-relaxed text-[#3E3A34]">{cluster.description}</p>
+                        <p className="text-[15px] leading-[1.65] text-[#524E46]">{cluster.description}</p>
 
                         <div className="grid grid-cols-3 gap-4 border-t border-[#DDD5C7] pt-5">
                             <div>

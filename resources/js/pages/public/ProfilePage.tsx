@@ -23,13 +23,13 @@ export function ProfilePage() {
         <div className="mx-auto max-w-7xl px-5 py-14 lg:px-10 lg:py-20 space-y-16">
             <header className="grid grid-cols-1 gap-10 border-b border-[#DDD5C7] pb-14 lg:grid-cols-12 items-end">
                 <div className="lg:col-span-7 space-y-4">
-                    <div className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#9A7B4F]">
+                    <span className="inline-flex items-center rounded-full bg-[#9A6B3F]/12 px-3 py-1 text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
                         Profil Pengembang · {profile.company_name}
-                    </div>
-                    <h1 className="font-editorial text-4xl font-normal leading-tight tracking-[-0.025em] text-[#1C1B19] sm:text-5xl">
+                    </span>
+                    <h1 className="font-display text-[32px] sm:text-[42px] font-extrabold leading-[1.15] tracking-[-0.025em] text-[#1C1B18]">
                         {profile.about_title}
                     </h1>
-                    <p className="text-[15px] leading-relaxed text-[#554F47]">{profile.about_summary}</p>
+                    <p className="text-[15.5px] leading-[1.65] text-[#524E46]">{profile.about_summary}</p>
                 </div>
                 <div className="lg:col-span-5">
                     <div className="border border-[#DDD5C7] bg-[#EFEAE0] p-3">

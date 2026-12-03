@@ -138,7 +138,7 @@ export function ArticleDetailPage() {
         return (
             <div className="mx-auto max-w-2xl px-5 py-24 text-center space-y-5">
                 <div className="font-mono-tech text-xs uppercase text-[#9A6B3F]">404 · Artikel Tidak Ditemukan</div>
-                <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#1C1B18]">
+                <h1 className="font-display text-[28px] sm:text-[36px] font-extrabold leading-[1.2] tracking-[-0.025em] text-[#1C1B18]">
                     {error ?? 'Artikel yang Anda cari tidak tersedia.'}
                 </h1>
                 <Link

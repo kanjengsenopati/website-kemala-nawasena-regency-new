@@ -111,10 +111,10 @@ export function KprSimulatorModal({
                             )}
                         </div>
                         <div className="mt-0.5 flex flex-wrap items-baseline gap-3">
-                            <h3 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1C1B18]">
+                            <h3 className="font-display text-[22px] sm:text-[26px] font-extrabold tracking-[-0.025em] text-[#1C1B18]">
                                 {unit.name}
                             </h3>
-                            <span className="font-mono-tech text-lg font-semibold text-[#9A6B3F]">
+                            <span className="font-display text-[18px] font-bold text-[#9A6B3F]">
                                 {formatRupiah(unit.price)}
                             </span>
                         </div>
@@ -286,7 +286,7 @@ export function KprSimulatorModal({
                     {/* Marketing Agent Rows inside Modal */}
                     {marketingContacts.length > 0 && (
                         <div className="space-y-2.5">
-                            <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9A6B3F]">
+                            <div className="text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
                                 Hubungi Marketing Unit
                             </div>
                             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">

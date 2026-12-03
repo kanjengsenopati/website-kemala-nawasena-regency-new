@@ -116,14 +116,16 @@ export function HomePage() {
             <section id="hero" className="bg-[#FAF8F4] pt-10 pb-16 md:pt-14 md:pb-20">
                 <div className="mx-auto max-w-[1280px] px-5 md:px-8">
                     <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-12">
-                        <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
-                            <div className="font-mono-tech text-xs text-[#9A6B3F]">
-                                {profile.hero_eyebrow ?? 'Modern Living In Salatiga'}
+                        <div className="lg:col-span-6 flex flex-col justify-center space-y-5">
+                            <div>
+                                <span className="inline-flex items-center rounded-full bg-[#9A6B3F]/12 px-3.5 py-1 text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
+                                    {profile.hero_eyebrow ?? 'Modern Living In Salatiga'}
+                                </span>
                             </div>
-                            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-semibold leading-[1.08] tracking-tight text-[#1C1B18]">
+                            <h1 className="font-display text-[34px] sm:text-[42px] lg:text-[48px] font-extrabold leading-[1.12] tracking-[-0.025em] text-[#1C1B18]">
                                 {profile.hero_title}
                             </h1>
-                            <p className="max-w-xl text-base md:text-lg leading-relaxed text-[#666159]">
+                            <p className="max-w-xl text-[15.5px] md:text-[17px] leading-[1.65] text-[#524E46]">
                                 {profile.hero_subtitle}
                             </p>
                             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -160,29 +162,29 @@ export function HomePage() {
                     {/* Bottom 3-Column KPI Strip */}
                     <div className="mt-12 grid grid-cols-1 gap-6 border-t border-[#E3DDD3] pt-8 sm:grid-cols-3">
                         <div>
-                            <div className="text-xs font-medium text-[#666159]">Koleksi Hunian</div>
-                            <div className="mt-1 font-mono-tech text-2xl md:text-3xl font-semibold text-[#1C1B18]">
+                            <div className="text-[13px] font-semibold text-[#524E46]">Koleksi Hunian</div>
+                            <div className="mt-1 font-display text-[24px] md:text-[28px] font-extrabold tracking-[-0.025em] text-[#1C1B18]">
                                 {formatThousands(profile.total_units_count)} Unit
                             </div>
-                            <p className="mt-1 text-xs text-[#666159]">
+                            <p className="mt-1 text-[13.5px] leading-[1.55] text-[#666159]">
                                 Legalitas SHM terpecah & PBG siap akad dengan progres pembangunan terukur.
                             </p>
                         </div>
                         <div>
-                            <div className="text-xs font-medium text-[#666159]">Masterplan Kawasan</div>
-                            <div className="mt-1 font-mono-tech text-2xl md:text-3xl font-semibold text-[#1C1B18]">
+                            <div className="text-[13px] font-semibold text-[#524E46]">Masterplan Kawasan</div>
+                            <div className="mt-1 font-display text-[24px] md:text-[28px] font-extrabold tracking-[-0.025em] text-[#1C1B18]">
                                 {(profile.total_land_area_sqm / 10000).toFixed(1).replace('.', ',')} Hektar
                             </div>
-                            <p className="mt-1 text-xs text-[#666159]">
+                            <p className="mt-1 text-[13.5px] leading-[1.55] text-[#666159]">
                                 Klaster privat dengan gerbang one-gate 24 jam & akses strategis Kota Salatiga.
                             </p>
                         </div>
                         <div>
-                            <div className="text-xs font-medium text-[#666159]">Ruang Terbuka Hijau</div>
-                            <div className="mt-1 font-mono-tech text-2xl md:text-3xl font-semibold text-[#1C1B18]">
+                            <div className="text-[13px] font-semibold text-[#524E46]">Ruang Terbuka Hijau</div>
+                            <div className="mt-1 font-display text-[24px] md:text-[28px] font-extrabold tracking-[-0.025em] text-[#1C1B18]">
                                 {profile.green_ratio_percent}% Area Hijau
                             </div>
-                            <p className="mt-1 text-xs text-[#666159]">
+                            <p className="mt-1 text-[13.5px] leading-[1.55] text-[#666159]">
                                 Koridor hijau, taman komunal, dan kesejukan iklim alami Mangunsari, Sidomukti.
                             </p>
                         </div>
@@ -194,10 +196,12 @@ export function HomePage() {
             <section id="hunian" className="border-t border-[#E3DDD3] bg-[#FAF8F4] py-20 md:py-24">
                 <div className="mx-auto max-w-[1280px] px-5 md:px-8 space-y-10">
                     <div className="flex flex-wrap items-end justify-between gap-6">
-                        <div className="max-w-2xl space-y-2">
-                            <div className="font-mono-tech text-xs text-[#9A6B3F]">01. KOLEKSI UNIT & KLASTER HUNIAN</div>
-                            <h2 className="font-display text-3xl md:text-5xl font-semibold tracking-tight text-[#1C1B18]">
-                                Pilihan Tipe Rumah Siap Huni & Pesan Bangun
+                        <div className="max-w-2xl space-y-2.5">
+                            <span className="inline-flex items-center rounded-full bg-[#9A6B3F]/12 px-3 py-1 text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
+                                01. Koleksi Unit &amp; Klaster Hunian
+                            </span>
+                            <h2 className="font-display text-[28px] md:text-[34px] font-extrabold leading-[1.2] tracking-[-0.025em] text-[#1C1B18]">
+                                Pilihan Tipe Rumah Siap Huni &amp; Pesan Bangun
                             </h2>
                         </div>
                         <div className="flex flex-wrap items-center gap-2.5">
@@ -270,16 +274,16 @@ export function HomePage() {
                                                         ? ` · ${cluster.available_units} unit ${primaryUnit?.status ?? cluster.status}`
                                                         : ''}
                                                 </div>
-                                                <h3 className="mt-1 font-display text-2xl md:text-3xl font-semibold text-[#1C1B18]">
+                                                <h3 className="mt-1 font-display text-[22px] md:text-[24px] font-bold leading-[1.25] tracking-[-0.02em] text-[#1C1B18]">
                                                     {cluster.name}
                                                 </h3>
                                             </div>
-                                            <div className="font-mono-tech shrink-0 text-base md:text-lg font-semibold text-[#9A6B3F]">
+                                            <div className="font-display shrink-0 text-[17px] md:text-[18px] font-bold text-[#9A6B3F]">
                                                 {formatRupiah(cluster.min_price ?? cluster.starting_price)}
                                             </div>
                                         </div>
 
-                                        <p className="text-sm leading-relaxed text-[#666159]">{cluster.description}</p>
+                                        <p className="text-[14px] leading-[1.6] text-[#524E46]">{cluster.description}</p>
 
                                         {/* 4-Column Spec Strip */}
                                         <div className="grid grid-cols-4 gap-2 border-y border-[#E3DDD3] py-3 text-center">
@@ -312,7 +316,7 @@ export function HomePage() {
                                         {/* Hubungi Marketing Unit */}
                                         {marketing_contacts.length > 0 && (
                                             <div className="space-y-2">
-                                                <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9A6B3F]">
+                                                <div className="text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
                                                     Hubungi Marketing Unit
                                                 </div>
                                                 <div className="space-y-1.5">
@@ -401,10 +405,12 @@ export function HomePage() {
                 <section id="galeri" className="border-t border-[#E3DDD3] bg-[#F2EFE9]/55 py-20 md:py-24">
                     <div className="mx-auto max-w-[1280px] px-5 md:px-8 space-y-8">
                         <div className="flex flex-wrap items-end justify-between gap-4">
-                            <div>
-                                <div className="font-mono-tech text-xs text-[#9A6B3F]">GALERI VISUAL KAWASAN</div>
-                                <h2 className="mt-2 font-display text-3xl md:text-4xl font-semibold tracking-tight text-[#1C1B18]">
-                                    Kurasi Arsitektur, Lingkungan & Progres
+                            <div className="space-y-2.5">
+                                <span className="inline-flex items-center rounded-full bg-[#9A6B3F]/12 px-3 py-1 text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
+                                    Galeri Visual Kawasan
+                                </span>
+                                <h2 className="font-display text-[28px] md:text-[34px] font-extrabold leading-[1.2] tracking-[-0.025em] text-[#1C1B18]">
+                                    Kurasi Arsitektur, Lingkungan &amp; Progres
                                 </h2>
                             </div>
                             <div className="flex flex-wrap gap-1.5">
@@ -463,9 +469,11 @@ export function HomePage() {
             <section id="tur-360" className="border-t border-[#E3DDD3] bg-[#FAF8F4] py-20 md:py-24">
                 <div className="mx-auto max-w-[1280px] px-5 md:px-8 space-y-8">
                     <div className="flex flex-wrap items-end justify-between gap-4">
-                        <div>
-                            <div className="font-mono-tech text-xs text-[#9A6B3F]">02. INSPEKSI RUANG VIRTUAL 360°</div>
-                            <h2 className="mt-2 font-display text-3xl md:text-5xl font-semibold tracking-tight text-[#1C1B18]">
+                        <div className="space-y-2.5">
+                            <span className="inline-flex items-center rounded-full bg-[#9A6B3F]/12 px-3 py-1 text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
+                                02. Inspeksi Ruang Virtual 360°
+                            </span>
+                            <h2 className="font-display text-[28px] md:text-[34px] font-extrabold leading-[1.2] tracking-[-0.025em] text-[#1C1B18]">
                                 Jelajahi Interior Sebelum Berkunjung
                             </h2>
                         </div>
@@ -500,10 +508,12 @@ export function HomePage() {
             {/* 03. LOKASI & AKSESIBILITAS KAWASAN */}
             <section id="lokasi" className="border-t border-[#E3DDD3] bg-[#FAF8F4] py-20 md:py-24">
                 <div className="mx-auto max-w-[1280px] px-5 md:px-8 space-y-8">
-                    <div>
-                        <div className="font-mono-tech text-xs text-[#9A6B3F]">03. LOKASI & AKSESIBILITAS KAWASAN</div>
-                        <h2 className="mt-2 font-display text-3xl md:text-5xl font-semibold tracking-tight text-[#1C1B18]">
-                            Peta Lokasi, Akses & Masterplan
+                    <div className="space-y-2.5">
+                        <span className="inline-flex items-center rounded-full bg-[#9A6B3F]/12 px-3 py-1 text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
+                            03. Lokasi &amp; Aksesibilitas Kawasan
+                        </span>
+                        <h2 className="font-display text-[28px] md:text-[34px] font-extrabold leading-[1.2] tracking-[-0.025em] text-[#1C1B18]">
+                            Peta Lokasi, Akses &amp; Masterplan
                         </h2>
                     </div>
                     <LocationSuite
@@ -517,10 +527,12 @@ export function HomePage() {
             {articles.length > 0 && (
                 <section id="berita" className="border-t border-[#E3DDD3] bg-[#FAF8F4] py-20 md:py-24">
                     <div className="mx-auto max-w-[1280px] px-5 md:px-8 space-y-8">
-                        <div>
-                            <div className="font-mono-tech text-xs text-[#9A6B3F]">04. JURNAL PROYEK & EDUKASI PROPERTI</div>
-                            <h2 className="mt-2 font-display text-3xl md:text-5xl font-semibold tracking-tight text-[#1C1B18]">
-                                Berita Pembangunan & Panduan Pembeli
+                        <div className="space-y-2.5">
+                            <span className="inline-flex items-center rounded-full bg-[#9A6B3F]/12 px-3 py-1 text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
+                                04. Jurnal Proyek &amp; Edukasi Properti
+                            </span>
+                            <h2 className="font-display text-[28px] md:text-[34px] font-extrabold leading-[1.2] tracking-[-0.025em] text-[#1C1B18]">
+                                Berita Pembangunan &amp; Panduan Pembeli
                             </h2>
                         </div>
                         <JournalSection articles={articles} />
@@ -547,15 +559,15 @@ export function HomePage() {
                     <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
                         <div className="lg:col-span-5 space-y-6">
                             <div className="space-y-3">
-                                <div className="font-mono-tech text-xs text-[#9A6B3F]">
-                                    06. SISTEM KONTAK CEPAT & KUNJUNGAN
-                                </div>
-                                <h2 className="font-display text-3xl md:text-5xl font-semibold leading-tight text-[#1C1B18]">
-                                    Jadwalkan Kunjungan Lokasi & Brosur
+                                <span className="inline-flex items-center rounded-full bg-[#9A6B3F]/12 px-3 py-1 text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
+                                    06. Sistem Kontak Cepat &amp; Kunjungan
+                                </span>
+                                <h2 className="font-display text-[28px] md:text-[34px] font-extrabold leading-[1.2] tracking-[-0.025em] text-[#1C1B18]">
+                                    Jadwalkan Kunjungan Lokasi &amp; Brosur
                                 </h2>
                             </div>
 
-                            <div className="space-y-3 text-sm text-[#666159]">
+                            <div className="space-y-3 text-[14.5px] text-[#524E46]">
                                 <div className="flex items-start gap-3">
                                     <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6B3F]" />
                                     <span>{profile.marketing_gallery_address ?? profile.office_address}</span>
@@ -576,7 +588,7 @@ export function HomePage() {
 
                             {marketing_contacts.length > 0 && (
                                 <div className="space-y-2.5 pt-2">
-                                    <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9A6B3F]">
+                                    <div className="text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
                                         Tim Marketing Resmi
                                     </div>
                                     <div className="space-y-2">

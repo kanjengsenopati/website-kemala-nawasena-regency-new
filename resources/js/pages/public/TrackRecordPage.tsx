@@ -21,17 +21,17 @@ export function TrackRecordPage() {
     return (
         <div className="mx-auto max-w-7xl px-5 py-14 lg:px-10 lg:py-20 space-y-16">
             <header className="max-w-3xl space-y-3 border-b border-[#DDD5C7] pb-10">
-                <div className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#9A7B4F]">
-                    Rekam Jejak, Penghargaan & Testimoni
-                </div>
-                <h1 className="font-editorial text-4xl font-normal tracking-[-0.025em] text-[#1C1B19] sm:text-5xl">
-                    Perjalanan Integritas & Karya Arsitektur
+                <span className="inline-flex items-center rounded-full bg-[#9A6B3F]/12 px-3 py-1 text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
+                    Rekam Jejak, Penghargaan &amp; Testimoni
+                </span>
+                <h1 className="font-display text-[32px] sm:text-[40px] font-extrabold leading-[1.15] tracking-[-0.025em] text-[#1C1B18]">
+                    Perjalanan Integritas &amp; Karya Arsitektur
                 </h1>
             </header>
 
             {/* Milestones */}
             <section className="space-y-6">
-                <h2 className="font-editorial text-3xl font-normal text-[#1C1B19]">Linimasa Pengembangan</h2>
+                <h2 className="font-display text-[26px] md:text-[30px] font-bold tracking-[-0.02em] text-[#1C1B18]">Linimasa Pengembangan</h2>
                 <div className="divide-y divide-[#DDD5C7] border-y border-[#DDD5C7]">
                     {data.milestones.map((m) => (
                         <div key={m.id} className="grid grid-cols-1 gap-4 py-6 md:grid-cols-12">

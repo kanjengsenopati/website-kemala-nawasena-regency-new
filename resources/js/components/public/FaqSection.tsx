@@ -31,12 +31,14 @@ export function FaqSection({
             {/* Sticky Left Column */}
             <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-6">
                 <div className="space-y-3">
-                    <div className="font-mono-tech text-[12px] text-[#9A6B3F]">05. PERTANYAAN UMUM CALON PEMBELI</div>
-                    <h2 className="font-display text-3xl md:text-5xl font-semibold leading-[1.1] tracking-tight text-[#1C1B18]">
-                        Informasi KPR, Legalitas & Kunjungan
+                    <span className="inline-flex items-center rounded-full bg-[#9A6B3F]/12 px-3 py-1 text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
+                        05. Pertanyaan Umum Calon Pembeli
+                    </span>
+                    <h2 className="font-display text-[28px] md:text-[34px] font-extrabold leading-[1.2] tracking-[-0.025em] text-[#1C1B18]">
+                        Informasi KPR, Legalitas &amp; Kunjungan
                     </h2>
-                    <p className="text-[14px] leading-relaxed text-[#666159]">
-                        Jawaban ringkas seputar mekanisme booking, legalitas SHM & PBG, serta simulasi pembiayaan KPR.
+                    <p className="text-[15px] leading-[1.65] text-[#524E46]">
+                        Jawaban ringkas seputar mekanisme booking, legalitas SHM &amp; PBG, serta simulasi pembiayaan KPR.
                     </p>
                 </div>
 

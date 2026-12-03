@@ -82,10 +82,10 @@ export function JournalSection({ articles }: { articles: Article[] }) {
                                         <Clock className="h-3 w-3" /> {featured.read_time_minutes} mnt baca
                                     </span>
                                 </div>
-                                <h3 className="font-display text-2xl md:text-4xl font-semibold leading-tight tracking-tight text-[#1C1B18] group-hover:text-[#9A6B3F] transition">
+                                <h3 className="font-display text-[22px] md:text-[26px] font-bold leading-[1.25] tracking-[-0.02em] text-[#1C1B18] group-hover:text-[#9A6B3F] transition">
                                     {featured.title}
                                 </h3>
-                                <p className="text-[14px] leading-relaxed text-[#666159]">{featured.excerpt}</p>
+                                <p className="text-[15px] leading-[1.65] text-[#524E46]">{featured.excerpt}</p>
                                 <div className="flex items-center justify-between gap-3 pt-1">
                                     <span className="text-[12px] font-semibold text-[#1C1B18]">
                                         {featured.author_name} {featured.published_at ? `· ${formatDate(featured.published_at)}` : ''}

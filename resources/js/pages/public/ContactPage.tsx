@@ -14,13 +14,13 @@ export function ContactPage() {
     return (
         <div className="mx-auto max-w-7xl px-5 py-14 lg:px-10 lg:py-20 space-y-12">
             <header className="max-w-3xl space-y-3 border-b border-[#DDD5C7] pb-10">
-                <div className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#9A7B4F]">
-                    Kontak & Private Viewing
-                </div>
-                <h1 className="font-editorial text-4xl font-normal tracking-[-0.025em] text-[#1C1B19] sm:text-5xl">
+                <span className="inline-flex items-center rounded-full bg-[#9A6B3F]/12 px-3 py-1 text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
+                    Kontak &amp; Private Viewing
+                </span>
+                <h1 className="font-display text-[32px] sm:text-[40px] font-extrabold leading-[1.15] tracking-[-0.025em] text-[#1C1B18]">
                     Hubungi Konsultan Privat Kami
                 </h1>
-                <p className="text-[14px] leading-relaxed text-[#554F47]">
+                <p className="text-[15px] leading-[1.65] text-[#524E46]">
                     Jadwalkan kunjungan langsung ke Marketing Gallery Kemala Nawasena Residence atau kirimkan pertanyaan mengenai ketersediaan unit, skema pembiayaan, dan masterplan.
                 </p>
             </header>

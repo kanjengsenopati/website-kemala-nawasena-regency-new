@@ -57,7 +57,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                             alt="Logo Kemala Nawasena Residence"
                             className="h-8 max-w-[140px] shrink-0 object-contain"
                         />
-                        <span className="font-display text-xl sm:text-2xl font-semibold leading-none tracking-tight text-[#1C1B18] truncate">
+                        <span className="font-display text-[18px] sm:text-[20px] font-bold leading-none tracking-[-0.02em] text-[#1C1B18] truncate">
                             {profile?.brand_name ?? 'Kemala Nawasena Residence'}
                         </span>
                     </button>
@@ -69,7 +69,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                                 key={item.sectionId}
                                 type="button"
                                 onClick={() => goToSection(item.sectionId)}
-                                className="text-[14px] font-medium text-[#666159] transition-colors hover:text-[#1C1B18] hover:underline hover:decoration-[#9A6B3F] hover:underline-offset-8 cursor-pointer"
+                                className="text-[14.5px] font-semibold text-[#524E46] transition-colors hover:text-[#1C1B18] hover:underline hover:decoration-[#9A6B3F] hover:underline-offset-8 cursor-pointer"
                             >
                                 {item.label}
                             </button>
@@ -130,10 +130,10 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                     <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
                         {/* Col 1: Brand, Address, Public Email & Phone */}
                         <div className="md:col-span-5 space-y-2.5">
-                            <div className="font-display text-2xl font-semibold tracking-tight">
+                            <div className="font-display text-[20px] font-bold tracking-[-0.02em]">
                                 {profile?.brand_name ?? 'Kemala Nawasena Residence'}
                             </div>
-                            <p className="text-[13px] leading-relaxed text-[#524E46]">
+                            <p className="text-[14px] leading-relaxed text-[#524E46]">
                                 {profile?.marketing_gallery_address ?? 'Jl. Merak 74C, Mangunsari, Sidomukti, Kota Salatiga'}
                             </p>
                             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-[13px]">
