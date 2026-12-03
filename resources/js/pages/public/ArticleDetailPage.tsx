@@ -162,8 +162,8 @@ export function ArticleDetailPage() {
             </div>
 
             <article className="mx-auto max-w-[1280px] px-5 md:px-8 py-10 md:py-14 space-y-10">
-                {/* Breadcrumb & Editorial Header */}
-                <header className="max-w-4xl space-y-5">
+                {/* Breadcrumb & Editorial Header (Full-Width Stretch, 70% Title Scale) */}
+                <header className="w-full space-y-4">
                     <div className="flex flex-wrap items-center gap-2.5 text-[12px]">
                         <Link
                             to="/"
@@ -184,11 +184,11 @@ export function ArticleDetailPage() {
                         </span>
                     </div>
 
-                    <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.25rem] font-semibold leading-[1.1] tracking-tight text-[#1C1B18]">
+                    <h1 className="w-full font-display text-[22px] sm:text-[32px] lg:text-[36px] font-semibold leading-[1.16] tracking-tight text-[#1C1B18]">
                         {article.title}
                     </h1>
 
-                    <p className="text-base sm:text-lg leading-relaxed text-[#524E46]">
+                    <p className="w-full text-[14px] sm:text-[15px] leading-relaxed text-[#524E46]">
                         {article.excerpt}
                     </p>
 
