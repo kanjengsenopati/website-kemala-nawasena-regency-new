@@ -11,6 +11,20 @@ class UpdateProfileRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $socialFields = ['instagram_url', 'facebook_url', 'tiktok_url', 'youtube_url', 'linkedin_url'];
+        $normalized = [];
+        foreach ($socialFields as $field) {
+            if ($this->has($field) && trim((string) $this->input($field)) === '') {
+                $normalized[$field] = null;
+            }
+        }
+        if ($normalized !== []) {
+            $this->merge($normalized);
+        }
+    }
+
     public function rules(): array
     {
         return [
@@ -42,6 +56,11 @@ class UpdateProfileRequest extends FormRequest
             'phone' => ['sometimes', 'required', 'string', 'max:50'],
             'whatsapp' => ['sometimes', 'required', 'string', 'max:50'],
             'email' => ['sometimes', 'required', 'email', 'max:150'],
+            'instagram_url' => ['sometimes', 'nullable', 'url', 'max:255'],
+            'facebook_url' => ['sometimes', 'nullable', 'url', 'max:255'],
+            'tiktok_url' => ['sometimes', 'nullable', 'url', 'max:255'],
+            'youtube_url' => ['sometimes', 'nullable', 'url', 'max:255'],
+            'linkedin_url' => ['sometimes', 'nullable', 'url', 'max:255'],
             'nib_number' => ['sometimes', 'required', 'string', 'max:100'],
             'legal_entity_name' => ['sometimes', 'required', 'string', 'max:180'],
             'active_theme_preset' => ['sometimes', 'required', 'in:limestone,noir,pavilion'],

@@ -11,6 +11,7 @@ import { FacilitiesPage } from './pages/public/FacilitiesPage';
 import { GalleryPage } from './pages/public/GalleryPage';
 import { TrackRecordPage } from './pages/public/TrackRecordPage';
 import { ContactPage } from './pages/public/ContactPage';
+import { ArticleDetailPage } from './pages/public/ArticleDetailPage';
 import { LoginPage } from './pages/admin/LoginPage';
 import { DashboardPage } from './pages/admin/DashboardPage';
 import { UnitsAndTourAdminPage } from './pages/admin/UnitsAndTourAdminPage';
@@ -35,6 +36,7 @@ export function App() {
                     <Route path="/galeri" element={<PublicLayout><GalleryPage /></PublicLayout>} />
                     <Route path="/rekam-jejak" element={<PublicLayout><TrackRecordPage /></PublicLayout>} />
                     <Route path="/kontak" element={<PublicLayout><ContactPage /></PublicLayout>} />
+                    <Route path="/berita/:slug" element={<PublicLayout><ArticleDetailPage /></PublicLayout>} />
 
                     {/* Admin Panel CMS — 1-to-1 Vercel 8-Module Structure */}
                     <Route path="/admin/login" element={<LoginPage />} />

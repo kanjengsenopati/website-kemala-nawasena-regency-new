@@ -136,6 +136,8 @@ export const publicApi = {
         const s = qs.toString();
         return request<{ data: Article[] }>(`/articles${s ? `?${s}` : ''}`).then((r) => r.data);
     },
+    getArticle: (slug: string) =>
+        request<{ data: Article }>(`/articles/${encodeURIComponent(slug)}`).then((r) => r.data),
     getFaqs: (category?: string) => {
         const q = category && category !== 'all' ? `?category=${encodeURIComponent(category)}` : '';
         return request<{ data: Faq[] }>(`/faqs${q}`).then((r) => r.data);

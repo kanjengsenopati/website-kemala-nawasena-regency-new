@@ -28,6 +28,11 @@ export interface CompanyProfile {
     phone: string;
     whatsapp: string | null;
     email: string;
+    instagram_url?: string | null;
+    facebook_url?: string | null;
+    tiktok_url?: string | null;
+    youtube_url?: string | null;
+    linkedin_url?: string | null;
     nib_number: string | null;
     legal_entity_name: string | null;
     active_theme_preset: string;

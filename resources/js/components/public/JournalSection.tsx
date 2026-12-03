@@ -1,13 +1,12 @@
 import { useState } from 'react';
-import { Clock, Search, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Clock, Search } from 'lucide-react';
 import { resolveAssetUrl } from '../../lib/api';
 import type { Article } from '../../types/domain';
-import { isRichHtml, sanitizeArticleHtml } from '../admin/RichTextEditor';
 
 export function JournalSection({ articles }: { articles: Article[] }) {
     const [category, setCategory] = useState('Semua');
     const [search, setSearch] = useState('');
-    const [activeArticle, setActiveArticle] = useState<Article | null>(null);
 
     const categories = ['Semua', ...Array.from(new Set(articles.map((a) => a.category)))];
 
@@ -34,7 +33,7 @@ export function JournalSection({ articles }: { articles: Article[] }) {
                             key={cat}
                             type="button"
                             onClick={() => setCategory(cat)}
-                            className={`rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition ${
+                            className={`rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition cursor-pointer ${
                                 category === cat
                                     ? 'border-[#1C1B18] bg-[#1C1B18] text-[#FAF8F4]'
                                     : 'border-[#E3DDD3] bg-white text-[#666159] hover:border-[#9A6B3F]'
@@ -62,11 +61,11 @@ export function JournalSection({ articles }: { articles: Article[] }) {
                 </div>
             ) : (
                 <div className="space-y-6">
-                    {/* Featured Article */}
+                    {/* Featured Article -> Dedicated /berita/:slug */}
                     {featured && (
-                        <article
-                            onClick={() => setActiveArticle(featured)}
-                            className="group cursor-pointer grid grid-cols-1 gap-6 rounded-2xl border border-[#E3DDD3] bg-white p-5 transition hover:border-[#C7BCAA] lg:grid-cols-12 items-center"
+                        <Link
+                            to={`/berita/${featured.slug}`}
+                            className="group grid grid-cols-1 gap-6 rounded-2xl border border-[#E3DDD3] bg-white p-5 transition hover:border-[#9A6B3F]/60 hover:shadow-[0_12px_32px_rgb(0,0,0,0.05)] lg:grid-cols-12 items-center"
                         >
                             <div className="lg:col-span-6 overflow-hidden rounded-xl bg-[#F2EFE9]">
                                 <img
@@ -87,21 +86,26 @@ export function JournalSection({ articles }: { articles: Article[] }) {
                                     {featured.title}
                                 </h3>
                                 <p className="text-[14px] leading-relaxed text-[#666159]">{featured.excerpt}</p>
-                                <div className="pt-1 text-[12px] font-semibold text-[#1C1B18]">
-                                    {featured.author_name} {featured.published_at ? `· ${featured.published_at}` : ''}
+                                <div className="flex items-center justify-between gap-3 pt-1">
+                                    <span className="text-[12px] font-semibold text-[#1C1B18]">
+                                        {featured.author_name} {featured.published_at ? `· ${featured.published_at}` : ''}
+                                    </span>
+                                    <span className="text-[12px] font-semibold text-[#9A6B3F] group-hover:translate-x-0.5 transition">
+                                        Baca Selengkapnya →
+                                    </span>
                                 </div>
                             </div>
-                        </article>
+                        </Link>
                     )}
 
-                    {/* Secondary Articles */}
+                    {/* Secondary Articles -> Dedicated /berita/:slug */}
                     {rest.length > 0 && (
                         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                             {rest.map((art) => (
-                                <article
+                                <Link
                                     key={art.id}
-                                    onClick={() => setActiveArticle(art)}
-                                    className="group cursor-pointer flex flex-col rounded-2xl border border-[#E3DDD3] bg-white p-5 transition hover:border-[#C7BCAA]"
+                                    to={`/berita/${art.slug}`}
+                                    className="group flex flex-col rounded-2xl border border-[#E3DDD3] bg-white p-5 transition hover:border-[#9A6B3F]/60 hover:shadow-[0_10px_28px_rgb(0,0,0,0.04)]"
                                 >
                                     <div className="flex items-center justify-between gap-2 font-mono-tech text-[11px] text-[#9A6B3F]">
                                         <span className="truncate">{art.category}</span>
@@ -113,67 +117,13 @@ export function JournalSection({ articles }: { articles: Article[] }) {
                                     <p className="mt-2 text-[13px] leading-relaxed text-[#666159] line-clamp-3">
                                         {art.excerpt}
                                     </p>
-                                    <div className="mt-auto pt-4 text-[12px] font-semibold text-[#9A6B3F]">
+                                    <div className="mt-auto pt-4 text-[12px] font-semibold text-[#9A6B3F] group-hover:translate-x-0.5 transition">
                                         Baca Selengkapnya →
                                     </div>
-                                </article>
+                                </Link>
                             ))}
                         </div>
                     )}
-                </div>
-            )}
-
-            {/* Article Reader Modal */}
-            {activeArticle && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1B18]/75 p-4 backdrop-blur-sm overflow-y-auto"
-                    onClick={() => setActiveArticle(null)}
-                >
-                    <div
-                        className="my-8 w-full max-w-2xl rounded-2xl border border-[#E3DDD3] bg-[#FAF8F4] text-[#1C1B18] shadow-2xl overflow-hidden"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="flex items-start justify-between gap-4 border-b border-[#E3DDD3] bg-[#F2EFE9] px-6 py-4">
-                            <div className="min-w-0">
-                                <div className="font-mono-tech text-[11px] text-[#9A6B3F]">
-                                    {activeArticle.category} · {activeArticle.read_time_minutes} menit baca
-                                </div>
-                                <h3 className="mt-1 font-display text-2xl sm:text-3xl font-semibold leading-tight text-[#1C1B18]">
-                                    {activeArticle.title}
-                                </h3>
-                                <div className="mt-1 text-[12px] text-[#666159]">
-                                    Oleh {activeArticle.author_name} {activeArticle.published_at ? `· ${activeArticle.published_at}` : ''}
-                                </div>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => setActiveArticle(null)}
-                                aria-label="Tutup artikel"
-                                className="rounded-lg border border-[#E3DDD3] bg-white p-1.5 text-[#1C1B18]"
-                            >
-                                <X className="h-5 w-5" />
-                            </button>
-                        </div>
-                        <div className="p-6 space-y-4 max-h-[72vh] overflow-y-auto">
-                            {activeArticle.cover_image && (
-                                <img
-                                    src={resolveAssetUrl(activeArticle.cover_image)}
-                                    alt={activeArticle.title}
-                                    className="aspect-[16/9] w-full rounded-xl border border-[#E3DDD3] object-cover bg-[#F2EFE9]"
-                                />
-                            )}
-                            {isRichHtml(activeArticle.body) ? (
-                                <div
-                                    className="space-y-3 text-[15px] leading-relaxed text-[#1C1B18] [&_h2]:mt-4 [&_h2]:mb-2 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:mt-3 [&_h3]:mb-1.5 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-semibold [&_p]:mb-3 [&_ul]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_blockquote]:my-3 [&_blockquote]:border-l-4 [&_blockquote]:border-[#9A6B3F] [&_blockquote]:bg-[#F2EFE9] [&_blockquote]:px-4 [&_blockquote]:py-2.5 [&_blockquote]:italic [&_a]:text-[#9A6B3F] [&_a]:underline [&_img]:my-3 [&_img]:w-full [&_img]:rounded-xl [&_img]:border [&_img]:border-[#E3DDD3]"
-                                    dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(activeArticle.body) }}
-                                />
-                            ) : (
-                                <div className="space-y-3 text-[15px] leading-relaxed text-[#1C1B18] whitespace-pre-line">
-                                    {activeArticle.body}
-                                </div>
-                            )}
-                        </div>
-                    </div>
                 </div>
             )}
         </div>

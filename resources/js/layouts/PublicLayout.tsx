@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, ShieldCheck, X } from 'lucide-react';
+import { Mail, Menu, Phone, ShieldCheck, X } from 'lucide-react';
 import { publicApi } from '../lib/api';
 import type { CompanyProfile } from '../types/domain';
 import { FloatingWhatsApp } from '../components/public/FloatingWhatsApp';
+import { SocialLinksBar } from '../components/public/SocialLinksBar';
 
 const SECTION_NAV = [
     { label: 'Hunian', sectionId: 'hunian', fallbackPath: '/hunian' },
@@ -123,35 +124,83 @@ export function PublicLayout({ children }: { children: ReactNode }) {
 
             <main className="flex-1">{children}</main>
 
-            {/* Horizontal Editorial Footer */}
-            <footer className="border-t border-[#E3DDD3] bg-[#FAF8F4] py-10 text-[#1C1B18]">
-                <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-5 md:flex-row md:items-center md:justify-between md:px-8">
-                    <div className="space-y-1">
-                        <div className="font-display text-xl font-semibold tracking-tight">
-                            {profile?.brand_name ?? 'Kemala Nawasena Residence'}
+            {/* Premium 3-Column Editorial Footer with Email & Social Media */}
+            <footer className="border-t border-[#E3DDD3] bg-[#FAF8F4] py-12 text-[#1C1B18]">
+                <div className="mx-auto max-w-[1280px] px-5 md:px-8 space-y-8">
+                    <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
+                        {/* Col 1: Brand, Address, Public Email & Phone */}
+                        <div className="md:col-span-5 space-y-2.5">
+                            <div className="font-display text-2xl font-semibold tracking-tight">
+                                {profile?.brand_name ?? 'Kemala Nawasena Residence'}
+                            </div>
+                            <p className="text-[13px] leading-relaxed text-[#524E46]">
+                                {profile?.marketing_gallery_address ?? 'Jl. Merak 74C, Mangunsari, Sidomukti, Kota Salatiga'}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-[13px]">
+                                {profile?.email && (
+                                    <a
+                                        href={`mailto:${profile.email}`}
+                                        className="inline-flex items-center gap-1.5 font-medium text-[#9A6B3F] hover:text-[#1C1B18] transition"
+                                    >
+                                        <Mail className="h-3.5 w-3.5 shrink-0" />
+                                        <span>{profile.email}</span>
+                                    </a>
+                                )}
+                                {profile?.phone && (
+                                    <a
+                                        href={`tel:${profile.phone}`}
+                                        className="inline-flex items-center gap-1.5 font-mono-tech text-[12px] text-[#524E46] hover:text-[#1C1B18] transition"
+                                    >
+                                        <Phone className="h-3.5 w-3.5 shrink-0 text-[#9A6B3F]" />
+                                        <span>{profile.phone}</span>
+                                    </a>
+                                )}
+                            </div>
                         </div>
-                        <p className="text-[12px] text-[#666159]">
-                            {profile?.marketing_gallery_address ?? 'Jl. Merak 74C, Mangunsari, Sidomukti, Kota Salatiga'}
-                        </p>
+
+                        {/* Col 2: Quick Navigation */}
+                        <div className="md:col-span-4 space-y-3">
+                            <div className="font-mono-tech text-[11px] font-semibold uppercase text-[#9A6B3F]">
+                                Navigasi
+                            </div>
+                            <div className="flex flex-wrap gap-x-5 gap-y-2 text-[13px] font-medium text-[#524E46]">
+                                <button type="button" onClick={() => goToSection('hunian')} className="hover:text-[#1C1B18] cursor-pointer">Koleksi Hunian</button>
+                                <button type="button" onClick={() => goToSection('tur-360')} className="hover:text-[#1C1B18] cursor-pointer">Tur 360°</button>
+                                <button type="button" onClick={() => goToSection('lokasi')} className="hover:text-[#1C1B18] cursor-pointer">Peta Lokasi</button>
+                                <button type="button" onClick={() => goToSection('berita')} className="hover:text-[#1C1B18] cursor-pointer">Berita Properti</button>
+                                <button type="button" onClick={() => goToSection('faq')} className="hover:text-[#1C1B18] cursor-pointer">FAQ Pembeli</button>
+                            </div>
+                        </div>
+
+                        {/* Col 3: Official Social Media Links */}
+                        <div className="md:col-span-3 space-y-3">
+                            <div className="font-mono-tech text-[11px] font-semibold uppercase text-[#9A6B3F]">
+                                Ikuti Kami
+                            </div>
+                            <SocialLinksBar profile={profile} compact />
+                            {!profile?.instagram_url &&
+                                !profile?.facebook_url &&
+                                !profile?.tiktok_url &&
+                                !profile?.youtube_url &&
+                                !profile?.linkedin_url && (
+                                    <p className="text-[12px] text-[#524E46]">
+                                        Kanal sosial media dapat diatur di Admin CMS → Pengaturan Profil.
+                                    </p>
+                                )}
+                        </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-5 text-[13px] font-medium text-[#666159]">
-                        <button type="button" onClick={() => goToSection('hunian')} className="hover:text-[#1C1B18] cursor-pointer">Koleksi Hunian</button>
-                        <button type="button" onClick={() => goToSection('tur-360')} className="hover:text-[#1C1B18] cursor-pointer">Tur 360°</button>
-                        <button type="button" onClick={() => goToSection('lokasi')} className="hover:text-[#1C1B18] cursor-pointer">Peta Lokasi</button>
-                        <button type="button" onClick={() => goToSection('berita')} className="hover:text-[#1C1B18] cursor-pointer">Berita Properti</button>
-                        <button type="button" onClick={() => goToSection('faq')} className="hover:text-[#1C1B18] cursor-pointer">FAQ Pembeli</button>
+                    <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E3DDD3] pt-6 text-[12px] text-[#524E46]">
+                        <div className="font-mono-tech text-[11px]">
+                            © {new Date().getFullYear()} {profile?.brand_name ?? 'Kemala Nawasena Residence'}
+                        </div>
                         <Link
                             to="/admin"
-                            className="inline-flex items-center gap-1 font-semibold text-[#9A6B3F] hover:text-[#1C1B18]"
+                            className="inline-flex items-center gap-1.5 font-semibold text-[#9A6B3F] hover:text-[#1C1B18] transition"
                         >
                             <ShieldCheck className="h-3.5 w-3.5" />
                             Admin CMS
                         </Link>
-                    </div>
-
-                    <div className="font-mono-tech text-[11px] text-[#666159]">
-                        © {new Date().getFullYear()} {profile?.brand_name ?? 'Kemala Nawasena Residence'}
                     </div>
                 </div>
             </footer>

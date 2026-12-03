@@ -207,30 +207,95 @@ export function ProfileAdminPage() {
 
             {/* TAB: CONTACT */}
             {tab === 'contact' && (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                    <div>
-                        <label className={labelCls}>Telepon *</label>
-                        <input className={`${inputCls} font-mono-tech`} required value={form.phone} onChange={(e) => updateField('phone', e.target.value)} />
+                <div className="space-y-6">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                        <div>
+                            <label className={labelCls}>Telepon *</label>
+                            <input className={`${inputCls} font-mono-tech`} required value={form.phone} onChange={(e) => updateField('phone', e.target.value)} />
+                        </div>
+                        <div>
+                            <label className={labelCls}>WhatsApp</label>
+                            <input className={`${inputCls} font-mono-tech`} value={form.whatsapp ?? ''} onChange={(e) => updateField('whatsapp', e.target.value)} />
+                        </div>
+                        <div>
+                            <label className={labelCls}>Email Publik * (Tampil di Footer &amp; Detail Artikel)</label>
+                            <input className={inputCls} type="email" required value={form.email} onChange={(e) => updateField('email', e.target.value)} />
+                        </div>
+                        <div className="md:col-span-3">
+                            <label className={labelCls}>Alamat Kantor *</label>
+                            <input className={inputCls} required value={form.office_address} onChange={(e) => updateField('office_address', e.target.value)} />
+                        </div>
+                        <div className="md:col-span-2">
+                            <label className={labelCls}>Alamat Marketing Gallery</label>
+                            <input className={inputCls} value={form.marketing_gallery_address ?? ''} onChange={(e) => updateField('marketing_gallery_address', e.target.value)} />
+                        </div>
+                        <div>
+                            <label className={labelCls}>Jam Operasional Marketing</label>
+                            <input className={inputCls} value={form.marketing_hours ?? ''} onChange={(e) => updateField('marketing_hours', e.target.value)} />
+                        </div>
                     </div>
-                    <div>
-                        <label className={labelCls}>WhatsApp</label>
-                        <input className={`${inputCls} font-mono-tech`} value={form.whatsapp ?? ''} onChange={(e) => updateField('whatsapp', e.target.value)} />
-                    </div>
-                    <div>
-                        <label className={labelCls}>Email *</label>
-                        <input className={inputCls} type="email" required value={form.email} onChange={(e) => updateField('email', e.target.value)} />
-                    </div>
-                    <div className="md:col-span-3">
-                        <label className={labelCls}>Alamat Kantor *</label>
-                        <input className={inputCls} required value={form.office_address} onChange={(e) => updateField('office_address', e.target.value)} />
-                    </div>
-                    <div className="md:col-span-2">
-                        <label className={labelCls}>Alamat Marketing Gallery</label>
-                        <input className={inputCls} value={form.marketing_gallery_address ?? ''} onChange={(e) => updateField('marketing_gallery_address', e.target.value)} />
-                    </div>
-                    <div>
-                        <label className={labelCls}>Jam Operasional Marketing</label>
-                        <input className={inputCls} value={form.marketing_hours ?? ''} onChange={(e) => updateField('marketing_hours', e.target.value)} />
+
+                    <div className="rounded-2xl border border-[#E3DDD3] bg-[#FAF8F4]/70 p-4 space-y-4">
+                        <div>
+                            <h3 className="text-xs font-semibold text-[#1C1B18]">
+                                Link Sosial Media Resmi (Opsional — Tampil di Footer &amp; Detail Artikel)
+                            </h3>
+                            <p className="mt-0.5 text-[11px] text-[#524E46]">
+                                Masukkan URL lengkap (diawali https://). Hanya kanal yang diisi yang akan muncul di website publik.
+                            </p>
+                        </div>
+                        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
+                            <div>
+                                <label className={labelCls}>Instagram URL</label>
+                                <input
+                                    className={`${inputCls} font-mono-tech text-xs`}
+                                    type="url"
+                                    placeholder="https://instagram.com/kemalanawasena"
+                                    value={form.instagram_url ?? ''}
+                                    onChange={(e) => updateField('instagram_url', e.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <label className={labelCls}>Facebook URL</label>
+                                <input
+                                    className={`${inputCls} font-mono-tech text-xs`}
+                                    type="url"
+                                    placeholder="https://facebook.com/kemalanawasena"
+                                    value={form.facebook_url ?? ''}
+                                    onChange={(e) => updateField('facebook_url', e.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <label className={labelCls}>TikTok URL</label>
+                                <input
+                                    className={`${inputCls} font-mono-tech text-xs`}
+                                    type="url"
+                                    placeholder="https://tiktok.com/@kemalanawasena"
+                                    value={form.tiktok_url ?? ''}
+                                    onChange={(e) => updateField('tiktok_url', e.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <label className={labelCls}>YouTube URL</label>
+                                <input
+                                    className={`${inputCls} font-mono-tech text-xs`}
+                                    type="url"
+                                    placeholder="https://youtube.com/@kemalanawasena"
+                                    value={form.youtube_url ?? ''}
+                                    onChange={(e) => updateField('youtube_url', e.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <label className={labelCls}>LinkedIn URL</label>
+                                <input
+                                    className={`${inputCls} font-mono-tech text-xs`}
+                                    type="url"
+                                    placeholder="https://linkedin.com/company/kemalanawasena"
+                                    value={form.linkedin_url ?? ''}
+                                    onChange={(e) => updateField('linkedin_url', e.target.value)}
+                                />
+                            </div>
+                        </div>
                     </div>
                 </div>
             )}
