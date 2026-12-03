@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Clock, Search, X } from 'lucide-react';
 import { resolveAssetUrl } from '../../lib/api';
 import type { Article } from '../../types/domain';
+import { isRichHtml, sanitizeArticleHtml } from '../admin/RichTextEditor';
 
 export function JournalSection({ articles }: { articles: Article[] }) {
     const [category, setCategory] = useState('Semua');
@@ -161,9 +162,16 @@ export function JournalSection({ articles }: { articles: Article[] }) {
                                     className="aspect-[16/9] w-full rounded-xl border border-[#E3DDD3] object-cover bg-[#F2EFE9]"
                                 />
                             )}
-                            <div className="space-y-3 text-[15px] leading-relaxed text-[#1C1B18] whitespace-pre-line">
-                                {activeArticle.body}
-                            </div>
+                            {isRichHtml(activeArticle.body) ? (
+                                <div
+                                    className="space-y-3 text-[15px] leading-relaxed text-[#1C1B18] [&_h2]:mt-4 [&_h2]:mb-2 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:mt-3 [&_h3]:mb-1.5 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-semibold [&_p]:mb-3 [&_ul]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_blockquote]:my-3 [&_blockquote]:border-l-4 [&_blockquote]:border-[#9A6B3F] [&_blockquote]:bg-[#F2EFE9] [&_blockquote]:px-4 [&_blockquote]:py-2.5 [&_blockquote]:italic [&_a]:text-[#9A6B3F] [&_a]:underline [&_img]:my-3 [&_img]:w-full [&_img]:rounded-xl [&_img]:border [&_img]:border-[#E3DDD3]"
+                                    dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(activeArticle.body) }}
+                                />
+                            ) : (
+                                <div className="space-y-3 text-[15px] leading-relaxed text-[#1C1B18] whitespace-pre-line">
+                                    {activeArticle.body}
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
