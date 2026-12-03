@@ -8,6 +8,7 @@
 @theme {
     --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-admin: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
     --color-ivory: #FAF8F4;
@@ -41,4 +42,22 @@
 .font-mono-tech {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+}
+
+/* Scoped Inter Typography strictly for Admin Panel UI (Public UI remains editorial) */
+.admin-ui {
+    font-family: var(--font-admin);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+.admin-ui .font-display,
+.admin-ui .font-editorial {
+    font-family: var(--font-admin);
+    letter-spacing: -0.025em;
+}
+
+.admin-ui .font-mono-tech {
+    font-family: var(--font-admin);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
 }

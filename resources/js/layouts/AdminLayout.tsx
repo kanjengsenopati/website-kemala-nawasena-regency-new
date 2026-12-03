@@ -114,7 +114,7 @@ export function AdminLayout() {
 
     if (loading) {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-[#FAF8F4] px-5 text-[14px] text-[#666159]">
+            <div className="admin-ui flex min-h-screen items-center justify-center bg-[#FAF8F4] px-5 text-[14px] text-[#666159]">
                 Memeriksa sesi pengelola...
             </div>
         );
@@ -262,7 +262,7 @@ export function AdminLayout() {
     );
 
     return (
-        <div className="min-h-screen bg-[#FAF8F4] text-[#1C1B18] flex">
+        <div className="admin-ui min-h-screen bg-[#FAF8F4] text-[#1C1B18] flex">
             {/* Desktop Warm Stone Collapsible Sidebar (#F2EFE9) */}
             <aside
                 className={`hidden lg:flex lg:flex-col sticky top-0 h-screen shrink-0 border-r border-[#E3DDD3] bg-[#F2EFE9] transition-all duration-200 z-30 ${

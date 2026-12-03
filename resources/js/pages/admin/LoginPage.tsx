@@ -48,7 +48,7 @@ export function LoginPage() {
     };
 
     return (
-        <div className="min-h-screen bg-[#FAF8F4] text-[#1C1B18] grid grid-cols-1 lg:grid-cols-12">
+        <div className="admin-ui min-h-screen bg-[#FAF8F4] text-[#1C1B18] grid grid-cols-1 lg:grid-cols-12">
             {/* Left Decorative Architectural Panel (#1C1B18) */}
             <div className="relative lg:col-span-6 min-h-[300px] lg:min-h-screen bg-[#1C1B18] text-[#FAF8F4] flex flex-col justify-between p-6 sm:p-10 lg:p-14 overflow-hidden">
                 <img
