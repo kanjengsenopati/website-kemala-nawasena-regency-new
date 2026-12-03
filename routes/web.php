@@ -72,5 +72,9 @@ Route::get('/media/{path}', function (string $path) {
 })->where('path', '.*');
 
 Route::get('/{any?}', function () {
-    return view('app');
+    return response()
+        ->view('app')
+        ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+        ->header('Pragma', 'no-cache')
+        ->header('Expires', '0');
 })->where('any', '^(?!api|media|previews|up|assets|build).*$');
