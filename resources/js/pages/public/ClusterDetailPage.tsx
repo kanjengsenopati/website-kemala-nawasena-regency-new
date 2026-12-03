@@ -4,6 +4,7 @@ import { ArrowLeft, Bath, BedDouble, Car, Layers, MapPin, Ruler } from 'lucide-r
 import { formatRupiah, formatThousands, publicApi, resolveAssetUrl } from '../../lib/api';
 import type { Cluster, UnitType } from '../../types/domain';
 import { InquiryForm } from '../../components/public/InquiryForm';
+import { VirtualTour360 } from '../../components/public/VirtualTour360';
 
 export function ClusterDetailPage() {
     const { slug } = useParams<{ slug: string }>();
@@ -218,6 +219,48 @@ export function ClusterDetailPage() {
                     </div>
                 )}
             </section>
+
+            {/* Interactive 360° Unit Walkthrough Section */}
+            {selectedUnit?.tour_rooms && selectedUnit.tour_rooms.length > 0 && (
+                <section id="cluster-tour-360" className="space-y-6">
+                    <div className="flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <div className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#9A7B4F]">
+                                Tur Virtual 360° Interaktif
+                            </div>
+                            <h2 className="mt-1 font-editorial text-3xl font-normal text-[#1C1B19]">
+                                Jelajahi {selectedUnit.name} dari Teras hingga Lantai Atas
+                            </h2>
+                        </div>
+                        {units.length > 1 && (
+                            <div className="inline-flex flex-wrap gap-1 rounded-xl border border-[#DDD5C7] bg-[#EFEAE0] p-1">
+                                {units.map((u) => (
+                                    <button
+                                        key={u.id}
+                                        type="button"
+                                        onClick={() => setSelectedUnit(u)}
+                                        className={`rounded-lg px-3 py-1.5 text-[12px] font-semibold transition cursor-pointer ${
+                                            selectedUnit.id === u.id
+                                                ? 'bg-[#1C1B19] text-[#F6F3EC]'
+                                                : 'text-[#554F47] hover:text-[#1C1B19]'
+                                        }`}
+                                    >
+                                        {u.name}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                    <VirtualTour360
+                        rooms={selectedUnit.tour_rooms}
+                        unitLabel={selectedUnit.name}
+                        floorplanImage={selectedUnit.floorplan_image}
+                        onScheduleClick={() =>
+                            document.getElementById('cluster-inquiry')?.scrollIntoView({ behavior: 'smooth' })
+                        }
+                    />
+                </section>
+            )}
 
             {/* Inquiry Form Pre-linked to Cluster & Selected Unit */}
             <section id="cluster-inquiry" className="border border-[#DDD5C7] bg-[#EFEAE0]/70 p-6 sm:p-10">

@@ -65,9 +65,16 @@ class MediaUploadTest extends TestCase
 
     public function test_upload_rejects_oversized_or_disallowed_file_types(): void
     {
+        // High-res 360° panorama (4 MB) should be accepted up to 15 MB
         $this->withHeader('Authorization', 'Bearer '.$this->token)
             ->postJson('/api/v1/admin/media/upload', [
-                'file' => UploadedFile::fake()->create('huge.png', 2000, 'image/png'),
+                'file' => UploadedFile::fake()->create('pano-4k.jpg', 4096, 'image/jpeg'),
+            ])->assertStatus(201);
+
+        // Files exceeding 15 MB (15360 KB) must be rejected
+        $this->withHeader('Authorization', 'Bearer '.$this->token)
+            ->postJson('/api/v1/admin/media/upload', [
+                'file' => UploadedFile::fake()->create('huge.png', 16000, 'image/png'),
             ])->assertStatus(422);
 
         $this->withHeader('Authorization', 'Bearer '.$this->token)

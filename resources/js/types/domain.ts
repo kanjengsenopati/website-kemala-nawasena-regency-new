@@ -64,12 +64,16 @@ export interface MapPoint {
     is_published: boolean;
 }
 
+export type TourHotspotKind = 'walk' | 'door' | 'stairs_up' | 'stairs_down' | 'info';
+
 export interface UnitTourHotspot {
     id: string;
     label: string;
     target_room_id: string;
     yaw: number;
     pitch: number;
+    kind?: TourHotspotKind;
+    target_yaw?: number | null;
 }
 
 export interface UnitTourRoom {
@@ -78,6 +82,12 @@ export interface UnitTourRoom {
     description: string;
     initial_yaw: number;
     panorama_image: string;
+    floor_level?: number;
+    floor_label?: string;
+    zone?: 'outdoor' | 'indoor';
+    floorplan_x?: number;
+    floorplan_y?: number;
+    floorplan_image?: string | null;
     hotspots: UnitTourHotspot[];
 }
 

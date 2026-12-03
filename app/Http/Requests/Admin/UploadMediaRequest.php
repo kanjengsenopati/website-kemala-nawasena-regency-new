@@ -14,7 +14,7 @@ class UploadMediaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:1536'],
+            'file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:15360'],
         ];
     }
 }

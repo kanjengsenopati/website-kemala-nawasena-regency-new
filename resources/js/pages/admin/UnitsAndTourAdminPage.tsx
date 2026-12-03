@@ -49,7 +49,22 @@ export function UnitsAndTourAdminPage({ initialTab = 'units' }: { initialTab?: '
 
             {tab === 'units' && <UnitTypesAdminPage />}
             {tab === 'clusters' && <ClustersAdminPage />}
-            {tab === 'tour360' && <VirtualToursAdminPage />}
+            {tab === 'tour360' && (
+                <div className="space-y-4">
+                    <div className="rounded-xl border border-[#9A6B3F]/35 bg-[#FAF8F4] px-4 py-3 text-[12px] text-[#524E46]">
+                        <strong className="text-[#1C1B18]">Info Konsolidasi Tur 360° Multi-Lantai:</strong> Pengaturan walkthrough per unit (Teras → Pintu → Ruang Tamu → Tangga Lt. 2 → Halaman Belakang) beserta <strong>Visual Hotspot &amp; Denah Picker</strong> kini dikelola terpusat di tab{' '}
+                        <button
+                            type="button"
+                            onClick={() => setTab('units')}
+                            className="font-semibold text-[#9A6B3F] underline cursor-pointer"
+                        >
+                            Tipe Unit → Edit Unit → Tab Tur 360°
+                        </button>
+                        . Tabel di bawah ini berfungsi sebagai daftar ruangan fallback global.
+                    </div>
+                    <VirtualToursAdminPage />
+                </div>
+            )}
         </div>
     );
 }

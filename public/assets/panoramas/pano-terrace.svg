@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 1024" width="2048" height="1024">
+  <defs>
+    <linearGradient id="skyT" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6B98B8"/>
+      <stop offset="60%" stop-color="#C8DCE8"/>
+      <stop offset="100%" stop-color="#EDE4D5"/>
+    </linearGradient>
+    <linearGradient id="pavingT" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#B9B1A5"/>
+      <stop offset="100%" stop-color="#756E65"/>
+    </linearGradient>
+  </defs>
+  <rect width="2048" height="540" fill="url(#skyT)"/>
+  <rect y="540" width="2048" height="484" fill="url(#pavingT)"/>
+  <!-- Architectural Facade Block (Front) -->
+  <rect x="740" y="250" width="580" height="310" fill="#EAE3D6" stroke="#8C7E6A" stroke-width="6"/>
+  <rect x="790" y="290" width="210" height="120" fill="#475A66" stroke="#362E26" stroke-width="6"/>
+  <rect x="1040" y="290" width="220" height="270" fill="#C9A87C" stroke="#5A4531" stroke-width="6"/>
+  <!-- Carport Canopy -->
+  <rect x="680" y="420" width="380" height="22" fill="#2F2C27"/>
+  <line x1="700" y1="442" x2="700" y2="570" stroke="#2F2C27" stroke-width="10"/>
+  <!-- Tropical Shrubs & Boulevard -->
+  <ellipse cx="420" cy="540" rx="220" ry="70" fill="#4F7350"/>
+  <ellipse cx="1640" cy="540" rx="260" ry="75" fill="#466948"/>
+  <!-- Paving Grid -->
+  <g stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="3">
+    <line x1="0" y1="620" x2="2048" y2="620"/>
+    <line x1="0" y1="740" x2="2048" y2="740"/>
+    <line x1="0" y1="880" x2="2048" y2="880"/>
+  </g>
+</svg>

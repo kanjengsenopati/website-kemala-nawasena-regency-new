@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 1024" width="2048" height="1024">
+  <defs>
+    <linearGradient id="bSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5889B0"/>
+      <stop offset="58%" stop-color="#BFD9E8"/>
+      <stop offset="100%" stop-color="#E7E0D3"/>
+    </linearGradient>
+    <linearGradient id="bDeck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#A88259"/>
+      <stop offset="100%" stop-color="#6F5132"/>
+    </linearGradient>
+  </defs>
+  <rect width="2048" height="580" fill="url(#bSky)"/>
+  <!-- Distant Hills of Salatiga (Merbabu silhouette) -->
+  <path d="M0 580 Q320 430 680 510 T1380 460 T2048 540 L2048 580 Z" fill="#6F8C78" fill-opacity="0.72"/>
+  <rect y="580" width="2048" height="444" fill="url(#bDeck)"/>
+  <!-- Glass Balcony Railing -->
+  <rect x="0" y="500" width="2048" height="110" fill="#FFFFFF" fill-opacity="0.2" stroke="#3C352E" stroke-width="6"/>
+  <line x1="0" y1="500" x2="2048" y2="500" stroke="#2D2823" stroke-width="12"/>
+  <!-- Wood Deck Planks -->
+  <g stroke="#4A331C" stroke-opacity="0.35" stroke-width="3">
+    <line x1="0" y1="680" x2="2048" y2="680"/>
+    <line x1="0" y1="770" x2="2048" y2="770"/>
+    <line x1="0" y1="870" x2="2048" y2="870"/>
+  </g>
+</svg>

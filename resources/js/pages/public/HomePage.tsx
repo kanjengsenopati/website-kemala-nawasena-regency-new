@@ -11,7 +11,7 @@ import {
     X,
 } from 'lucide-react';
 import { formatRupiah, formatThousands, publicApi, resolveAssetUrl } from '../../lib/api';
-import type { GalleryItem, HomePayload, UnitType, VirtualTourScene } from '../../types/domain';
+import type { GalleryItem, HomePayload, UnitType } from '../../types/domain';
 import { InquiryForm } from '../../components/public/InquiryForm';
 import { VirtualTour360 } from '../../components/public/VirtualTour360';
 import { KprSimulatorModal } from '../../components/public/KprSimulatorModal';
@@ -103,34 +103,8 @@ export function HomePage() {
 
     const selectedTourCluster =
         featured_clusters.find((c) => c.name === tourUnitLabel) ?? featured_clusters[0];
-    const customTourRooms = selectedTourCluster?.unit_types?.[0]?.tour_rooms;
-    const activeTourScenes: VirtualTourScene[] =
-        customTourRooms && customTourRooms.length > 0
-            ? customTourRooms.map((room, idx) => {
-                  const roomCode = String(idx + 1).padStart(2, '0');
-                  const firstHs = room.hotspots?.[0];
-                  const targetIdx = firstHs
-                      ? customTourRooms.findIndex((r) => r.id === firstHs.target_room_id)
-                      : -1;
-                  return {
-                      id: idx + 1,
-                      unit_type_id: selectedTourCluster?.unit_types?.[0]?.id ?? null,
-                      room_code: roomCode,
-                      title: room.name,
-                      description: room.description || null,
-                      panorama_image: room.panorama_image,
-                      hotspot_label: firstHs?.label ?? null,
-                      hotspot_target_code:
-                          targetIdx >= 0 ? String(targetIdx + 1).padStart(2, '0') : '01',
-                      hotspot_yaw: firstHs?.yaw ?? 35,
-                      hotspot_pitch: firstHs?.pitch ?? -4,
-                      floorplan_x: Math.min(85, 20 + idx * 20),
-                      floorplan_y: idx % 2 === 0 ? 40 : 65,
-                      sort_order: idx + 1,
-                      is_published: true,
-                  };
-              })
-            : tour_scenes;
+    const selectedTourUnit = selectedTourCluster?.unit_types?.[0];
+    const customTourRooms = selectedTourUnit?.tour_rooms ?? null;
 
     const scrollTo = (id: string) => {
         document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -514,8 +488,10 @@ export function HomePage() {
                     </div>
 
                     <VirtualTour360
-                        scenes={activeTourScenes}
-                        unitLabel={tourUnitLabel}
+                        rooms={customTourRooms}
+                        scenes={tour_scenes}
+                        unitLabel={selectedTourUnit?.name ?? tourUnitLabel}
+                        floorplanImage={selectedTourUnit?.floorplan_image ?? null}
                         onScheduleClick={() => scrollTo('kontak')}
                     />
                 </div>

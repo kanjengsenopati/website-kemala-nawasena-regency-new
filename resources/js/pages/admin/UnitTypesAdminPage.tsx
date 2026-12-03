@@ -15,9 +15,10 @@ import {
 } from 'lucide-react';
 import { adminApi, ApiError, formatRupiah, resolveAssetUrl } from '../../lib/api';
 import { useFeedback } from '../../context/FeedbackContext';
-import type { Cluster, CompanyProfile, UnitTourHotspot, UnitTourRoom, UnitType } from '../../types/domain';
+import type { Cluster, CompanyProfile, TourHotspotKind, UnitTourHotspot, UnitTourRoom, UnitType } from '../../types/domain';
 import { Text } from '../../components/ui/Typography';
 import { CurrencyInput } from '../../components/ui/CurrencyInput';
+import { FloorplanPinPicker, PanoramaHotspotPicker } from '../../components/admin/TourVisualPicker';
 
 type EditorTab = 'info' | 'gallery' | 'specs' | 'tour';
 
@@ -47,14 +48,14 @@ const BUILTIN_PHOTO_PRESETS = [
 ];
 
 const BUILTIN_PANO_PRESETS = [
-    { label: 'Panorama 360° — Ruang Tamu Tropis', url: '/assets/panoramas/pano-living.svg' },
-    { label: 'Panorama 360° — Dapur & Ruang Makan', url: '/assets/panoramas/pano-dining.svg' },
-    { label: 'Panorama 360° — Kamar Tidur Utama', url: '/assets/panoramas/pano-master.svg' },
-    { label: 'Panorama 360° — Teras Taman & Kolam', url: '/assets/panoramas/pano-garden.svg' },
-    { label: 'Kawasan Utama — Kemala Nawasena Residence', url: '/assets/production/hero-entrance.jpeg' },
-    { label: 'Fasad Unit — Type Tanaka', url: '/assets/production/type-tanaka.jpg' },
-    { label: 'Fasad Unit — Type Ghania', url: '/assets/production/type-ghania.jpg' },
-    { label: 'Fasad Unit — Type Rafandra', url: '/assets/production/type-rafandra.webp' },
+    { label: 'Foto 360° Real 4K — Teras & Carport Depan (Lt. 1)', url: '/assets/panoramas/real/pano-real-teras.jpg' },
+    { label: 'Foto 360° Real 4K — Depan Pintu Utama (Lt. 1)', url: '/assets/panoramas/real/pano-real-pintu.jpg' },
+    { label: 'Foto 360° Real 4K — Ruang Tamu & Tangga (Lt. 1)', url: '/assets/panoramas/real/pano-real-tamu.jpg' },
+    { label: 'Foto 360° Real 4K — Dapur & Ruang Makan (Lt. 1)', url: '/assets/panoramas/real/pano-real-dapur.jpg' },
+    { label: 'Foto 360° Real 4K — Halaman Belakang & Taman (Lt. 1)', url: '/assets/panoramas/real/pano-real-belakang.jpg' },
+    { label: 'Foto 360° Real 4K — Selasar Lantai 2 (Atas Tangga)', url: '/assets/panoramas/real/pano-real-selasar-l2.jpg' },
+    { label: 'Foto 360° Real 4K — Kamar Tidur Utama (Lt. 2)', url: '/assets/panoramas/real/pano-real-kamar-utama.jpg' },
+    { label: 'Foto 360° Real 4K — Balkon Lantai 2', url: '/assets/panoramas/real/pano-real-balkon.jpg' },
 ];
 
 function makeId(prefix: string): string {
@@ -64,34 +65,266 @@ function makeId(prefix: string): string {
 function createDefaultRooms(): UnitTourRoom[] {
     return [
         {
-            id: 'room-1',
-            name: 'Living Room',
-            description: 'Ruang keluarga',
-            initial_yaw: 10,
-            panorama_image: '/assets/panoramas/pano-living.svg',
+            id: 'room-teras',
+            name: 'Teras & Carport Depan',
+            description: 'Area fasad depan & carport — klik panah untuk maju ke depan pintu utama.',
+            initial_yaw: 0,
+            panorama_image: '/assets/panoramas/real/pano-real-teras.jpg',
+            floor_level: 1,
+            floor_label: 'Lantai 1',
+            zone: 'outdoor',
+            floorplan_x: 24,
+            floorplan_y: 84,
+            floorplan_image: '/assets/arch/floorplan-lantai-1.svg',
             hotspots: [
                 {
-                    id: 'hs-1',
-                    label: 'Menuju Dapur & Ruang Makan',
-                    target_room_id: 'room-2',
-                    yaw: 45,
-                    pitch: -4,
+                    id: 'hs-teras-pintu',
+                    label: 'Maju ke Depan Pintu Utama',
+                    target_room_id: 'room-pintu',
+                    yaw: 8,
+                    pitch: -12,
+                    kind: 'walk',
+                    target_yaw: 0,
                 },
             ],
         },
         {
-            id: 'room-2',
-            name: 'Dapur & Ruang Makan',
-            description: 'Area makan keluarga',
+            id: 'room-pintu',
+            name: 'Depan Pintu Utama',
+            description: 'Beranda masuk dilengkapi Smart Door Lock — klik untuk masuk ke Ruang Tamu.',
             initial_yaw: 0,
-            panorama_image: '/assets/panoramas/pano-dining.svg',
+            panorama_image: '/assets/panoramas/real/pano-real-pintu.jpg',
+            floor_level: 1,
+            floor_label: 'Lantai 1',
+            zone: 'outdoor',
+            floorplan_x: 42,
+            floorplan_y: 76,
+            floorplan_image: '/assets/arch/floorplan-lantai-1.svg',
             hotspots: [
                 {
-                    id: 'hs-2',
-                    label: 'Kembali ke Living Room',
-                    target_room_id: 'room-1',
-                    yaw: -115,
-                    pitch: -3,
+                    id: 'hs-pintu-tamu',
+                    label: 'Masuk ke Ruang Tamu',
+                    target_room_id: 'room-tamu',
+                    yaw: 0,
+                    pitch: -4,
+                    kind: 'door',
+                    target_yaw: 10,
+                },
+                {
+                    id: 'hs-pintu-teras',
+                    label: 'Kembali ke Teras & Carport',
+                    target_room_id: 'room-teras',
+                    yaw: 180,
+                    pitch: -12,
+                    kind: 'walk',
+                    target_yaw: 180,
+                },
+            ],
+        },
+        {
+            id: 'room-tamu',
+            name: 'Ruang Tamu & Area Tangga',
+            description: 'Ruang keluarga tropis dengan akses ke Dapur dan tangga menuju Lantai 2.',
+            initial_yaw: 10,
+            panorama_image: '/assets/panoramas/real/pano-real-tamu.jpg',
+            floor_level: 1,
+            floor_label: 'Lantai 1',
+            zone: 'indoor',
+            floorplan_x: 48,
+            floorplan_y: 56,
+            floorplan_image: '/assets/arch/floorplan-lantai-1.svg',
+            hotspots: [
+                {
+                    id: 'hs-tamu-dapur',
+                    label: 'Menuju Dapur & Ruang Makan',
+                    target_room_id: 'room-dapur',
+                    yaw: 42,
+                    pitch: -8,
+                    kind: 'walk',
+                    target_yaw: 0,
+                },
+                {
+                    id: 'hs-tamu-tangga',
+                    label: 'Naik Tangga ke Lantai 2',
+                    target_room_id: 'room-selasar-l2',
+                    yaw: -55,
+                    pitch: 6,
+                    kind: 'stairs_up',
+                    target_yaw: 0,
+                },
+                {
+                    id: 'hs-tamu-pintu',
+                    label: 'Keluar ke Depan Pintu',
+                    target_room_id: 'room-pintu',
+                    yaw: 172,
+                    pitch: -6,
+                    kind: 'door',
+                    target_yaw: 180,
+                },
+            ],
+        },
+        {
+            id: 'room-dapur',
+            name: 'Dapur & Ruang Makan',
+            description: 'Area makan keluarga dengan pintu akses menuju halaman belakang.',
+            initial_yaw: 0,
+            panorama_image: '/assets/panoramas/real/pano-real-dapur.jpg',
+            floor_level: 1,
+            floor_label: 'Lantai 1',
+            zone: 'indoor',
+            floorplan_x: 68,
+            floorplan_y: 38,
+            floorplan_image: '/assets/arch/floorplan-lantai-1.svg',
+            hotspots: [
+                {
+                    id: 'hs-dapur-tamu',
+                    label: 'Kembali ke Ruang Tamu',
+                    target_room_id: 'room-tamu',
+                    yaw: -125,
+                    pitch: -8,
+                    kind: 'walk',
+                    target_yaw: -140,
+                },
+                {
+                    id: 'hs-dapur-belakang',
+                    label: 'Keluar ke Halaman Belakang',
+                    target_room_id: 'room-belakang',
+                    yaw: 26,
+                    pitch: -4,
+                    kind: 'door',
+                    target_yaw: 0,
+                },
+            ],
+        },
+        {
+            id: 'room-belakang',
+            name: 'Halaman Belakang & Taman',
+            description: 'Taman belakang privat untuk sirkulasi udara silang & santai keluarga.',
+            initial_yaw: 0,
+            panorama_image: '/assets/panoramas/real/pano-real-belakang.jpg',
+            floor_level: 1,
+            floor_label: 'Lantai 1',
+            zone: 'outdoor',
+            floorplan_x: 76,
+            floorplan_y: 18,
+            floorplan_image: '/assets/arch/floorplan-lantai-1.svg',
+            hotspots: [
+                {
+                    id: 'hs-belakang-dapur',
+                    label: 'Masuk ke Dapur & Ruang Makan',
+                    target_room_id: 'room-dapur',
+                    yaw: 165,
+                    pitch: -6,
+                    kind: 'door',
+                    target_yaw: -140,
+                },
+            ],
+        },
+        {
+            id: 'room-selasar-l2',
+            name: 'Selasar Lantai 2 (Atas Tangga)',
+            description: 'Area distribusi Lantai 2 menuju Kamar Tidur Utama, Balkon, & tangga turun.',
+            initial_yaw: 0,
+            panorama_image: '/assets/panoramas/real/pano-real-selasar-l2.jpg',
+            floor_level: 2,
+            floor_label: 'Lantai 2',
+            zone: 'indoor',
+            floorplan_x: 42,
+            floorplan_y: 54,
+            floorplan_image: '/assets/arch/floorplan-lantai-2.svg',
+            hotspots: [
+                {
+                    id: 'hs-l2-turun',
+                    label: 'Turun Tangga ke Lantai 1',
+                    target_room_id: 'room-tamu',
+                    yaw: -95,
+                    pitch: -14,
+                    kind: 'stairs_down',
+                    target_yaw: 15,
+                },
+                {
+                    id: 'hs-l2-kamar',
+                    label: 'Masuk ke Kamar Tidur Utama',
+                    target_room_id: 'room-kamar-utama',
+                    yaw: 4,
+                    pitch: -4,
+                    kind: 'door',
+                    target_yaw: 15,
+                },
+                {
+                    id: 'hs-l2-balkon',
+                    label: 'Keluar ke Balkon Lantai 2',
+                    target_room_id: 'room-balkon',
+                    yaw: 92,
+                    pitch: -4,
+                    kind: 'door',
+                    target_yaw: 0,
+                },
+            ],
+        },
+        {
+            id: 'room-kamar-utama',
+            name: 'Kamar Tidur Utama (Lt. 2)',
+            description: 'Master bedroom lantai 2 dengan pencahayaan alami & akses balkon.',
+            initial_yaw: 15,
+            panorama_image: '/assets/panoramas/real/pano-real-kamar-utama.jpg',
+            floor_level: 2,
+            floor_label: 'Lantai 2',
+            zone: 'indoor',
+            floorplan_x: 68,
+            floorplan_y: 36,
+            floorplan_image: '/assets/arch/floorplan-lantai-2.svg',
+            hotspots: [
+                {
+                    id: 'hs-kamar-selasar',
+                    label: 'Kembali ke Selasar Lantai 2',
+                    target_room_id: 'room-selasar-l2',
+                    yaw: -145,
+                    pitch: -6,
+                    kind: 'door',
+                    target_yaw: -95,
+                },
+                {
+                    id: 'hs-kamar-balkon',
+                    label: 'Keluar ke Balkon Lantai 2',
+                    target_room_id: 'room-balkon',
+                    yaw: 38,
+                    pitch: -4,
+                    kind: 'door',
+                    target_yaw: 0,
+                },
+            ],
+        },
+        {
+            id: 'room-balkon',
+            name: 'Balkon Lantai 2',
+            description: 'Balkon luas lantai 2 menghadap kawasan Kemala Nawasena Salatiga.',
+            initial_yaw: 0,
+            panorama_image: '/assets/panoramas/real/pano-real-balkon.jpg',
+            floor_level: 2,
+            floor_label: 'Lantai 2',
+            zone: 'outdoor',
+            floorplan_x: 30,
+            floorplan_y: 24,
+            floorplan_image: '/assets/arch/floorplan-lantai-2.svg',
+            hotspots: [
+                {
+                    id: 'hs-balkon-kamar',
+                    label: 'Masuk ke Kamar Tidur Utama',
+                    target_room_id: 'room-kamar-utama',
+                    yaw: 155,
+                    pitch: -6,
+                    kind: 'door',
+                    target_yaw: -120,
+                },
+                {
+                    id: 'hs-balkon-selasar',
+                    label: 'Ke Selasar Lantai 2',
+                    target_room_id: 'room-selasar-l2',
+                    yaw: -145,
+                    pitch: -6,
+                    kind: 'walk',
+                    target_yaw: -95,
                 },
             ],
         },
@@ -109,6 +342,7 @@ export function UnitTypesAdminPage() {
     const [showForm, setShowForm] = useState(false);
     const [editorTab, setEditorTab] = useState<EditorTab>('info');
     const [openRoomId, setOpenRoomId] = useState<string | null>(null);
+    const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -401,11 +635,25 @@ export function UnitTypesAdminPage() {
             name: `Ruangan Baru #${form.tour_rooms.length + 1}`,
             description: 'Sudut pandang interior',
             initial_yaw: 0,
-            panorama_image: '/assets/panoramas/pano-living.svg',
+            panorama_image: '/assets/panoramas/real/pano-real-tamu.jpg',
+            floor_level: 1,
+            floor_label: 'Lantai 1',
+            zone: 'indoor',
+            floorplan_x: 50,
+            floorplan_y: 50,
+            floorplan_image: '/assets/arch/floorplan-lantai-1.svg',
             hotspots: [],
         };
         setForm((p) => ({ ...p, tour_rooms: [...p.tour_rooms, newRoom] }));
         setOpenRoomId(newRoom.id);
+        setActiveHotspotId(null);
+    };
+
+    const loadTwoFloorTemplate = () => {
+        const template = createDefaultRooms();
+        setForm((p) => ({ ...p, tour_rooms: template }));
+        setOpenRoomId(template[0]?.id ?? null);
+        setActiveHotspotId(template[0]?.hotspots?.[0]?.id ?? null);
     };
 
     const updateTourRoom = (roomId: string, patch: Partial<UnitTourRoom>) => {
@@ -426,14 +674,17 @@ export function UnitTypesAdminPage() {
     };
 
     const addHotspot = (roomId: string) => {
+        const newId = makeId('hs');
         setForm((p) => {
             const sibling = p.tour_rooms.find((r) => r.id !== roomId) ?? p.tour_rooms[0];
             const newHs: UnitTourHotspot = {
-                id: makeId('hs'),
+                id: newId,
                 label: sibling ? `Menuju ${sibling.name}` : 'Menuju Ruangan Berikutnya',
                 target_room_id: sibling?.id ?? roomId,
-                yaw: 35,
-                pitch: -4,
+                yaw: 20,
+                pitch: -6,
+                kind: 'walk',
+                target_yaw: null,
             };
             return {
                 ...p,
@@ -442,6 +693,7 @@ export function UnitTypesAdminPage() {
                 ),
             };
         });
+        setActiveHotspotId(newId);
     };
 
     const updateHotspot = (roomId: string, hsId: string, patch: Partial<UnitTourHotspot>) => {
@@ -1040,7 +1292,7 @@ export function UnitTypesAdminPage() {
                         </div>
                     )}
 
-                    {/* ==================== TAB 4: TUR VIRTUAL 360° (SUB-ACCORDION RUANGAN) ==================== */}
+                    {/* ==================== TAB 4: TUR VIRTUAL 360° (MULTI-LANTAI & VISUAL PICKER) ==================== */}
                     {editorTab === 'tour' && (
                         <div className="space-y-3.5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1048,31 +1300,51 @@ export function UnitTypesAdminPage() {
                                     <Compass className="h-4 w-4 text-[#9A6B3F]" />
                                     <div>
                                         <h3 className="text-sm font-semibold text-[#1C1B18]">
-                                            Daftar Ruangan Tur Virtual 360° ({form.tour_rooms.length})
+                                            Walkthrough Tur 360° Multi-Lantai ({form.tour_rooms.length} Titik)
                                         </h3>
-                                        <p className="text-[11px] text-[#666159]">
-                                            Klik bar ruangan untuk membuka/menutup pengaturan panorama & titik navigasi hotspot.
+                                        <p className="text-[11px] text-[#524E46]">
+                                            Atur urutan dari Teras → Pintu → Ruang Tamu → Tangga Lt. 2 → Halaman Belakang. Klik langsung di preview foto 360° &amp; denah untuk menaruh titik arah.
                                         </p>
                                     </div>
                                 </div>
-                                <button
-                                    type="button"
-                                    onClick={addTourRoom}
-                                    className="px-3 py-1.5 text-xs font-semibold bg-[#F2EFE9] border border-[#E3DDD3] rounded-lg hover:bg-[#EAE4D8] whitespace-nowrap shrink-0 cursor-pointer"
-                                >
-                                    + Tambah Ruangan 360°
-                                </button>
+                                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                    <button
+                                        type="button"
+                                        onClick={loadTwoFloorTemplate}
+                                        className="px-3 py-1.5 text-xs font-semibold bg-[#FAF8F4] border border-[#9A6B3F]/45 text-[#9A6B3F] rounded-lg hover:bg-[#F2EFE9] whitespace-nowrap cursor-pointer"
+                                    >
+                                        Muat Template 2 Lantai (8 Titik)
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={addTourRoom}
+                                        className="px-3 py-1.5 text-xs font-semibold bg-[#F2EFE9] border border-[#E3DDD3] rounded-lg hover:bg-[#EAE4D8] whitespace-nowrap cursor-pointer"
+                                    >
+                                        + Tambah Ruangan 360°
+                                    </button>
+                                </div>
                             </div>
 
                             {form.tour_rooms.length === 0 ? (
-                                <div className="rounded-xl border border-dashed border-[#E3DDD3] bg-[#FAF8F4] p-6 text-center text-xs text-[#666159]">
-                                    Belum ada ruangan 360° khusus unit ini. Klik <strong>+ Tambah Ruangan 360°</strong>.
+                                <div className="rounded-xl border border-dashed border-[#E3DDD3] bg-[#FAF8F4] p-6 text-center text-xs text-[#524E46]">
+                                    Belum ada ruangan 360° khusus unit ini. Klik <strong>Muat Template 2 Lantai (8 Titik)</strong> atau <strong>+ Tambah Ruangan 360°</strong>.
                                 </div>
                             ) : (
                                 <div className="space-y-2.5">
                                     {form.tour_rooms.map((room, rIdx) => {
                                         const isOpen = openRoomId === room.id;
                                         const hsCount = room.hotspots?.length ?? 0;
+                                        const floorLevel = room.floor_level ?? 1;
+                                        const selectedHsId =
+                                            (room.hotspots ?? []).some((h) => h.id === activeHotspotId)
+                                                ? activeHotspotId
+                                                : room.hotspots?.[0]?.id ?? null;
+                                        const floorplanUrl =
+                                            room.floorplan_image ||
+                                            (floorLevel === 2
+                                                ? '/assets/arch/floorplan-lantai-2.svg'
+                                                : '/assets/arch/floorplan-lantai-1.svg');
+
                                         return (
                                             <div
                                                 key={room.id}
@@ -1082,7 +1354,13 @@ export function UnitTypesAdminPage() {
                                                 <div
                                                     role="button"
                                                     tabIndex={0}
-                                                    onClick={() => setOpenRoomId(isOpen ? null : room.id)}
+                                                    onClick={() => {
+                                                        const nextOpen = isOpen ? null : room.id;
+                                                        setOpenRoomId(nextOpen);
+                                                        if (nextOpen) {
+                                                            setActiveHotspotId(room.hotspots?.[0]?.id ?? null);
+                                                        }
+                                                    }}
                                                     onKeyDown={(e) => {
                                                         if (e.key === 'Enter' || e.key === ' ') {
                                                             e.preventDefault();
@@ -1091,14 +1369,17 @@ export function UnitTypesAdminPage() {
                                                     }}
                                                     className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-[#F2EFE9] transition cursor-pointer"
                                                 >
-                                                    <div className="flex items-center gap-2.5 min-w-0">
-                                                        <span className="font-mono-tech text-xs font-semibold text-[#9A6B3F]">
+                                                    <div className="flex items-center gap-2 min-w-0">
+                                                        <span className="font-mono-tech text-xs font-semibold text-[#9A6B3F] shrink-0">
                                                             {String(rIdx + 1).padStart(2, '0')}.
+                                                        </span>
+                                                        <span className="rounded bg-[#1C1B18] px-1.5 py-0.5 font-mono-tech text-[10px] font-semibold text-[#FAF8F4] shrink-0">
+                                                            Lt. {floorLevel}
                                                         </span>
                                                         <span className="text-xs font-semibold text-[#1C1B18] truncate">
                                                             {room.name || 'Ruangan Tanpa Nama'}
                                                         </span>
-                                                        <span className="font-mono-tech text-[11px] text-[#666159] shrink-0">
+                                                        <span className="font-mono-tech text-[11px] text-[#524E46] shrink-0">
                                                             · {hsCount} Hotspot
                                                         </span>
                                                     </div>
@@ -1115,9 +1396,9 @@ export function UnitTypesAdminPage() {
                                                             <Trash2 className="h-3.5 w-3.5" />
                                                         </button>
                                                         {isOpen ? (
-                                                            <ChevronUp className="h-4 w-4 text-[#666159]" />
+                                                            <ChevronUp className="h-4 w-4 text-[#524E46]" />
                                                         ) : (
-                                                            <ChevronDown className="h-4 w-4 text-[#666159]" />
+                                                            <ChevronDown className="h-4 w-4 text-[#524E46]" />
                                                         )}
                                                     </div>
                                                 </div>
@@ -1126,9 +1407,9 @@ export function UnitTypesAdminPage() {
                                                 {isOpen && (
                                                     <div className="border-t border-[#E3DDD3] bg-white p-4 space-y-4">
                                                         <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-                                                            <div className="md:col-span-5">
-                                                                <label className="mb-1 block text-[11px] font-medium text-[#666159]">
-                                                                    Nama Ruangan
+                                                            <div className="md:col-span-4">
+                                                                <label className="mb-1 block text-[11px] font-medium text-[#524E46]">
+                                                                    Nama Ruangan / Titik
                                                                 </label>
                                                                 <input
                                                                     type="text"
@@ -1139,23 +1420,51 @@ export function UnitTypesAdminPage() {
                                                                     className="w-full rounded-lg border border-[#E3DDD3] bg-white px-3 py-1.5 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
                                                                 />
                                                             </div>
-                                                            <div className="md:col-span-5">
-                                                                <label className="mb-1 block text-[11px] font-medium text-[#666159]">
-                                                                    Deskripsi Sudut Pandang
+                                                            <div className="md:col-span-2">
+                                                                <label className="mb-1 block text-[11px] font-medium text-[#524E46]">
+                                                                    Lantai
                                                                 </label>
-                                                                <input
-                                                                    type="text"
-                                                                    value={room.description}
-                                                                    onChange={(e) =>
+                                                                <select
+                                                                    value={floorLevel}
+                                                                    onChange={(e) => {
+                                                                        const lvl = Number(e.target.value);
                                                                         updateTourRoom(room.id, {
-                                                                            description: e.target.value,
-                                                                        })
-                                                                    }
-                                                                    className="w-full rounded-lg border border-[#E3DDD3] bg-white px-3 py-1.5 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
-                                                                />
+                                                                            floor_level: lvl,
+                                                                            floor_label: `Lantai ${lvl}`,
+                                                                            floorplan_image:
+                                                                                lvl === 2
+                                                                                    ? '/assets/arch/floorplan-lantai-2.svg'
+                                                                                    : '/assets/arch/floorplan-lantai-1.svg',
+                                                                        });
+                                                                    }}
+                                                                    className="w-full rounded-lg border border-[#E3DDD3] bg-white px-2.5 py-1.5 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
+                                                                >
+                                                                    {[1, 2, 3, 4].map((lvl) => (
+                                                                        <option key={lvl} value={lvl}>
+                                                                            Lantai {lvl}
+                                                                        </option>
+                                                                    ))}
+                                                                </select>
                                                             </div>
                                                             <div className="md:col-span-2">
-                                                                <label className="mb-1 block text-[11px] font-medium text-[#666159]">
+                                                                <label className="mb-1 block text-[11px] font-medium text-[#524E46]">
+                                                                    Zona
+                                                                </label>
+                                                                <select
+                                                                    value={room.zone ?? 'indoor'}
+                                                                    onChange={(e) =>
+                                                                        updateTourRoom(room.id, {
+                                                                            zone: e.target.value as 'outdoor' | 'indoor',
+                                                                        })
+                                                                    }
+                                                                    className="w-full rounded-lg border border-[#E3DDD3] bg-white px-2.5 py-1.5 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
+                                                                >
+                                                                    <option value="indoor">Interior</option>
+                                                                    <option value="outdoor">Outdoor</option>
+                                                                </select>
+                                                            </div>
+                                                            <div className="md:col-span-2">
+                                                                <label className="mb-1 block text-[11px] font-medium text-[#524E46]">
                                                                     Arah Awal (°)
                                                                 </label>
                                                                 <input
@@ -1169,26 +1478,33 @@ export function UnitTypesAdminPage() {
                                                                     className="w-full rounded-lg border border-[#E3DDD3] bg-white px-3 py-1.5 font-mono-tech text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
                                                                 />
                                                             </div>
+                                                            <div className="md:col-span-12">
+                                                                <label className="mb-1 block text-[11px] font-medium text-[#524E46]">
+                                                                    Deskripsi Sudut Pandang
+                                                                </label>
+                                                                <input
+                                                                    type="text"
+                                                                    value={room.description}
+                                                                    onChange={(e) =>
+                                                                        updateTourRoom(room.id, {
+                                                                            description: e.target.value,
+                                                                        })
+                                                                    }
+                                                                    className="w-full rounded-lg border border-[#E3DDD3] bg-white px-3 py-1.5 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
+                                                                />
+                                                            </div>
                                                         </div>
 
-                                                        {/* Panorama 360° Texture Uploader */}
+                                                        {/* Panorama 360° Texture Uploader (Support up to 15MB 4K/8K) */}
                                                         <div className="space-y-1.5">
-                                                            <div className="text-[11px] font-medium text-[#666159]">
-                                                                Tekstur Panorama 360° — {room.name}
+                                                            <div className="text-[11px] font-medium text-[#524E46]">
+                                                                Tekstur Panorama 360° — {room.name} (Maks. 15 MB, rasio 2:1 equirectangular)
                                                             </div>
                                                             <div className="rounded-xl border border-[#E3DDD3] bg-[#FAF8F4] p-3 flex flex-col sm:flex-row sm:items-center gap-3">
-                                                                <img
-                                                                    src={resolveAssetUrl(
-                                                                        room.panorama_image,
-                                                                        '/assets/panoramas/pano-living.svg',
-                                                                    )}
-                                                                    alt={room.name}
-                                                                    className="w-full sm:w-32 aspect-[2/1] rounded-lg object-cover border border-[#E3DDD3] bg-[#1C1B18] shrink-0"
-                                                                />
                                                                 <div className="flex-1 space-y-2 min-w-0">
                                                                     <div className="flex flex-wrap items-center gap-2">
                                                                         <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#9A6B3F] hover:bg-[#7D5530] px-2.5 py-1.5 text-[11px] font-semibold text-white transition">
-                                                                            <Upload className="h-3.5 w-3.5" /> Unggah dari Perangkat
+                                                                            <Upload className="h-3.5 w-3.5" /> Unggah Foto 360° (Maks 15 MB)
                                                                             <input
                                                                                 type="file"
                                                                                 accept="image/*"
@@ -1205,8 +1521,8 @@ export function UnitTypesAdminPage() {
                                                                                 }
                                                                             />
                                                                         </label>
-                                                                        <span className="text-[11px] text-[#666159]">
-                                                                            Disarankan rasio panorama 2:1 equirectangular
+                                                                        <span className="text-[11px] text-[#524E46]">
+                                                                            JPG / WebP / PNG / SVG equirectangular 2:1
                                                                         </span>
                                                                     </div>
                                                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1250,93 +1566,150 @@ export function UnitTypesAdminPage() {
                                                             </div>
                                                         </div>
 
-                                                        {/* Titik Navigasi Antar-Ruang (Hotspots) */}
+                                                        {/* Visual Pickers: 360 Hotspot Picker + Denah Pin Picker */}
+                                                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                                                            <div className="lg:col-span-8">
+                                                                <PanoramaHotspotPicker
+                                                                    panoramaUrl={room.panorama_image}
+                                                                    hotspots={room.hotspots ?? []}
+                                                                    activeHotspotId={selectedHsId}
+                                                                    onSelectHotspot={(id) => setActiveHotspotId(id)}
+                                                                    onPickCoords={(yaw, pitch) => {
+                                                                        if (!selectedHsId) return;
+                                                                        updateHotspot(room.id, selectedHsId, { yaw, pitch });
+                                                                    }}
+                                                                />
+                                                            </div>
+                                                            <div className="lg:col-span-4">
+                                                                <FloorplanPinPicker
+                                                                    floorplanUrl={floorplanUrl}
+                                                                    x={room.floorplan_x ?? 50}
+                                                                    y={room.floorplan_y ?? 50}
+                                                                    roomName={room.name}
+                                                                    onPick={(x, y) =>
+                                                                        updateTourRoom(room.id, {
+                                                                            floorplan_x: x,
+                                                                            floorplan_y: y,
+                                                                        })
+                                                                    }
+                                                                />
+                                                            </div>
+                                                        </div>
+
+                                                        {/* Titik Navigasi Antar-Ruang (Multi-Hotspots) */}
                                                         <div className="border-t border-[#E3DDD3] pt-3 space-y-2">
                                                             <div className="flex items-center justify-between">
-                                                                <span className="text-[11px] font-medium text-[#666159]">
-                                                                    Titik Navigasi Antar-Ruang ({hsCount})
+                                                                <span className="text-[11px] font-semibold text-[#524E46]">
+                                                                    Titik Navigasi / Panah Arah ({hsCount}) — klik baris untuk mengaktifkan Visual Picker
                                                                 </span>
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => addHotspot(room.id)}
                                                                     className="px-2.5 py-1 text-[11px] font-semibold bg-[#FAF8F4] border border-[#E3DDD3] rounded-md hover:bg-[#F2EFE9] cursor-pointer"
                                                                 >
-                                                                    + Tambah Hotspot
+                                                                    + Tambah Panah / Tangga
                                                                 </button>
                                                             </div>
 
-                                                            {(room.hotspots ?? []).map((hs) => (
-                                                                <div
-                                                                    key={hs.id}
-                                                                    className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center rounded-lg border border-[#E3DDD3] bg-[#FAF8F4] p-2"
-                                                                >
-                                                                    <input
-                                                                        type="text"
-                                                                        placeholder="Label arah"
-                                                                        value={hs.label}
-                                                                        onChange={(e) =>
-                                                                            updateHotspot(room.id, hs.id, {
-                                                                                label: e.target.value,
-                                                                            })
-                                                                        }
-                                                                        className="sm:col-span-4 rounded-md border border-[#E3DDD3] bg-white px-2.5 py-1 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
-                                                                    />
-                                                                    <select
-                                                                        aria-label="Ruangan tujuan hotspot"
-                                                                        value={hs.target_room_id}
-                                                                        onChange={(e) =>
-                                                                            updateHotspot(room.id, hs.id, {
-                                                                                target_room_id: e.target.value,
-                                                                            })
-                                                                        }
-                                                                        className="sm:col-span-4 rounded-md border border-[#E3DDD3] bg-white px-2.5 py-1 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
+                                                            {(room.hotspots ?? []).map((hs) => {
+                                                                const isSelected = hs.id === selectedHsId;
+                                                                return (
+                                                                    <div
+                                                                        key={hs.id}
+                                                                        onClick={() => setActiveHotspotId(hs.id)}
+                                                                        className={`grid grid-cols-1 sm:grid-cols-12 gap-2 items-center rounded-lg border p-2 transition cursor-pointer ${
+                                                                            isSelected
+                                                                                ? 'border-[#9A6B3F] bg-[#FAF8F4] ring-2 ring-[#9A6B3F]/20'
+                                                                                : 'border-[#E3DDD3] bg-[#FAF8F4]/60'
+                                                                        }`}
                                                                     >
-                                                                        {form.tour_rooms.map((optRoom) => (
-                                                                            <option key={optRoom.id} value={optRoom.id}>
-                                                                                → {optRoom.name}
-                                                                            </option>
-                                                                        ))}
-                                                                    </select>
-                                                                    <input
-                                                                        type="number"
-                                                                        min={-180}
-                                                                        max={180}
-                                                                        title="Yaw (°)"
-                                                                        placeholder="Yaw"
-                                                                        value={hs.yaw}
-                                                                        onChange={(e) =>
-                                                                            updateHotspot(room.id, hs.id, {
-                                                                                yaw: Number(e.target.value),
-                                                                            })
-                                                                        }
-                                                                        className="sm:col-span-2 rounded-md border border-[#E3DDD3] bg-white px-2 py-1 font-mono-tech text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
-                                                                    />
-                                                                    <input
-                                                                        type="number"
-                                                                        min={-60}
-                                                                        max={60}
-                                                                        title="Pitch (°)"
-                                                                        placeholder="Pitch"
-                                                                        value={hs.pitch}
-                                                                        onChange={(e) =>
-                                                                            updateHotspot(room.id, hs.id, {
-                                                                                pitch: Number(e.target.value),
-                                                                            })
-                                                                        }
-                                                                        className="sm:col-span-1 rounded-md border border-[#E3DDD3] bg-white px-2 py-1 font-mono-tech text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
-                                                                    />
-                                                                    <div className="sm:col-span-1 text-right">
-                                                                        <button
-                                                                            type="button"
-                                                                            onClick={() => removeHotspot(room.id, hs.id)}
-                                                                            aria-label="Hapus hotspot"
-                                                                            className="p-1 text-[#B42318] hover:bg-[#FCECEB] rounded cursor-pointer"
+                                                                        <input
+                                                                            type="text"
+                                                                            placeholder="Label arah (mis. Naik Tangga ke Lt. 2)"
+                                                                            value={hs.label}
+                                                                            onChange={(e) =>
+                                                                                updateHotspot(room.id, hs.id, {
+                                                                                    label: e.target.value,
+                                                                                })
+                                                                            }
+                                                                            className="sm:col-span-3 rounded-md border border-[#E3DDD3] bg-white px-2.5 py-1 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
+                                                                        />
+                                                                        <select
+                                                                            aria-label="Jenis hotspot"
+                                                                            value={hs.kind ?? 'walk'}
+                                                                            onChange={(e) =>
+                                                                                updateHotspot(room.id, hs.id, {
+                                                                                    kind: e.target.value as TourHotspotKind,
+                                                                                })
+                                                                            }
+                                                                            className="sm:col-span-2 rounded-md border border-[#E3DDD3] bg-white px-2 py-1 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
                                                                         >
-                                                                            <Trash2 className="h-3.5 w-3.5" />
-                                                                        </button>
+                                                                            <option value="walk">Panah Jalan</option>
+                                                                            <option value="door">Pintu Masuk/Keluar</option>
+                                                                            <option value="stairs_up">Naik Tangga</option>
+                                                                            <option value="stairs_down">Turun Tangga</option>
+                                                                            <option value="info">Info</option>
+                                                                        </select>
+                                                                        <select
+                                                                            aria-label="Ruangan tujuan hotspot"
+                                                                            value={hs.target_room_id}
+                                                                            onChange={(e) =>
+                                                                                updateHotspot(room.id, hs.id, {
+                                                                                    target_room_id: e.target.value,
+                                                                                })
+                                                                            }
+                                                                            className="sm:col-span-3 rounded-md border border-[#E3DDD3] bg-white px-2 py-1 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
+                                                                        >
+                                                                            {form.tour_rooms.map((optRoom) => (
+                                                                                <option key={optRoom.id} value={optRoom.id}>
+                                                                                    → Lt.{optRoom.floor_level ?? 1} · {optRoom.name}
+                                                                                </option>
+                                                                            ))}
+                                                                        </select>
+                                                                        <input
+                                                                            type="number"
+                                                                            min={-180}
+                                                                            max={180}
+                                                                            title="Yaw (°)"
+                                                                            placeholder="Yaw"
+                                                                            value={hs.yaw}
+                                                                            onChange={(e) =>
+                                                                                updateHotspot(room.id, hs.id, {
+                                                                                    yaw: Number(e.target.value),
+                                                                                })
+                                                                            }
+                                                                            className="sm:col-span-2 rounded-md border border-[#E3DDD3] bg-white px-2 py-1 font-mono-tech text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
+                                                                        />
+                                                                        <input
+                                                                            type="number"
+                                                                            min={-90}
+                                                                            max={90}
+                                                                            title="Pitch (°)"
+                                                                            placeholder="Pitch"
+                                                                            value={hs.pitch}
+                                                                            onChange={(e) =>
+                                                                                updateHotspot(room.id, hs.id, {
+                                                                                    pitch: Number(e.target.value),
+                                                                                })
+                                                                            }
+                                                                            className="sm:col-span-1 rounded-md border border-[#E3DDD3] bg-white px-2 py-1 font-mono-tech text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
+                                                                        />
+                                                                        <div className="sm:col-span-1 text-right">
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={(e) => {
+                                                                                    e.stopPropagation();
+                                                                                    removeHotspot(room.id, hs.id);
+                                                                                }}
+                                                                                aria-label="Hapus hotspot"
+                                                                                className="p-1 text-[#B42318] hover:bg-[#FCECEB] rounded cursor-pointer"
+                                                                            >
+                                                                                <Trash2 className="h-3.5 w-3.5" />
+                                                                            </button>
+                                                                        </div>
                                                                     </div>
-                                                                </div>
-                                                            ))}
+                                                                );
+                                                            })}
                                                         </div>
                                                     </div>
                                                 )}
