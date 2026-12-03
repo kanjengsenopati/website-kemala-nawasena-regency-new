@@ -36,7 +36,7 @@ class UpdateClusterRequest extends FormRequest
             'total_units' => ['sometimes', 'required', 'integer', 'min:0'],
             'available_units' => ['sometimes', 'required', 'integer', 'min:0'],
             'status' => ['sometimes', 'required', 'in:available,limited,sold_out,coming_soon'],
-            'cover_image' => ['sometimes', 'required', 'string', 'max:255'],
+            'cover_image' => ['sometimes', 'required', 'string', 'max:500'],
             'siteplan_zone_code' => ['sometimes', 'required', 'string', 'max:50'],
             'is_featured' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],

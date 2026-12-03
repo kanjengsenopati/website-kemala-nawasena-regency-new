@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
-import { adminApi, ApiError } from '../../lib/api';
+import { Plus, Trash2, Upload } from 'lucide-react';
+import { adminApi, ApiError, resolveAssetUrl } from '../../lib/api';
 import { useFeedback } from '../../context/FeedbackContext';
 import type { Facility } from '../../types/domain';
 import { Text } from '../../components/ui/Typography';
@@ -18,6 +18,7 @@ export function FacilitiesAdminPage() {
         category: 'clubhouse',
         summary: '',
         description: '',
+        image_path: '/assets/production/ruang-publik.jpeg',
         highlight_metric: '',
         is_featured: true,
         is_published: true,
@@ -38,6 +39,7 @@ export function FacilitiesAdminPage() {
             category: 'clubhouse',
             summary: '',
             description: '',
+            image_path: '/assets/production/ruang-publik.jpeg',
             highlight_metric: '',
             is_featured: true,
             is_published: true,
@@ -53,11 +55,31 @@ export function FacilitiesAdminPage() {
             category: f.category,
             summary: f.summary,
             description: f.description ?? '',
+            image_path: f.image_path ?? '/assets/production/ruang-publik.jpeg',
             highlight_metric: f.highlight_metric ?? '',
             is_featured: f.is_featured,
             is_published: f.is_published,
         });
         setShowForm(true);
+    };
+
+    const handleUploadImage = async (file: File | undefined) => {
+        if (!file) return;
+        try {
+            const res = await adminApi.uploadMedia(file);
+            setForm((p) => ({ ...p, image_path: res.url }));
+            void notify({
+                variant: 'success',
+                title: 'Foto Fasilitas Diunggah',
+                description: 'Klik Simpan Fasilitas untuk menerapkan foto baru.',
+            });
+        } catch (err) {
+            void notify({
+                variant: 'error',
+                title: 'Gagal Mengunggah Foto Fasilitas',
+                description: err instanceof ApiError ? err.message : 'Format gambar tidak valid.',
+            });
+        }
     };
 
     const handleSubmit = async (e: FormEvent) => {
@@ -163,6 +185,41 @@ export function FacilitiesAdminPage() {
                                 value={form.summary}
                                 onChange={(e) => setForm({ ...form, summary: e.target.value })}
                             />
+                        </div>
+                        <div className="md:col-span-3">
+                            <label className={labelCls}>Foto Fasilitas</label>
+                            <div className="rounded-xl border border-[#E3DDD3] bg-[#FAF8F4] p-4 flex flex-wrap items-center gap-4">
+                                {form.image_path && (
+                                    <img
+                                        src={resolveAssetUrl(form.image_path, '/assets/production/ruang-publik.jpeg')}
+                                        alt={form.name || 'Preview Fasilitas'}
+                                        className="h-20 w-32 rounded-xl object-cover border border-[#E3DDD3] bg-white shrink-0"
+                                    />
+                                )}
+                                <div className="flex-1 min-w-[200px] space-y-2">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#9A6B3F] hover:bg-[#7D5530] px-3.5 py-1.5 text-xs font-semibold text-white transition">
+                                            <Upload className="h-3.5 w-3.5" /> Ganti Foto Fasilitas
+                                            <input
+                                                type="file"
+                                                accept="image/*"
+                                                className="hidden"
+                                                onChange={(e) => {
+                                                    const f = e.target.files?.[0];
+                                                    e.currentTarget.value = '';
+                                                    void handleUploadImage(f);
+                                                }}
+                                            />
+                                        </label>
+                                        <span className="text-xs text-[#524E46]">atau tempel URL foto</span>
+                                    </div>
+                                    <input
+                                        className={`${inputCls} font-mono-tech text-xs`}
+                                        value={form.image_path}
+                                        onChange={(e) => setForm({ ...form, image_path: e.target.value })}
+                                    />
+                                </div>
+                            </div>
                         </div>
                     </div>
 

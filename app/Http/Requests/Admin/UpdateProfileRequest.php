@@ -36,7 +36,7 @@ class UpdateProfileRequest extends FormRequest
             'hero_subtitle' => ['sometimes', 'required', 'string', 'max:2000'],
             'hero_cta_label' => ['sometimes', 'required', 'string', 'max:100'],
             'hero_secondary_cta_label' => ['sometimes', 'required', 'string', 'max:100'],
-            'hero_image' => ['sometimes', 'required', 'string', 'max:255'],
+            'hero_image' => ['sometimes', 'required', 'string', 'max:500'],
             'about_title' => ['sometimes', 'required', 'string', 'max:255'],
             'about_summary' => ['sometimes', 'required', 'string', 'max:5000'],
             'philosophy_title' => ['sometimes', 'required', 'string', 'max:255'],

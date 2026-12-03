@@ -27,7 +27,7 @@ class StoreGalleryItemRequest extends FormRequest
             'category' => ['required', 'in:exterior,interior,landscape,masterplan,journal'],
             'caption' => ['required', 'string', 'max:2000'],
             'story_body' => ['nullable', 'string', 'max:10000'],
-            'image_path' => ['required', 'string', 'max:255'],
+            'image_path' => ['required', 'string', 'max:500'],
             'is_featured' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
             'is_published' => ['sometimes', 'boolean'],

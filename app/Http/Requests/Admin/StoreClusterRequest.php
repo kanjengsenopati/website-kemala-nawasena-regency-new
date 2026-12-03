@@ -31,7 +31,7 @@ class StoreClusterRequest extends FormRequest
             'total_units' => ['required', 'integer', 'min:0'],
             'available_units' => ['required', 'integer', 'min:0'],
             'status' => ['required', 'in:available,limited,sold_out,coming_soon'],
-            'cover_image' => ['required', 'string', 'max:255'],
+            'cover_image' => ['required', 'string', 'max:500'],
             'siteplan_zone_code' => ['required', 'string', 'max:50'],
             'is_featured' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],

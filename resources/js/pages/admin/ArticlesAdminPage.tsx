@@ -273,7 +273,11 @@ export function ArticlesAdminPage() {
                                                 type="file"
                                                 accept="image/*"
                                                 className="hidden"
-                                                onChange={(e) => handleUploadCover(e.target.files?.[0])}
+                                                onChange={(e) => {
+                                                    const f = e.target.files?.[0];
+                                                    e.currentTarget.value = '';
+                                                    void handleUploadCover(f);
+                                                }}
                                             />
                                         </label>
                                         <div>

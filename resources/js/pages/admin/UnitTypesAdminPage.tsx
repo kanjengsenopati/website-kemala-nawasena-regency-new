@@ -1030,13 +1030,15 @@ export function UnitTypesAdminPage() {
                                                         type="file"
                                                         accept="image/*"
                                                         className="hidden"
-                                                        onChange={(e) =>
-                                                            uploadToField(
-                                                                e.target.files?.[0],
+                                                        onChange={(e) => {
+                                                            const f = e.target.files?.[0];
+                                                            e.currentTarget.value = '';
+                                                            void uploadToField(
+                                                                f,
                                                                 (url) => setForm((p) => ({ ...p, cover_image: url })),
                                                                 'Foto Utama Unit',
-                                                            )
-                                                        }
+                                                            );
+                                                        }}
                                                     />
                                                 </label>
                                                 <span className="text-xs text-[#666159]">
@@ -1151,13 +1153,15 @@ export function UnitTypesAdminPage() {
                                                                     type="file"
                                                                     accept="image/*"
                                                                     className="hidden"
-                                                                    onChange={(e) =>
-                                                                        uploadToField(
-                                                                            e.target.files?.[0],
+                                                                    onChange={(e) => {
+                                                                        const f = e.target.files?.[0];
+                                                                        e.currentTarget.value = '';
+                                                                        void uploadToField(
+                                                                            f,
                                                                             (url) => updateGallerySlot(idx, url),
                                                                             `Foto Galeri #${idx + 1}`,
-                                                                        )
-                                                                    }
+                                                                        );
+                                                                    }}
                                                                 />
                                                             </label>
                                                             <button
@@ -1509,16 +1513,18 @@ export function UnitTypesAdminPage() {
                                                                                 type="file"
                                                                                 accept="image/*"
                                                                                 className="hidden"
-                                                                                onChange={(e) =>
-                                                                                    uploadToField(
-                                                                                        e.target.files?.[0],
+                                                                                onChange={(e) => {
+                                                                                    const f = e.target.files?.[0];
+                                                                                    e.currentTarget.value = '';
+                                                                                    void uploadToField(
+                                                                                        f,
                                                                                         (url) =>
                                                                                             updateTourRoom(room.id, {
                                                                                                 panorama_image: url,
                                                                                             }),
                                                                                         `Panorama ${room.name}`,
-                                                                                    )
-                                                                                }
+                                                                                    );
+                                                                                }}
                                                                             />
                                                                         </label>
                                                                         <span className="text-[11px] text-[#524E46]">

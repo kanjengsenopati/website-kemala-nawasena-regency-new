@@ -88,14 +88,33 @@ async function request<T>(
     });
 
     const text = await res.text();
-    const json = text ? JSON.parse(text) : {};
+    let json: { message?: string; errors?: Record<string, string[]> } = {};
+    if (text) {
+        try {
+            json = JSON.parse(text);
+        } catch {
+            json = {};
+        }
+    }
 
     if (!res.ok) {
         if (res.status === 401 && auth) {
             setAuthToken(null);
         }
+
+        const firstFieldError = json.errors
+            ? Object.values(json.errors).flat().find((m) => typeof m === 'string' && m.trim() !== '')
+            : undefined;
+
+        const fallbackMessage =
+            res.status === 413
+                ? 'Ukuran file terlalu besar untuk batas upload server (maks. 15 MB). Periksa juga client_max_body_size di Nginx.'
+                : res.status >= 500
+                  ? 'Terjadi kesalahan server saat memproses permintaan. Periksa log & permission storage server.'
+                  : `Permintaan gagal (${res.status})`;
+
         throw new ApiError(
-            json.message || `Permintaan gagal (${res.status})`,
+            firstFieldError || json.message || fallbackMessage,
             res.status,
             json.errors,
         );

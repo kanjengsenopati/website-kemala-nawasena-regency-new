@@ -169,7 +169,11 @@ export function VirtualToursAdminPage() {
                                                 type="file"
                                                 accept="image/*"
                                                 className="hidden"
-                                                onChange={(e) => handleUpload(e.target.files?.[0])}
+                                                onChange={(e) => {
+                                                    const f = e.target.files?.[0];
+                                                    e.currentTarget.value = '';
+                                                    void handleUpload(f);
+                                                }}
                                             />
                                         </label>
                                         <span className="text-xs text-[#666159]">atau tempel URL panorama 2:1</span>
