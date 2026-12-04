@@ -2,9 +2,17 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Clock, Search } from 'lucide-react';
 import { formatDate, resolveAssetUrl } from '../../lib/api';
-import type { Article } from '../../types/domain';
+import { DEFAULT_LANDING_CONTENT } from '../../lib/landingContent';
+import type { Article, LandingContent } from '../../types/domain';
 
-export function JournalSection({ articles }: { articles: Article[] }) {
+export function JournalSection({
+    articles,
+    content,
+}: {
+    articles: Article[];
+    content?: LandingContent['journal'];
+}) {
+    const copy = content ?? DEFAULT_LANDING_CONTENT.journal;
     const [category, setCategory] = useState('Semua');
     const [search, setSearch] = useState('');
 
@@ -49,7 +57,7 @@ export function JournalSection({ articles }: { articles: Article[] }) {
                         type="text"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Cari artikel atau topik..."
+                        placeholder={copy.search_placeholder}
                         className="w-full rounded-lg border border-[#E3DDD3] bg-white py-2 pl-9 pr-3 text-[13px] text-[#1C1B18] placeholder:text-[#666159] focus:border-[#9A6B3F] focus:outline-none"
                     />
                 </div>
@@ -57,7 +65,7 @@ export function JournalSection({ articles }: { articles: Article[] }) {
 
             {filtered.length === 0 ? (
                 <div className="rounded-xl border border-[#E3DDD3] bg-[#F2EFE9] p-8 text-center text-[14px] text-[#666159]">
-                    Tidak ada artikel yang cocok dengan pencarian Anda.
+                    {copy.empty_message}
                 </div>
             ) : (
                 <div className="space-y-6">
@@ -91,7 +99,7 @@ export function JournalSection({ articles }: { articles: Article[] }) {
                                         {featured.author_name} {featured.published_at ? `· ${formatDate(featured.published_at)}` : ''}
                                     </span>
                                     <span className="text-[12px] font-semibold text-[#9A6B3F] group-hover:translate-x-0.5 transition">
-                                        Baca Selengkapnya →
+                                        {copy.read_more_label}
                                     </span>
                                 </div>
                             </div>
@@ -118,7 +126,7 @@ export function JournalSection({ articles }: { articles: Article[] }) {
                                         {art.excerpt}
                                     </p>
                                     <div className="mt-auto pt-4 text-[12px] font-semibold text-[#9A6B3F] group-hover:translate-x-0.5 transition">
-                                        Baca Selengkapnya →
+                                        {copy.read_more_label}
                                     </div>
                                 </Link>
                             ))}

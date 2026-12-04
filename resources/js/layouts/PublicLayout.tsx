@@ -1,17 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Mail, Menu, Phone, X } from 'lucide-react';
-import { publicApi } from '../lib/api';
+import { publicApi, resolveAssetUrl } from '../lib/api';
+import { resolveLandingContent } from '../lib/landingContent';
 import type { CompanyProfile } from '../types/domain';
 import { FloatingWhatsApp } from '../components/public/FloatingWhatsApp';
 import { SocialLinksBar } from '../components/public/SocialLinksBar';
-
-const SECTION_NAV = [
-    { label: 'Hunian', sectionId: 'hunian', fallbackPath: '/hunian' },
-    { label: 'Tur 360°', sectionId: 'tur-360', fallbackPath: '/' },
-    { label: 'Lokasi', sectionId: 'lokasi', fallbackPath: '/' },
-    { label: 'Berita', sectionId: 'berita', fallbackPath: '/' },
-];
 
 export function PublicLayout({ children }: { children: ReactNode }) {
     const [profile, setProfile] = useState<CompanyProfile | null>(null);
@@ -22,6 +16,39 @@ export function PublicLayout({ children }: { children: ReactNode }) {
     useEffect(() => {
         publicApi.getProfile().then(setProfile).catch(() => {});
     }, []);
+
+    useEffect(() => {
+        if (!profile) return;
+        if (profile.seo_title) {
+            document.title = profile.seo_title;
+        }
+        if (profile.seo_description) {
+            let meta = document.querySelector('meta[name="description"]');
+            if (!meta) {
+                meta = document.createElement('meta');
+                meta.setAttribute('name', 'description');
+                document.head.appendChild(meta);
+            }
+            meta.setAttribute('content', profile.seo_description);
+        }
+        if (profile.favicon_url) {
+            let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+            if (!link) {
+                link = document.createElement('link');
+                link.rel = 'icon';
+                document.head.appendChild(link);
+            }
+            link.href = resolveAssetUrl(profile.favicon_url);
+        }
+    }, [profile]);
+
+    const landing = resolveLandingContent(profile);
+    const sectionNav = [
+        { label: landing.header.nav_hunian, sectionId: 'hunian', fallbackPath: '/hunian' },
+        { label: landing.header.nav_tour, sectionId: 'tur-360', fallbackPath: '/' },
+        { label: landing.header.nav_lokasi, sectionId: 'lokasi', fallbackPath: '/' },
+        { label: landing.header.nav_berita, sectionId: 'berita', fallbackPath: '/' },
+    ];
 
     useEffect(() => {
         setMobileOpen(false);
@@ -53,8 +80,8 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                         className="flex items-center gap-3 text-left min-w-0 cursor-pointer"
                     >
                         <img
-                            src="/assets/production/logo-kemala.png"
-                            alt="Logo Kemala Nawasena Residence"
+                            src={resolveAssetUrl(profile?.logo_url, '/assets/production/logo-kemala.png')}
+                            alt={`Logo ${profile?.brand_name ?? 'Kemala Nawasena Residence'}`}
                             className="h-8 max-w-[140px] shrink-0 object-contain"
                         />
                         <span className="font-display text-[18px] sm:text-[20px] font-bold leading-none tracking-[-0.02em] text-[#1C1B18] truncate">
@@ -64,7 +91,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
 
                     {/* 4-Link Centered Navigation */}
                     <nav className="hidden items-center gap-7 lg:flex" aria-label="Navigasi Utama">
-                        {SECTION_NAV.map((item) => (
+                        {sectionNav.map((item) => (
                             <button
                                 key={item.sectionId}
                                 type="button"
@@ -82,7 +109,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                             onClick={() => goToSection('kontak')}
                             className="rounded-lg bg-[#9A6B3F] px-4 py-2 text-[13px] font-semibold text-[#FAF8F4] transition hover:bg-[#7D5530] cursor-pointer"
                         >
-                            Jadwalkan Kunjungan
+                            {landing.header.cta_label}
                         </button>
                     </div>
 
@@ -100,7 +127,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 {mobileOpen && (
                     <div className="border-t border-[#E3DDD3] bg-[#FAF8F4] px-5 py-4 lg:hidden shadow-lg">
                         <div className="flex flex-col gap-2.5">
-                            {SECTION_NAV.map((item) => (
+                            {sectionNav.map((item) => (
                                 <button
                                     key={item.sectionId}
                                     type="button"
@@ -115,7 +142,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                                 onClick={() => goToSection('kontak')}
                                 className="mt-2 rounded-lg bg-[#9A6B3F] px-4 py-2.5 text-[13px] font-semibold text-[#FAF8F4]"
                             >
-                                Jadwalkan Kunjungan
+                                {landing.header.cta_label}
                             </button>
                         </div>
                     </div>
@@ -161,21 +188,21 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                         {/* Col 2: Quick Navigation */}
                         <div className="md:col-span-4 space-y-3">
                             <div className="font-mono-tech text-[11px] font-semibold uppercase text-[#9A6B3F]">
-                                Navigasi
+                                {landing.footer.nav_heading}
                             </div>
                             <div className="flex flex-wrap gap-x-5 gap-y-2 text-[13px] font-medium text-[#524E46]">
-                                <button type="button" onClick={() => goToSection('hunian')} className="hover:text-[#1C1B18] cursor-pointer">Koleksi Hunian</button>
-                                <button type="button" onClick={() => goToSection('tur-360')} className="hover:text-[#1C1B18] cursor-pointer">Tur 360°</button>
-                                <button type="button" onClick={() => goToSection('lokasi')} className="hover:text-[#1C1B18] cursor-pointer">Peta Lokasi</button>
-                                <button type="button" onClick={() => goToSection('berita')} className="hover:text-[#1C1B18] cursor-pointer">Berita Properti</button>
-                                <button type="button" onClick={() => goToSection('faq')} className="hover:text-[#1C1B18] cursor-pointer">FAQ Pembeli</button>
+                                <button type="button" onClick={() => goToSection('hunian')} className="hover:text-[#1C1B18] cursor-pointer">{landing.footer.nav_hunian}</button>
+                                <button type="button" onClick={() => goToSection('tur-360')} className="hover:text-[#1C1B18] cursor-pointer">{landing.footer.nav_tour}</button>
+                                <button type="button" onClick={() => goToSection('lokasi')} className="hover:text-[#1C1B18] cursor-pointer">{landing.footer.nav_lokasi}</button>
+                                <button type="button" onClick={() => goToSection('berita')} className="hover:text-[#1C1B18] cursor-pointer">{landing.footer.nav_berita}</button>
+                                <button type="button" onClick={() => goToSection('faq')} className="hover:text-[#1C1B18] cursor-pointer">{landing.footer.nav_faq}</button>
                             </div>
                         </div>
 
                         {/* Col 3: Official Social Media Links */}
                         <div className="md:col-span-3 space-y-3">
                             <div className="font-mono-tech text-[11px] font-semibold uppercase text-[#9A6B3F]">
-                                Ikuti Kami
+                                {landing.footer.social_heading}
                             </div>
                             <SocialLinksBar profile={profile} compact />
                             {!profile?.instagram_url &&
@@ -194,19 +221,30 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                         <div className="font-mono-tech text-[11px]">
                             © {new Date().getFullYear()} {profile?.brand_name ?? 'Kemala Nawasena Residence'}
                         </div>
-                        <a
-                            href="https://wa.me/6281225129109"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-semibold text-[#9A6B3F] hover:text-[#1C1B18] hover:underline transition"
-                        >
-                            Web Design by Senopati
-                        </a>
+                        {landing.footer.credit_label && (
+                            landing.footer.credit_url ? (
+                                <a
+                                    href={landing.footer.credit_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="font-semibold text-[#9A6B3F] hover:text-[#1C1B18] hover:underline transition"
+                                >
+                                    {landing.footer.credit_label}
+                                </a>
+                            ) : (
+                                <span className="font-semibold text-[#9A6B3F]">{landing.footer.credit_label}</span>
+                            )
+                        )}
                     </div>
                 </div>
             </footer>
 
-            <FloatingWhatsApp phone={profile?.whatsapp ?? profile?.phone} />
+            <FloatingWhatsApp
+                phone={profile?.whatsapp ?? profile?.phone}
+                brandName={profile?.brand_name}
+                label={landing.floating_wa.label}
+                messageTemplate={landing.floating_wa.message_template}
+            />
         </div>
     );
 }

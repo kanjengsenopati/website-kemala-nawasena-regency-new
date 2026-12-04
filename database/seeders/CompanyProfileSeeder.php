@@ -14,6 +14,10 @@ class CompanyProfileSeeder extends Seeder
             [
                 'company_name' => 'PT Kemala Nawasena Propertindo',
                 'brand_name' => 'Kemala Nawasena Residence',
+                'logo_url' => '/assets/production/logo-kemala.png',
+                'favicon_url' => '/assets/production/logo-kemala.png',
+                'seo_title' => 'Kemala Nawasena Residence — Hunian Tropis Modern di Salatiga, Jawa Tengah',
+                'seo_description' => 'Hunian arsitektural tropis modern persembahan PT Kemala Nawasena Propertindo — Kemala Nawasena Residence, Salatiga.',
                 'tagline' => 'Hunian modern bernuansa tropis dengan arsitektur kontemporer, dirancang untuk kenyamanan keluarga dan nilai investasi di jantung Kota Salatiga.',
                 'hero_eyebrow' => 'DEVELOPER REAL ESTATE · SALATIGA, JAWA TENGAH',
                 'hero_title' => 'Mahesa Kemala Nawasena Residence',
@@ -37,12 +41,17 @@ class CompanyProfileSeeder extends Seeder
                 'office_address' => 'Jl. Merak 74C, Mangunsari, Sidomukti, Kota Salatiga, Jawa Tengah',
                 'marketing_gallery_address' => 'Jl. Merak 74C, Mangunsari, Sidomukti, Kota Salatiga, Jawa Tengah',
                 'marketing_hours' => 'Setiap Hari, 09.00 – 17.30 WIB',
+                'google_maps_lat' => '-7.333897104115691',
+                'google_maps_lng' => '110.4804438267005',
+                'google_maps_zoom' => 16,
+                'google_maps_url' => 'https://maps.google.com/?q=-7.333897104115691,110.4804438267005',
                 'phone' => '0811-2577-800',
                 'whatsapp' => '628112577800',
                 'email' => 'kemalanawasenaresidence@gmail.com',
                 'nib_number' => '0220108471923',
                 'legal_entity_name' => 'PT Kemala Nawasena Propertindo',
                 'active_theme_preset' => 'limestone',
+                'landing_content' => CompanyProfile::defaultLandingContent(),
             ]
         );
     }

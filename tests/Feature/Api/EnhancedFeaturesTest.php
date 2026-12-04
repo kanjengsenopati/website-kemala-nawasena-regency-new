@@ -162,4 +162,68 @@ class EnhancedFeaturesTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.show_unit_availability', false);
     }
+
+    public function test_admin_can_update_dynamic_landing_content_seo_and_maps(): void
+    {
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        Sanctum::actingAs($admin);
+
+        $payload = [
+            'logo_url' => '/assets/production/custom-logo.png',
+            'favicon_url' => '/assets/production/custom-favicon.ico',
+            'seo_title' => 'Kemala Nawasena — Dinamis SEO Title',
+            'seo_description' => 'Deskripsi SEO dinamis untuk pengujian landing page.',
+            'google_maps_lat' => '-7.340000',
+            'google_maps_lng' => '110.490000',
+            'google_maps_zoom' => 17,
+            'google_maps_url' => 'https://maps.google.com/?q=-7.340000,110.490000',
+            'total_units_count' => 75,
+            'total_land_area_sqm' => 30000,
+            'green_ratio_percent' => 45,
+            'hero_secondary_cta_label' => 'Mulai Eksplorasi 360°',
+            'landing_content' => [
+                'header' => [
+                    'nav_hunian' => 'Tipe Rumah',
+                    'cta_label' => 'Booking Survei',
+                ],
+                'hero_kpis' => [
+                    'units_title' => 'Total Unit Eksklusif',
+                    'units_suffix' => 'Kavling',
+                ],
+                'sections' => [
+                    'hunian_eyebrow' => '01. Katalog Dinamis',
+                    'hunian_title' => 'Koleksi Hunian Terbaru',
+                ],
+                'footer' => [
+                    'credit_label' => 'Crafted by Internal Team',
+                    'credit_url' => 'https://kemalanawasena.id',
+                ],
+            ],
+        ];
+
+        $this->putJson('/api/v1/admin/profile', $payload)
+            ->assertOk()
+            ->assertJsonPath('data.logo_url', '/assets/production/custom-logo.png')
+            ->assertJsonPath('data.favicon_url', '/assets/production/custom-favicon.ico')
+            ->assertJsonPath('data.seo_title', 'Kemala Nawasena — Dinamis SEO Title')
+            ->assertJsonPath('data.google_maps_zoom', 17)
+            ->assertJsonPath('data.total_units_count', 75)
+            ->assertJsonPath('data.landing_content.header.cta_label', 'Booking Survei')
+            ->assertJsonPath('data.landing_content.sections.hunian_title', 'Koleksi Hunian Terbaru')
+            ->assertJsonPath('data.landing_content.footer.credit_label', 'Crafted by Internal Team');
+
+        // Verify Public Home & Profile API return updated dynamic fields
+        $this->getJson('/api/v1/home')
+            ->assertOk()
+            ->assertJsonPath('profile.seo_title', 'Kemala Nawasena — Dinamis SEO Title')
+            ->assertJsonPath('profile.google_maps_lat', '-7.340000')
+            ->assertJsonPath('profile.landing_content.header.nav_hunian', 'Tipe Rumah');
+
+        // Verify SSR Blade renders updated SEO title, description, and favicon
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Kemala Nawasena — Dinamis SEO Title', false)
+            ->assertSee('Deskripsi SEO dinamis untuk pengujian landing page.', false)
+            ->assertSee('/assets/production/custom-favicon.ico', false);
+    }
 }

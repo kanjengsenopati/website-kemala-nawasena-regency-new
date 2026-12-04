@@ -13,9 +13,22 @@ class UpdateProfileRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $socialFields = ['instagram_url', 'facebook_url', 'tiktok_url', 'youtube_url', 'linkedin_url'];
+        $nullableFields = [
+            'logo_url',
+            'favicon_url',
+            'seo_title',
+            'seo_description',
+            'google_maps_lat',
+            'google_maps_lng',
+            'google_maps_url',
+            'instagram_url',
+            'facebook_url',
+            'tiktok_url',
+            'youtube_url',
+            'linkedin_url',
+        ];
         $normalized = [];
-        foreach ($socialFields as $field) {
+        foreach ($nullableFields as $field) {
             if ($this->has($field) && trim((string) $this->input($field)) === '') {
                 $normalized[$field] = null;
             }
@@ -30,12 +43,16 @@ class UpdateProfileRequest extends FormRequest
         return [
             'company_name' => ['sometimes', 'required', 'string', 'max:180'],
             'brand_name' => ['sometimes', 'required', 'string', 'max:180'],
+            'logo_url' => ['sometimes', 'nullable', 'string', 'max:500'],
+            'favicon_url' => ['sometimes', 'nullable', 'string', 'max:500'],
+            'seo_title' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'seo_description' => ['sometimes', 'nullable', 'string', 'max:1000'],
             'tagline' => ['sometimes', 'required', 'string', 'max:255'],
             'hero_eyebrow' => ['sometimes', 'required', 'string', 'max:255'],
             'hero_title' => ['sometimes', 'required', 'string', 'max:255'],
             'hero_subtitle' => ['sometimes', 'required', 'string', 'max:2000'],
             'hero_cta_label' => ['sometimes', 'required', 'string', 'max:100'],
-            'hero_secondary_cta_label' => ['sometimes', 'required', 'string', 'max:100'],
+            'hero_secondary_cta_label' => ['sometimes', 'nullable', 'string', 'max:100'],
             'hero_image' => ['sometimes', 'required', 'string', 'max:500'],
             'about_title' => ['sometimes', 'required', 'string', 'max:255'],
             'about_summary' => ['sometimes', 'required', 'string', 'max:5000'],
@@ -53,6 +70,10 @@ class UpdateProfileRequest extends FormRequest
             'office_address' => ['sometimes', 'required', 'string', 'max:1000'],
             'marketing_gallery_address' => ['sometimes', 'required', 'string', 'max:1000'],
             'marketing_hours' => ['sometimes', 'required', 'string', 'max:180'],
+            'google_maps_lat' => ['sometimes', 'nullable', 'string', 'max:40'],
+            'google_maps_lng' => ['sometimes', 'nullable', 'string', 'max:40'],
+            'google_maps_zoom' => ['sometimes', 'integer', 'min:1', 'max:21'],
+            'google_maps_url' => ['sometimes', 'nullable', 'url', 'max:500'],
             'phone' => ['sometimes', 'required', 'string', 'max:50'],
             'whatsapp' => ['sometimes', 'required', 'string', 'max:50'],
             'email' => ['sometimes', 'required', 'email', 'max:150'],
@@ -70,6 +91,9 @@ class UpdateProfileRequest extends FormRequest
             'kpr_max_dp' => ['sometimes', 'integer', 'min:10', 'max:90'],
             'kpr_default_dp' => ['sometimes', 'integer', 'min:5', 'max:80'],
             'kpr_default_tenor' => ['sometimes', 'integer', 'in:5,10,15,20,25'],
+            'landing_content' => ['sometimes', 'nullable', 'array'],
+            'landing_content.*' => ['array'],
+            'landing_content.*.*' => ['nullable'],
         ];
     }
 }

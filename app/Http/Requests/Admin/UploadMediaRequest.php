@@ -7,7 +7,7 @@ use Illuminate\Http\UploadedFile;
 
 class UploadMediaRequest extends FormRequest
 {
-    private const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'svg'];
+    private const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'svg', 'ico'];
 
     public function authorize(): bool
     {
@@ -22,7 +22,7 @@ class UploadMediaRequest extends FormRequest
         // always reinforce with extension + content validation below so
         // VPS environments without php_fileinfo never throw HTTP 500.
         if (extension_loaded('fileinfo')) {
-            $fileRules[] = 'mimes:jpg,jpeg,png,webp,svg';
+            $fileRules[] = 'mimes:jpg,jpeg,png,webp,svg,ico';
         }
 
         $fileRules[] = function (string $attribute, mixed $value, \Closure $fail): void {
@@ -34,7 +34,7 @@ class UploadMediaRequest extends FormRequest
 
             $ext = strtolower($value->getClientOriginalExtension());
             if (! in_array($ext, self::ALLOWED_EXTENSIONS, true)) {
-                $fail('Format gambar harus JPG, JPEG, PNG, WEBP, atau SVG.');
+                $fail('Format gambar harus JPG, JPEG, PNG, WEBP, SVG, atau ICO.');
 
                 return;
             }
@@ -58,7 +58,7 @@ class UploadMediaRequest extends FormRequest
             'file.required' => 'Pilih file gambar terlebih dahulu.',
             'file.file' => 'Berkas gagal diunggah (cek batas upload_max_filesize / post_max_size di server).',
             'file.uploaded' => 'Berkas gagal diunggah ke server. Pastikan ukuran file tidak melebihi batas PHP server.',
-            'file.mimes' => 'Format gambar harus JPG, JPEG, PNG, WEBP, atau SVG.',
+            'file.mimes' => 'Format gambar harus JPG, JPEG, PNG, WEBP, SVG, atau ICO.',
             'file.max' => 'Ukuran file maksimal 15 MB.',
         ];
     }

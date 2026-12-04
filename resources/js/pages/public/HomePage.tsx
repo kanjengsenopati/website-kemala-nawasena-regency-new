@@ -11,6 +11,7 @@ import {
     X,
 } from 'lucide-react';
 import { formatRupiah, formatThousands, publicApi, resolveAssetUrl } from '../../lib/api';
+import { interpolateTemplate, resolveLandingContent } from '../../lib/landingContent';
 import type { GalleryItem, HomePayload, UnitType } from '../../types/domain';
 import { InquiryForm } from '../../components/public/InquiryForm';
 import { VirtualTour360 } from '../../components/public/VirtualTour360';
@@ -93,6 +94,7 @@ export function HomePage() {
             : allGallery.filter((g) => g.category.toLowerCase() === galleryCategory.toLowerCase());
 
     const showAvailability = profile.show_unit_availability ?? true;
+    const landing = resolveLandingContent(profile);
 
     const filteredClusters = featured_clusters.filter((c) => {
         const primaryStatus = c.unit_types?.[0]?.status ?? c.status;
@@ -162,30 +164,30 @@ export function HomePage() {
                     {/* Bottom 3-Column KPI Strip */}
                     <div className="mt-12 grid grid-cols-1 gap-6 border-t border-[#E3DDD3] pt-8 sm:grid-cols-3">
                         <div>
-                            <div className="text-[13px] font-semibold text-[#524E46]">Koleksi Hunian</div>
+                            <div className="text-[13px] font-semibold text-[#524E46]">{landing.hero_kpis.units_title}</div>
                             <div className="mt-1 font-display text-[24px] md:text-[28px] font-extrabold tracking-[-0.025em] text-[#1C1B18]">
-                                {formatThousands(profile.total_units_count)} Unit
+                                {formatThousands(profile.total_units_count)} {landing.hero_kpis.units_suffix}
                             </div>
                             <p className="mt-1 text-[13.5px] leading-[1.55] text-[#666159]">
-                                Legalitas SHM terpecah & PBG siap akad dengan progres pembangunan terukur.
+                                {landing.hero_kpis.units_description}
                             </p>
                         </div>
                         <div>
-                            <div className="text-[13px] font-semibold text-[#524E46]">Masterplan Kawasan</div>
+                            <div className="text-[13px] font-semibold text-[#524E46]">{landing.hero_kpis.land_title}</div>
                             <div className="mt-1 font-display text-[24px] md:text-[28px] font-extrabold tracking-[-0.025em] text-[#1C1B18]">
-                                {(profile.total_land_area_sqm / 10000).toFixed(1).replace('.', ',')} Hektar
+                                {(profile.total_land_area_sqm / 10000).toFixed(1).replace('.', ',')} {landing.hero_kpis.land_suffix}
                             </div>
                             <p className="mt-1 text-[13.5px] leading-[1.55] text-[#666159]">
-                                Klaster privat dengan gerbang one-gate 24 jam & akses strategis Kota Salatiga.
+                                {landing.hero_kpis.land_description}
                             </p>
                         </div>
                         <div>
-                            <div className="text-[13px] font-semibold text-[#524E46]">Ruang Terbuka Hijau</div>
+                            <div className="text-[13px] font-semibold text-[#524E46]">{landing.hero_kpis.green_title}</div>
                             <div className="mt-1 font-display text-[24px] md:text-[28px] font-extrabold tracking-[-0.025em] text-[#1C1B18]">
-                                {profile.green_ratio_percent}% Area Hijau
+                                {profile.green_ratio_percent}{landing.hero_kpis.green_suffix}
                             </div>
                             <p className="mt-1 text-[13.5px] leading-[1.55] text-[#666159]">
-                                Koridor hijau, taman komunal, dan kesejukan iklim alami Mangunsari, Sidomukti.
+                                {landing.hero_kpis.green_description}
                             </p>
                         </div>
                     </div>
@@ -198,10 +200,10 @@ export function HomePage() {
                     <div className="flex flex-wrap items-end justify-between gap-6">
                         <div className="max-w-2xl space-y-2.5">
                             <span className="inline-flex items-center rounded-full bg-[#9A6B3F]/12 px-3 py-1 text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
-                                01. Koleksi Unit &amp; Klaster Hunian
+                                {landing.sections.hunian_eyebrow}
                             </span>
                             <h2 className="font-display text-[28px] md:text-[34px] font-extrabold leading-[1.2] tracking-[-0.025em] text-[#1C1B18]">
-                                Pilihan Tipe Rumah Siap Huni &amp; Pesan Bangun
+                                {landing.sections.hunian_title}
                             </h2>
                         </div>
                         <div className="flex flex-wrap items-center gap-2.5">
@@ -317,14 +319,19 @@ export function HomePage() {
                                         {marketing_contacts.length > 0 && (
                                             <div className="space-y-2">
                                                 <div className="text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
-                                                    Hubungi Marketing Unit
+                                                    {landing.unit_card.marketing_heading}
                                                 </div>
                                                 <div className="space-y-1.5">
                                                     {marketing_contacts.slice(0, 3).map((agent) => {
                                                         const msg = encodeURIComponent(
-                                                            `Halo ${agent.name}, saya tertarik dengan ${cluster.name} (${formatRupiah(
-                                                                cluster.min_price ?? cluster.starting_price,
-                                                            )}) di Kemala Nawasena Residence.`,
+                                                            interpolateTemplate(landing.unit_card.wa_message_template, {
+                                                                agent: agent.name,
+                                                                unit: cluster.name,
+                                                                price: formatRupiah(
+                                                                    cluster.min_price ?? cluster.starting_price,
+                                                                ),
+                                                                brand: profile.brand_name,
+                                                            }),
                                                         );
                                                         return (
                                                             <div
@@ -359,7 +366,7 @@ export function HomePage() {
                                                                     className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#1C1B18] px-3 py-1 text-[11px] font-semibold text-[#FAF8F4] hover:bg-[#9A6B3F] transition"
                                                                 >
                                                                     <MessageCircle className="h-3 w-3" />
-                                                                    Chat WA
+                                                                    {landing.unit_card.wa_button_label}
                                                                 </a>
                                                             </div>
                                                         );
@@ -379,7 +386,7 @@ export function HomePage() {
                                                 className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#9A6B3F] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#FAF8F4] transition hover:bg-[#7D5530] cursor-pointer"
                                             >
                                                 <Compass className="h-4 w-4" />
-                                                Mulai Tur 360°
+                                                {landing.unit_card.tour_button_label}
                                             </button>
                                             {primaryUnit && (
                                                 <button
@@ -388,7 +395,7 @@ export function HomePage() {
                                                     className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E3DDD3] bg-[#F2EFE9] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#1C1B18] transition hover:bg-[#EAE4D8] cursor-pointer"
                                                 >
                                                     <Calculator className="h-4 w-4 text-[#9A6B3F]" />
-                                                    Detail & KPR
+                                                    {landing.unit_card.kpr_button_label}
                                                 </button>
                                             )}
                                         </div>
@@ -407,10 +414,10 @@ export function HomePage() {
                         <div className="flex flex-wrap items-end justify-between gap-4">
                             <div className="space-y-2.5">
                                 <span className="inline-flex items-center rounded-full bg-[#9A6B3F]/12 px-3 py-1 text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
-                                    Galeri Visual Kawasan
+                                    {landing.sections.galeri_eyebrow}
                                 </span>
                                 <h2 className="font-display text-[28px] md:text-[34px] font-extrabold leading-[1.2] tracking-[-0.025em] text-[#1C1B18]">
-                                    Kurasi Arsitektur, Lingkungan &amp; Progres
+                                    {landing.sections.galeri_title}
                                 </h2>
                             </div>
                             <div className="flex flex-wrap gap-1.5">
@@ -471,10 +478,10 @@ export function HomePage() {
                     <div className="flex flex-wrap items-end justify-between gap-4">
                         <div className="space-y-2.5">
                             <span className="inline-flex items-center rounded-full bg-[#9A6B3F]/12 px-3 py-1 text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
-                                02. Inspeksi Ruang Virtual 360°
+                                {landing.sections.tour_eyebrow}
                             </span>
                             <h2 className="font-display text-[28px] md:text-[34px] font-extrabold leading-[1.2] tracking-[-0.025em] text-[#1C1B18]">
-                                Jelajahi Interior Sebelum Berkunjung
+                                {landing.sections.tour_title}
                             </h2>
                         </div>
                         <div className="inline-flex flex-wrap gap-1 rounded-xl border border-[#E3DDD3] bg-[#F2EFE9] p-1">
@@ -510,15 +517,17 @@ export function HomePage() {
                 <div className="mx-auto max-w-[1280px] px-5 md:px-8 space-y-8">
                     <div className="space-y-2.5">
                         <span className="inline-flex items-center rounded-full bg-[#9A6B3F]/12 px-3 py-1 text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
-                            03. Lokasi &amp; Aksesibilitas Kawasan
+                            {landing.sections.lokasi_eyebrow}
                         </span>
                         <h2 className="font-display text-[28px] md:text-[34px] font-extrabold leading-[1.2] tracking-[-0.025em] text-[#1C1B18]">
-                            Peta Lokasi, Akses &amp; Masterplan
+                            {landing.sections.lokasi_title}
                         </h2>
                     </div>
                     <LocationSuite
                         mapPoints={map_points}
                         address={profile.marketing_gallery_address ?? profile.office_address}
+                        profile={profile}
+                        content={landing.location}
                     />
                 </div>
             </section>
@@ -529,13 +538,13 @@ export function HomePage() {
                     <div className="mx-auto max-w-[1280px] px-5 md:px-8 space-y-8">
                         <div className="space-y-2.5">
                             <span className="inline-flex items-center rounded-full bg-[#9A6B3F]/12 px-3 py-1 text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
-                                04. Jurnal Proyek &amp; Edukasi Properti
+                                {landing.sections.berita_eyebrow}
                             </span>
                             <h2 className="font-display text-[28px] md:text-[34px] font-extrabold leading-[1.2] tracking-[-0.025em] text-[#1C1B18]">
-                                Berita Pembangunan &amp; Panduan Pembeli
+                                {landing.sections.berita_title}
                             </h2>
                         </div>
-                        <JournalSection articles={articles} />
+                        <JournalSection articles={articles} content={landing.journal} />
                     </div>
                 </section>
             )}
@@ -548,6 +557,7 @@ export function HomePage() {
                             faqs={faqs}
                             whatsapp={profile.whatsapp ?? profile.phone}
                             onScheduleClick={() => scrollTo('kontak')}
+                            content={landing.faq}
                         />
                     </div>
                 </section>
@@ -560,10 +570,10 @@ export function HomePage() {
                         <div className="lg:col-span-5 space-y-6">
                             <div className="space-y-3">
                                 <span className="inline-flex items-center rounded-full bg-[#9A6B3F]/12 px-3 py-1 text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
-                                    06. Sistem Kontak Cepat &amp; Kunjungan
+                                    {landing.sections.kontak_eyebrow}
                                 </span>
                                 <h2 className="font-display text-[28px] md:text-[34px] font-extrabold leading-[1.2] tracking-[-0.025em] text-[#1C1B18]">
-                                    Jadwalkan Kunjungan Lokasi &amp; Brosur
+                                    {landing.sections.kontak_title}
                                 </h2>
                             </div>
 
@@ -589,7 +599,7 @@ export function HomePage() {
                             {marketing_contacts.length > 0 && (
                                 <div className="space-y-2.5 pt-2">
                                     <div className="text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
-                                        Tim Marketing Resmi
+                                        {landing.sections.kontak_marketing_heading}
                                     </div>
                                     <div className="space-y-2">
                                         {marketing_contacts.map((agent) => (
@@ -609,7 +619,7 @@ export function HomePage() {
                                                     rel="noreferrer"
                                                     className="shrink-0 rounded-full bg-[#1C1B18] px-3 py-1 text-[11px] font-semibold text-[#FAF8F4] hover:bg-[#9A6B3F]"
                                                 >
-                                                    Chat WA
+                                                    {landing.unit_card.wa_button_label}
                                                 </a>
                                             </div>
                                         ))}
@@ -619,7 +629,7 @@ export function HomePage() {
                         </div>
 
                         <div className="lg:col-span-7 rounded-2xl border border-[#E3DDD3] bg-[#FAF8F4] p-6 md:p-8">
-                            <InquiryForm compact />
+                            <InquiryForm compact content={landing.inquiry_form} />
                         </div>
                     </div>
                 </div>
@@ -671,6 +681,8 @@ export function HomePage() {
                 clusterName={kprUnit?.clusterName}
                 profile={profile}
                 marketingContacts={marketing_contacts}
+                content={landing.kpr_modal}
+                waMessageTemplate={landing.unit_card.wa_message_template}
                 onClose={() => setKprUnit(null)}
                 onOpenTour={() => {
                     if (kprUnit) setTourUnitLabel(kprUnit.clusterName);

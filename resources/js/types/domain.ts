@@ -1,7 +1,110 @@
+export interface LandingContent {
+    header: {
+        nav_hunian: string;
+        nav_tour: string;
+        nav_lokasi: string;
+        nav_berita: string;
+        cta_label: string;
+    };
+    hero_kpis: {
+        units_title: string;
+        units_suffix: string;
+        units_description: string;
+        land_title: string;
+        land_suffix: string;
+        land_description: string;
+        green_title: string;
+        green_suffix: string;
+        green_description: string;
+    };
+    sections: {
+        hunian_eyebrow: string;
+        hunian_title: string;
+        galeri_eyebrow: string;
+        galeri_title: string;
+        tour_eyebrow: string;
+        tour_title: string;
+        lokasi_eyebrow: string;
+        lokasi_title: string;
+        berita_eyebrow: string;
+        berita_title: string;
+        kontak_eyebrow: string;
+        kontak_title: string;
+        kontak_marketing_heading: string;
+    };
+    unit_card: {
+        marketing_heading: string;
+        wa_button_label: string;
+        wa_message_template: string;
+        tour_button_label: string;
+        kpr_button_label: string;
+    };
+    location: {
+        tab_gmaps: string;
+        tab_access: string;
+        tab_masterplan: string;
+        route_button_label: string;
+        route_inline_label: string;
+        access_scale_label: string;
+        masterplan_scale_label: string;
+        sidebar_access_heading: string;
+        sidebar_masterplan_heading: string;
+    };
+    journal: {
+        search_placeholder: string;
+        empty_message: string;
+        read_more_label: string;
+    };
+    faq: {
+        eyebrow: string;
+        title: string;
+        subtitle: string;
+        search_placeholder: string;
+        cta_title: string;
+        cta_description: string;
+        cta_schedule_label: string;
+        cta_whatsapp_label: string;
+    };
+    kpr_modal: {
+        simulator_eyebrow: string;
+        simulator_subtitle: string;
+        marketing_heading: string;
+        tour_button_label: string;
+        schedule_button_label: string;
+        default_highlights: string[];
+    };
+    inquiry_form: {
+        default_subject: string;
+        message_placeholder: string;
+        submit_label: string;
+        success_title: string;
+        success_reset_label: string;
+    };
+    floating_wa: {
+        label: string;
+        message_template: string;
+    };
+    footer: {
+        nav_heading: string;
+        social_heading: string;
+        nav_hunian: string;
+        nav_tour: string;
+        nav_lokasi: string;
+        nav_berita: string;
+        nav_faq: string;
+        credit_label: string;
+        credit_url: string;
+    };
+}
+
 export interface CompanyProfile {
     id: number;
     company_name: string;
     brand_name: string;
+    logo_url?: string | null;
+    favicon_url?: string | null;
+    seo_title?: string | null;
+    seo_description?: string | null;
     tagline: string;
     hero_eyebrow: string | null;
     hero_title: string;
@@ -25,6 +128,10 @@ export interface CompanyProfile {
     office_address: string;
     marketing_gallery_address: string | null;
     marketing_hours: string | null;
+    google_maps_lat?: string | null;
+    google_maps_lng?: string | null;
+    google_maps_zoom?: number | null;
+    google_maps_url?: string | null;
     phone: string;
     whatsapp: string | null;
     email: string;
@@ -42,6 +149,9 @@ export interface CompanyProfile {
     kpr_max_dp?: number;
     kpr_default_dp?: number;
     kpr_default_tenor?: number;
+    landing_content?: Partial<{
+        [K in keyof LandingContent]: Partial<LandingContent[K]>;
+    }> | null;
     updated_at?: string;
 }
 

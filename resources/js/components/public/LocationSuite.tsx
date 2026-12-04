@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import { ExternalLink, MapPin, Navigation, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
-import type { MapPoint } from '../../types/domain';
+import {
+    DEFAULT_GOOGLE_MAPS_LAT,
+    DEFAULT_GOOGLE_MAPS_LNG,
+    DEFAULT_GOOGLE_MAPS_ZOOM,
+    DEFAULT_LANDING_CONTENT,
+} from '../../lib/landingContent';
+import type { CompanyProfile, LandingContent, MapPoint } from '../../types/domain';
 
 const FALLBACK_POINTS: MapPoint[] = [
     { id: 1, name: 'Kemala Nawasena Residence', map_layer: 'access', category: 'Klaster', distance_label: '0 menit (Lokasi)', description: 'Jl. Merak 74C, Mangunsari, Sidomukti, Kota Salatiga.', x_percent: 48, y_percent: 52, sort_order: 1, is_published: true },
@@ -8,7 +14,26 @@ const FALLBACK_POINTS: MapPoint[] = [
     { id: 3, name: 'Zona TYPE TANAKA', map_layer: 'masterplan', category: 'Klaster', distance_label: '15 Unit · 95/70', description: 'Hunian 2 lantai minimalis elegan.', x_percent: 28, y_percent: 35, sort_order: 1, is_published: true },
 ];
 
-export function LocationSuite({ mapPoints = [], address }: { mapPoints?: MapPoint[]; address?: string | null }) {
+export function LocationSuite({
+    mapPoints = [],
+    address,
+    profile,
+    content,
+}: {
+    mapPoints?: MapPoint[];
+    address?: string | null;
+    profile?: CompanyProfile | null;
+    content?: LandingContent['location'];
+}) {
+    const copy = content ?? DEFAULT_LANDING_CONTENT.location;
+    const mapLat = profile?.google_maps_lat?.trim() || DEFAULT_GOOGLE_MAPS_LAT;
+    const mapLng = profile?.google_maps_lng?.trim() || DEFAULT_GOOGLE_MAPS_LNG;
+    const mapZoom = profile?.google_maps_zoom ?? DEFAULT_GOOGLE_MAPS_ZOOM;
+    const mapRouteUrl = profile?.google_maps_url?.trim() || `https://maps.google.com/?q=${mapLat},${mapLng}`;
+    const mapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(`${mapLat},${mapLng}`)}&z=${mapZoom}&output=embed`;
+    const coordsDisplay = `${Number(mapLat).toFixed(6)}, ${Number(mapLng).toFixed(6)}`;
+    const brandName = profile?.brand_name ?? 'Kemala Nawasena Residence';
+
     const allPoints = mapPoints.length > 0 ? mapPoints : FALLBACK_POINTS;
     const accessPoints = allPoints.filter((p) => p.map_layer === 'access');
     const masterplanPoints = allPoints.filter((p) => p.map_layer === 'masterplan');
@@ -29,9 +54,9 @@ export function LocationSuite({ mapPoints = [], address }: { mapPoints?: MapPoin
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="inline-flex flex-wrap gap-1 rounded-xl border border-[#E3DDD3] bg-[#F2EFE9] p-1">
                     {[
-                        { key: 'gmaps', label: 'Google Maps' },
-                        { key: 'access', label: 'Peta Akses Kawasan' },
-                        { key: 'masterplan', label: 'Masterplan Klaster' },
+                        { key: 'gmaps', label: copy.tab_gmaps },
+                        { key: 'access', label: copy.tab_access },
+                        { key: 'masterplan', label: copy.tab_masterplan },
                     ].map((t) => (
                         <button
                             key={t.key}
@@ -53,13 +78,13 @@ export function LocationSuite({ mapPoints = [], address }: { mapPoints?: MapPoin
                     ))}
                 </div>
                 <a
-                    href="https://maps.google.com/?q=-7.333897104115691,110.4804438267005"
+                    href={mapRouteUrl}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#9A6B3F] hover:text-[#1C1B18]"
                 >
                     <Navigation className="h-3.5 w-3.5" />
-                    Buka Rute Google Maps
+                    {copy.route_button_label}
                     <ExternalLink className="h-3.5 w-3.5" />
                 </a>
             </div>
@@ -70,27 +95,31 @@ export function LocationSuite({ mapPoints = [], address }: { mapPoints?: MapPoin
                     {activeTab === 'gmaps' ? (
                         <div className="overflow-hidden rounded-2xl border border-[#E3DDD3] bg-[#FAF8F4]">
                             <iframe
-                                title="Lokasi Kemala Nawasena Residence Salatiga"
-                                src="https://maps.google.com/maps?q=-7.333897104115691,110.4804438267005&z=16&output=embed"
+                                title={`Lokasi ${brandName}`}
+                                src={mapEmbedUrl}
                                 className="min-h-[380px] md:min-h-[430px] w-full border-0"
                                 loading="lazy"
                                 referrerPolicy="no-referrer-when-downgrade"
                             />
                             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E3DDD3] px-5 py-3.5 text-[12px]">
                                 <div>
-                                    <span className="font-mono-tech text-[#9A6B3F]">-7.333897, 110.480444</span>
+                                    <span className="font-mono-tech text-[#9A6B3F]">
+                                        {Number.isNaN(Number(mapLat)) || Number.isNaN(Number(mapLng))
+                                            ? `${mapLat}, ${mapLng}`
+                                            : coordsDisplay}
+                                    </span>
                                     <span className="mx-2 text-[#E3DDD3]">·</span>
                                     <span className="text-[#666159]">
                                         {address ?? 'Jl. Merak 74C, Mangunsari, Sidomukti, Kota Salatiga'}
                                     </span>
                                 </div>
                                 <a
-                                    href="https://maps.google.com/?q=-7.333897104115691,110.4804438267005"
+                                    href={mapRouteUrl}
                                     target="_blank"
                                     rel="noreferrer"
                                     className="font-semibold text-[#9A6B3F] hover:underline"
                                 >
-                                    Arahkan di Google Maps →
+                                    {copy.route_inline_label}
                                 </a>
                             </div>
                         </div>
@@ -122,7 +151,7 @@ export function LocationSuite({ mapPoints = [], address }: { mapPoints?: MapPoin
 
                             <div className="relative h-[360px] overflow-hidden rounded-xl border border-[#E3DDD3] bg-[#FAF8F4]">
                                 <span className="pointer-events-none absolute left-3 top-3 z-20 rounded-lg border border-[#E3DDD3] bg-[#FAF8F4]/95 px-2.5 py-1 font-mono-tech text-[10px] text-[#666159]">
-                                    {activeTab === 'access' ? 'Radius 5 km · Skala Interaktif' : 'Masterplan Kawasan · Skala Interaktif'}
+                                    {activeTab === 'access' ? copy.access_scale_label : copy.masterplan_scale_label}
                                 </span>
                                 <div style={{ transform: `scale(${zoom})` }} className="relative h-full w-full transition-transform duration-200">
                                     {activeTab === 'access' ? (
@@ -174,10 +203,10 @@ export function LocationSuite({ mapPoints = [], address }: { mapPoints?: MapPoin
                     <div className="space-y-3">
                         <div>
                             <div className="font-mono-tech text-[11px] uppercase text-[#9A6B3F]">
-                                {activeTab === 'masterplan' ? 'Zona Masterplan' : 'Akses Sekitar Kawasan'}
+                                {activeTab === 'masterplan' ? copy.sidebar_masterplan_heading : copy.sidebar_access_heading}
                             </div>
                             <h3 className="mt-1 font-display text-2xl font-semibold text-[#1C1B18]">
-                                {selectedPoint?.name ?? 'Kemala Nawasena Residence'}
+                                {selectedPoint?.name ?? brandName}
                             </h3>
                             {selectedPoint?.distance_label && (
                                 <div className="mt-0.5 font-mono-tech text-xs text-[#9A6B3F]">

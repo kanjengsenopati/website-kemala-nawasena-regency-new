@@ -1,16 +1,20 @@
 import { useState } from 'react';
 import { ChevronDown, MessageCircle, Search } from 'lucide-react';
-import type { Faq } from '../../types/domain';
+import { DEFAULT_LANDING_CONTENT } from '../../lib/landingContent';
+import type { Faq, LandingContent } from '../../types/domain';
 
 export function FaqSection({
     faqs,
     whatsapp,
     onScheduleClick,
+    content,
 }: {
     faqs: Faq[];
     whatsapp?: string | null;
     onScheduleClick?: () => void;
+    content?: LandingContent['faq'];
 }) {
+    const copy = content ?? DEFAULT_LANDING_CONTENT.faq;
     const [category, setCategory] = useState('Semua');
     const [search, setSearch] = useState('');
     const [openId, setOpenId] = useState<number | null>(faqs[0]?.id ?? null);
@@ -32,13 +36,13 @@ export function FaqSection({
             <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-6">
                 <div className="space-y-3">
                     <span className="inline-flex items-center rounded-full bg-[#9A6B3F]/12 px-3 py-1 text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
-                        05. Pertanyaan Umum Calon Pembeli
+                        {copy.eyebrow}
                     </span>
                     <h2 className="font-display text-[28px] md:text-[34px] font-extrabold leading-[1.2] tracking-[-0.025em] text-[#1C1B18]">
-                        Informasi KPR, Legalitas &amp; Kunjungan
+                        {copy.title}
                     </h2>
                     <p className="text-[15px] leading-[1.65] text-[#524E46]">
-                        Jawaban ringkas seputar mekanisme booking, legalitas SHM &amp; PBG, serta simulasi pembiayaan KPR.
+                        {copy.subtitle}
                     </p>
                 </div>
 
@@ -60,10 +64,10 @@ export function FaqSection({
 
                 <div className="rounded-2xl border border-[#E3DDD3] bg-[#F2EFE9] p-5 space-y-3">
                     <div className="font-display text-xl font-semibold text-[#1C1B18]">
-                        Butuh perhitungan KPR khusus?
+                        {copy.cta_title}
                     </div>
                     <p className="text-[13px] text-[#666159]">
-                        Tim kami siap membantu simulasi DP, tenor, dan promo biaya akad terbaik sesuai kebutuhan keluarga Anda.
+                        {copy.cta_description}
                     </p>
                     <div className="flex flex-wrap gap-2 pt-1">
                         {onScheduleClick && (
@@ -72,7 +76,7 @@ export function FaqSection({
                                 onClick={onScheduleClick}
                                 className="rounded-lg bg-[#9A6B3F] px-3.5 py-2 text-[12px] font-semibold text-[#FAF8F4] hover:bg-[#7D5530] cursor-pointer"
                             >
-                                Jadwalkan Survei
+                                {copy.cta_schedule_label}
                             </button>
                         )}
                         <a
@@ -82,7 +86,7 @@ export function FaqSection({
                             className="inline-flex items-center gap-1.5 rounded-lg border border-[#E3DDD3] bg-white px-3.5 py-2 text-[12px] font-semibold text-[#1C1B18] hover:border-[#9A6B3F]"
                         >
                             <MessageCircle className="h-3.5 w-3.5 text-[#9A6B3F]" />
-                            WhatsApp
+                            {copy.cta_whatsapp_label}
                         </a>
                     </div>
                 </div>
@@ -113,7 +117,7 @@ export function FaqSection({
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Cari KPR, DP, booking..."
+                            placeholder={copy.search_placeholder}
                             className="w-full rounded-xl border border-[#E3DDD3] bg-white py-2 pl-9 pr-3 text-[13px] text-[#1C1B18] placeholder:text-[#8B857B] focus:border-[#9A6B3F] focus:outline-none"
                         />
                     </div>

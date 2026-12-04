@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\CompanyProfile;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
@@ -51,6 +52,7 @@ Route::get('/media/{path}', function (string $path) {
         'jpg' => 'image/jpeg',
         'jpeg' => 'image/jpeg',
         'webp' => 'image/webp',
+        'ico' => 'image/x-icon',
     ];
 
     $ext = strtolower(pathinfo($full, PATHINFO_EXTENSION));
@@ -67,8 +69,15 @@ Route::get('/media/{path}', function (string $path) {
 })->where('path', '.*');
 
 Route::get('/{any?}', function () {
+    $profile = null;
+    try {
+        $profile = CompanyProfile::query()->first();
+    } catch (\Throwable) {
+        $profile = null;
+    }
+
     return response()
-        ->view('app')
+        ->view('app', ['profile' => $profile])
         ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
         ->header('Pragma', 'no-cache')
         ->header('Expires', '0');

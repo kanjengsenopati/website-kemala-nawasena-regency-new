@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Bath, BedDouble, Car, Compass, MessageCircle, Ruler, X } from 'lucide-react';
 import { formatRupiah, resolveAssetUrl } from '../../lib/api';
-import type { CompanyProfile, MarketingContact, UnitType } from '../../types/domain';
+import { DEFAULT_LANDING_CONTENT, interpolateTemplate, resolveLandingContent } from '../../lib/landingContent';
+import type { CompanyProfile, LandingContent, MarketingContact, UnitType } from '../../types/domain';
 
 interface KprSimulatorModalProps {
     unit: UnitType | null;
     clusterName?: string;
     profile?: CompanyProfile | null;
     marketingContacts?: MarketingContact[];
+    content?: LandingContent['kpr_modal'];
+    waMessageTemplate?: string;
     onClose: () => void;
     onOpenTour?: () => void;
     onScheduleVisit?: () => void;
@@ -18,10 +21,15 @@ export function KprSimulatorModal({
     clusterName,
     profile,
     marketingContacts = [],
+    content,
+    waMessageTemplate,
     onClose,
     onOpenTour,
     onScheduleVisit,
 }: KprSimulatorModalProps) {
+    const resolvedLanding = resolveLandingContent(profile);
+    const copy = content ?? resolvedLanding.kpr_modal;
+    const waTpl = waMessageTemplate ?? resolvedLanding.unit_card.wa_message_template;
     const minDp = profile?.kpr_min_dp ?? 10;
     const maxDp = profile?.kpr_max_dp ?? 50;
     const [dpPercent, setDpPercent] = useState(profile?.kpr_default_dp ?? 20);
@@ -81,12 +89,9 @@ export function KprSimulatorModal({
     const highlights =
         unit.finishing_materials && unit.finishing_materials.length > 0
             ? unit.finishing_materials
-            : [
-                  'Konsultasi gratis dengan tim marketing resmi',
-                  'Simulasi KPR dan perhitungan cicilan fleksibel',
-                  'Kunjungan lokasi bersama marketing di Jl. Merak 74C Salatiga',
-                  'Legalitas SHM terpecah & PBG siap akad',
-              ];
+            : copy.default_highlights.length > 0
+              ? copy.default_highlights
+              : DEFAULT_LANDING_CONTENT.kpr_modal.default_highlights;
 
     return (
         <div
@@ -206,10 +211,10 @@ export function KprSimulatorModal({
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <div className="font-mono-tech text-[11px] uppercase text-[#9A6B3F]">
-                                    Simulasi KPR Interaktif
+                                    {copy.simulator_eyebrow}
                                 </div>
                                 <div className="text-[12px] text-[#666159]">
-                                    Sesuaikan uang muka (DP), suku bunga per tahun, dan pilihan tenor.
+                                    {copy.simulator_subtitle}
                                 </div>
                             </div>
                             <div className="text-right">
@@ -287,12 +292,17 @@ export function KprSimulatorModal({
                     {marketingContacts.length > 0 && (
                         <div className="space-y-2.5">
                             <div className="text-[12px] font-semibold uppercase tracking-[-0.015em] text-[#9A6B3F]">
-                                Hubungi Marketing Unit
+                                {copy.marketing_heading}
                             </div>
                             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                                 {marketingContacts.map((agent) => {
                                     const waMsg = encodeURIComponent(
-                                        `Halo ${agent.name}, saya tertarik dengan ${unit.name} (${formatRupiah(unit.price)}) di Kemala Nawasena Residence.`,
+                                        interpolateTemplate(waTpl, {
+                                            agent: agent.name,
+                                            unit: unit.name,
+                                            price: formatRupiah(unit.price),
+                                            brand: profile?.brand_name ?? 'Kemala Nawasena Residence',
+                                        }),
                                     );
                                     return (
                                         <div
@@ -331,7 +341,7 @@ export function KprSimulatorModal({
                                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#9A6B3F] px-5 py-2.5 text-[13px] font-semibold text-[#FAF8F4] hover:bg-[#7D5530] cursor-pointer"
                             >
                                 <Compass className="h-4 w-4" />
-                                Buka Tur Virtual 360° Unit Ini
+                                {copy.tour_button_label}
                             </button>
                         )}
                         {onScheduleVisit && (
@@ -343,7 +353,7 @@ export function KprSimulatorModal({
                                 }}
                                 className="rounded-xl bg-[#1C1B18] px-5 py-2.5 text-[13px] font-semibold text-[#FAF8F4] hover:bg-[#9A6B3F] cursor-pointer"
                             >
-                                Jadwalkan Kunjungan Lokasi
+                                {copy.schedule_button_label}
                             </button>
                         )}
                     </div>
