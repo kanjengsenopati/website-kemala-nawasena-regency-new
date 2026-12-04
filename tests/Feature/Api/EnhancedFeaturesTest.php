@@ -195,8 +195,8 @@ class EnhancedFeaturesTest extends TestCase
                     'hunian_title' => 'Koleksi Hunian Terbaru',
                 ],
                 'footer' => [
-                    'credit_label' => 'Crafted by Internal Team',
-                    'credit_url' => 'https://kemalanawasena.id',
+                    'nav_heading' => 'Tautan Cepat',
+                    'social_heading' => 'Kanal Resmi',
                 ],
             ],
         ];
@@ -210,7 +210,7 @@ class EnhancedFeaturesTest extends TestCase
             ->assertJsonPath('data.total_units_count', 75)
             ->assertJsonPath('data.landing_content.header.cta_label', 'Booking Survei')
             ->assertJsonPath('data.landing_content.sections.hunian_title', 'Koleksi Hunian Terbaru')
-            ->assertJsonPath('data.landing_content.footer.credit_label', 'Crafted by Internal Team');
+            ->assertJsonPath('data.landing_content.footer.nav_heading', 'Tautan Cepat');
 
         // Verify Public Home & Profile API return updated dynamic fields
         $this->getJson('/api/v1/home')

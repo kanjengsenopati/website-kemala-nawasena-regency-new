@@ -105,8 +105,6 @@ export const DEFAULT_LANDING_CONTENT: LandingContent = {
         nav_lokasi: 'Peta Lokasi',
         nav_berita: 'Berita Properti',
         nav_faq: 'FAQ Pembeli',
-        credit_label: 'Web Design by Senopati',
-        credit_url: 'https://wa.me/6281225129109',
     },
 };
 

@@ -15,6 +15,7 @@ import {
     PanelLeftClose,
     PanelLeftOpen,
     Settings,
+    Sparkles,
     Users,
     X,
     type LucideIcon,
@@ -55,6 +56,7 @@ const NAV_GROUPS: NavGroup[] = [
         id: 'katalog',
         label: 'Katalog & Konten',
         items: [
+            { key: 'hero', to: '/admin/hero', label: 'Hero & Beranda', icon: Sparkles },
             { key: 'units', to: '/admin/units', label: 'Unit & Tur 360°', icon: Building2, badgeKey: 'unit_types' },
             { key: 'gallery', to: '/admin/gallery', label: 'Galeri Kawasan', icon: ImageIcon, badgeKey: 'gallery_items' },
             { key: 'articles', to: '/admin/articles', label: 'Blog & Berita', icon: BookOpen, badgeKey: 'articles' },

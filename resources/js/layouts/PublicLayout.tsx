@@ -221,20 +221,14 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                         <div className="font-mono-tech text-[11px]">
                             © {new Date().getFullYear()} {profile?.brand_name ?? 'Kemala Nawasena Residence'}
                         </div>
-                        {landing.footer.credit_label && (
-                            landing.footer.credit_url ? (
-                                <a
-                                    href={landing.footer.credit_url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="font-semibold text-[#9A6B3F] hover:text-[#1C1B18] hover:underline transition"
-                                >
-                                    {landing.footer.credit_label}
-                                </a>
-                            ) : (
-                                <span className="font-semibold text-[#9A6B3F]">{landing.footer.credit_label}</span>
-                            )
-                        )}
+                        <a
+                            href="https://wa.me/6281225129109"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-[#9A6B3F] hover:text-[#1C1B18] hover:underline transition"
+                        >
+                            Web Design by Senopati
+                        </a>
                     </div>
                 </div>
             </footer>

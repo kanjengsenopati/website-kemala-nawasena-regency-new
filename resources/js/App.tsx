@@ -14,6 +14,7 @@ import { ContactPage } from './pages/public/ContactPage';
 import { ArticleDetailPage } from './pages/public/ArticleDetailPage';
 import { LoginPage } from './pages/admin/LoginPage';
 import { DashboardPage } from './pages/admin/DashboardPage';
+import { HeroBerandaAdminPage } from './pages/admin/HeroBerandaAdminPage';
 import { UnitsAndTourAdminPage } from './pages/admin/UnitsAndTourAdminPage';
 import { GalleryAdminPage } from './pages/admin/GalleryAdminPage';
 import { ArticlesAdminPage } from './pages/admin/ArticlesAdminPage';
@@ -43,6 +44,7 @@ export function App() {
                     <Route path="/admin" element={<AdminLayout />}>
                         <Route index element={<DashboardPage />} />
                         <Route path="inquiries" element={<InquiriesAdminPage />} />
+                        <Route path="hero" element={<HeroBerandaAdminPage />} />
                         <Route path="units" element={<UnitsAndTourAdminPage initialTab="units" />} />
                         <Route path="gallery" element={<GalleryAdminPage />} />
                         <Route path="articles" element={<ArticlesAdminPage />} />

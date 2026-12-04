@@ -92,8 +92,6 @@ export interface LandingContent {
         nav_lokasi: string;
         nav_berita: string;
         nav_faq: string;
-        credit_label: string;
-        credit_url: string;
     };
 }
 

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Calculator, Info, MapPin, RotateCcw, Sparkles, Upload } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, Calculator, Info, MapPin, RotateCcw, Sparkles, Upload } from 'lucide-react';
 import { adminApi, ApiError, formatRupiah, resolveAssetUrl } from '../../lib/api';
 import {
     DEFAULT_GOOGLE_MAPS_LAT,
@@ -66,7 +67,7 @@ export function ProfileAdminPage() {
     };
 
     const handleUploadAsset = async (
-        field: 'hero_image' | 'logo_url' | 'favicon_url',
+        field: 'logo_url' | 'favicon_url',
         file: File | undefined,
         label: string,
     ) => {
@@ -151,7 +152,7 @@ export function ProfileAdminPage() {
     const cardCls = 'rounded-2xl border border-[#E3DDD3] bg-[#FAF8F4]/70 p-4 space-y-4';
 
     const tabs: { key: ProfileTab; label: string; icon: typeof Info }[] = [
-        { key: 'hero', label: 'Identitas & Hero', icon: Sparkles },
+        { key: 'hero', label: 'Identitas & SEO', icon: Sparkles },
         { key: 'about', label: 'Tentang & Teks Section', icon: Info },
         { key: 'contact', label: 'Kontak, Peta & WA', icon: MapPin },
         { key: 'kpr', label: 'Tampilan, Footer & KPR', icon: Calculator },
@@ -313,144 +314,18 @@ export function ProfileAdminPage() {
                         </div>
                     </div>
 
-                    {/* Hero Content */}
-                    <div className={cardCls}>
-                        <div>
-                            <h3 className="text-xs font-semibold text-[#1C1B18]">Konten Utama Hero Beranda</h3>
+                    {/* Shortcut banner to Hero & Beranda */}
+                    <div className="rounded-xl border border-[#E3DDD3] bg-[#F2EFE9]/70 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                        <div className="text-xs text-[#524E46]">
+                            Ingin mengubah <strong className="text-[#1C1B18]">Konten Utama Hero, Gambar Hero, atau 3 Kartu KPI Beranda</strong>? Pengaturan tersebut kini memiliki menu khusus di sidebar.
                         </div>
-                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                            <div className="md:col-span-2">
-                                <label className={labelCls}>Hero Eyebrow (Badge Atas)</label>
-                                <input className={inputCls} value={form.hero_eyebrow ?? ''} onChange={(e) => updateField('hero_eyebrow', e.target.value)} />
-                            </div>
-                            <div className="md:col-span-2">
-                                <label className={labelCls}>Hero Title (Judul Utama Beranda) *</label>
-                                <input className={inputCls} required value={form.hero_title} onChange={(e) => updateField('hero_title', e.target.value)} />
-                            </div>
-                            <div className="md:col-span-2">
-                                <label className={labelCls}>Hero Subtitle *</label>
-                                <textarea className={inputCls} rows={2} required value={form.hero_subtitle} onChange={(e) => updateField('hero_subtitle', e.target.value)} />
-                            </div>
-                            <div>
-                                <label className={labelCls}>Label Tombol CTA Utama *</label>
-                                <input className={inputCls} required value={form.hero_cta_label} onChange={(e) => updateField('hero_cta_label', e.target.value)} />
-                            </div>
-                            <div>
-                                <label className={labelCls}>Label Tombol CTA Sekunder (Tur 360°)</label>
-                                <input className={inputCls} value={form.hero_secondary_cta_label ?? ''} onChange={(e) => updateField('hero_secondary_cta_label', e.target.value)} />
-                            </div>
-                        </div>
-
-                        <div>
-                            <label className={labelCls}>Gambar Hero</label>
-                            <div className="rounded-xl border border-[#E3DDD3] bg-white p-4 flex flex-col md:flex-row md:items-center gap-4">
-                                <img
-                                    src={resolveAssetUrl(form.hero_image, '/assets/production/hero-entrance.jpeg')}
-                                    alt="Hero"
-                                    className="w-full md:w-44 aspect-[16/10] rounded-lg object-cover border border-[#E3DDD3] bg-[#EFECE6] shrink-0"
-                                />
-                                <div className="flex-1 space-y-2 min-w-0">
-                                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#9A6B3F] hover:bg-[#7D5530] px-3 py-1.5 text-xs font-semibold text-white transition">
-                                        <Upload className="h-3.5 w-3.5" /> {uploadingKey === 'hero_image' ? 'Mengunggah...' : 'Ganti Gambar'}
-                                        <input
-                                            type="file"
-                                            accept="image/*"
-                                            className="hidden"
-                                            onChange={(e) => {
-                                                const f = e.target.files?.[0];
-                                                e.currentTarget.value = '';
-                                                void handleUploadAsset('hero_image', f, 'Gambar Hero');
-                                            }}
-                                        />
-                                    </label>
-                                    <input
-                                        className={`${inputCls} font-mono-tech text-xs`}
-                                        value={form.hero_image ?? ''}
-                                        onChange={(e) => updateField('hero_image', e.target.value)}
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* 3-Column Hero KPI Strip */}
-                    <div className={cardCls}>
-                        <div>
-                            <h3 className="text-xs font-semibold text-[#1C1B18]">3 Kartu KPI di Bawah Hero</h3>
-                            <p className="mt-0.5 text-[11px] text-[#524E46]">
-                                Atur angka utama, judul, satuan, dan deskripsi untuk 3 metrik unggulan di bawah Hero.
-                            </p>
-                        </div>
-                        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                            {/* KPI 1 */}
-                            <div className="rounded-xl border border-[#E3DDD3] bg-white p-3.5 space-y-2.5">
-                                <div className="font-mono-tech text-[10px] uppercase text-[#9A6B3F]">KPI 1 — Jumlah Unit</div>
-                                <div>
-                                    <label className={labelCls}>Judul KPI</label>
-                                    <input className={inputCls} value={landing.hero_kpis.units_title} onChange={(e) => updateLanding('hero_kpis', 'units_title', e.target.value)} />
-                                </div>
-                                <div className="grid grid-cols-2 gap-2">
-                                    <div>
-                                        <label className={labelCls}>Total Unit</label>
-                                        <input className={`${inputCls} font-mono-tech`} type="number" min={1} value={form.total_units_count} onChange={(e) => updateField('total_units_count', Number(e.target.value))} />
-                                    </div>
-                                    <div>
-                                        <label className={labelCls}>Satuan</label>
-                                        <input className={inputCls} value={landing.hero_kpis.units_suffix} onChange={(e) => updateLanding('hero_kpis', 'units_suffix', e.target.value)} />
-                                    </div>
-                                </div>
-                                <div>
-                                    <label className={labelCls}>Deskripsi</label>
-                                    <textarea className={inputCls} rows={2} value={landing.hero_kpis.units_description} onChange={(e) => updateLanding('hero_kpis', 'units_description', e.target.value)} />
-                                </div>
-                            </div>
-
-                            {/* KPI 2 */}
-                            <div className="rounded-xl border border-[#E3DDD3] bg-white p-3.5 space-y-2.5">
-                                <div className="font-mono-tech text-[10px] uppercase text-[#9A6B3F]">KPI 2 — Luas Lahan</div>
-                                <div>
-                                    <label className={labelCls}>Judul KPI</label>
-                                    <input className={inputCls} value={landing.hero_kpis.land_title} onChange={(e) => updateLanding('hero_kpis', 'land_title', e.target.value)} />
-                                </div>
-                                <div className="grid grid-cols-2 gap-2">
-                                    <div>
-                                        <label className={labelCls}>Luas (m²)</label>
-                                        <input className={`${inputCls} font-mono-tech`} type="number" min={100} value={form.total_land_area_sqm} onChange={(e) => updateField('total_land_area_sqm', Number(e.target.value))} />
-                                    </div>
-                                    <div>
-                                        <label className={labelCls}>Satuan</label>
-                                        <input className={inputCls} value={landing.hero_kpis.land_suffix} onChange={(e) => updateLanding('hero_kpis', 'land_suffix', e.target.value)} />
-                                    </div>
-                                </div>
-                                <div>
-                                    <label className={labelCls}>Deskripsi</label>
-                                    <textarea className={inputCls} rows={2} value={landing.hero_kpis.land_description} onChange={(e) => updateLanding('hero_kpis', 'land_description', e.target.value)} />
-                                </div>
-                            </div>
-
-                            {/* KPI 3 */}
-                            <div className="rounded-xl border border-[#E3DDD3] bg-white p-3.5 space-y-2.5">
-                                <div className="font-mono-tech text-[10px] uppercase text-[#9A6B3F]">KPI 3 — Area Hijau</div>
-                                <div>
-                                    <label className={labelCls}>Judul KPI</label>
-                                    <input className={inputCls} value={landing.hero_kpis.green_title} onChange={(e) => updateLanding('hero_kpis', 'green_title', e.target.value)} />
-                                </div>
-                                <div className="grid grid-cols-2 gap-2">
-                                    <div>
-                                        <label className={labelCls}>Rasio (%)</label>
-                                        <input className={`${inputCls} font-mono-tech`} type="number" min={0} max={100} value={form.green_ratio_percent} onChange={(e) => updateField('green_ratio_percent', Number(e.target.value))} />
-                                    </div>
-                                    <div>
-                                        <label className={labelCls}>Satuan</label>
-                                        <input className={inputCls} value={landing.hero_kpis.green_suffix} onChange={(e) => updateLanding('hero_kpis', 'green_suffix', e.target.value)} />
-                                    </div>
-                                </div>
-                                <div>
-                                    <label className={labelCls}>Deskripsi</label>
-                                    <textarea className={inputCls} rows={2} value={landing.hero_kpis.green_description} onChange={(e) => updateLanding('hero_kpis', 'green_description', e.target.value)} />
-                                </div>
-                            </div>
-                        </div>
+                        <Link
+                            to="/admin/hero"
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#1C1B18] px-3 py-1.5 text-xs font-semibold text-[#FAF8F4] hover:bg-[#9A6B3F] transition whitespace-nowrap"
+                        >
+                            Buka Hero &amp; Beranda
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                        </Link>
                     </div>
                 </div>
             )}
@@ -819,7 +694,7 @@ export function ProfileAdminPage() {
                         <div>
                             <h3 className="text-xs font-semibold text-[#1C1B18]">Navigasi Header &amp; Footer</h3>
                             <p className="mt-0.5 text-[11px] text-[#524E46]">
-                                Ubah label menu header, tombol CTA kanan atas, label link footer, serta teks &amp; tautan credit di bagian bawah footer.
+                                Ubah label menu header, tombol CTA kanan atas, serta label link &amp; judul kolom footer.
                             </p>
                         </div>
                         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
@@ -868,7 +743,7 @@ export function ProfileAdminPage() {
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4 border-t border-[#E3DDD3] pt-3.5">
+                        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 border-t border-[#E3DDD3] pt-3.5">
                             <div>
                                 <label className={labelCls}>Judul Kolom Navigasi Footer</label>
                                 <input className={inputCls} value={landing.footer.nav_heading} onChange={(e) => updateLanding('footer', 'nav_heading', e.target.value)} />
@@ -876,14 +751,6 @@ export function ProfileAdminPage() {
                             <div>
                                 <label className={labelCls}>Judul Kolom Sosmed Footer</label>
                                 <input className={inputCls} value={landing.footer.social_heading} onChange={(e) => updateLanding('footer', 'social_heading', e.target.value)} />
-                            </div>
-                            <div>
-                                <label className={labelCls}>Teks Credit Footer</label>
-                                <input className={inputCls} value={landing.footer.credit_label} onChange={(e) => updateLanding('footer', 'credit_label', e.target.value)} />
-                            </div>
-                            <div>
-                                <label className={labelCls}>URL Credit Footer</label>
-                                <input className={`${inputCls} font-mono-tech text-xs`} type="url" value={landing.footer.credit_url} onChange={(e) => updateLanding('footer', 'credit_url', e.target.value)} />
                             </div>
                         </div>
                     </div>
