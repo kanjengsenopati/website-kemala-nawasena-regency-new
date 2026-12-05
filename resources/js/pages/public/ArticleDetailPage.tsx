@@ -154,14 +154,14 @@ export function ArticleDetailPage() {
     return (
         <div className="bg-[#FAF8F4] text-[#1C1B18]">
             {/* Sticky Editorial Reading Progress Bar */}
-            <div className="sticky top-[72px] z-30 h-[3px] w-full bg-[#E3DDD3]/70">
+            <div className="sticky top-[76px] z-30 h-[3px] w-full bg-[#E3DDD3]/70">
                 <div
                     className="h-full bg-[#9A6B3F] transition-[width] duration-100"
                     style={{ width: `${readProgress}%` }}
                 />
             </div>
 
-            <article className="mx-auto max-w-[1280px] px-5 md:px-8 py-10 md:py-14 space-y-10">
+            <article className="mx-auto max-w-[1280px] px-5 md:px-8 py-8 md:py-12 space-y-8">
                 {/* Breadcrumb & Editorial Header (Full-Width Stretch, 70% Title Scale) */}
                 <header className="w-full space-y-4">
                     <div className="flex flex-wrap items-center gap-2.5 text-[12px]">
@@ -230,22 +230,20 @@ export function ArticleDetailPage() {
                     </div>
                 </header>
 
-                {/* Hero Editorial Cover Image */}
-                {article.cover_image && (
-                    <div className="overflow-hidden rounded-3xl border border-[#E3DDD3] bg-[#F2EFE9] shadow-[0_12px_40px_rgb(0,0,0,0.05)]">
-                        <img
-                            src={resolveAssetUrl(article.cover_image, '/assets/production/hero-entrance.jpeg')}
-                            alt={article.title}
-                            className="aspect-[16/9] max-h-[540px] w-full object-cover"
-                        />
-                    </div>
-                )}
-
-                {/* 8 : 4 Editorial Split (Body + Sticky Sidebar) */}
-                <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-start">
-                    {/* LEFT 8/12: RICH ARTICLE BODY + BOTTOM SHARE BOX */}
-                    <div className="lg:col-span-8 space-y-10 min-w-0">
-                        <div className="rounded-3xl border border-[#E3DDD3] bg-white p-6 sm:p-10 shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
+                {/* 8 : 4 Editorial Split (Cover + Body on Left, Sticky Sidebar on Right) */}
+                <div className="grid grid-cols-1 gap-8 lg:gap-10 lg:grid-cols-12 items-start">
+                    {/* LEFT 8/12: COVER IMAGE + RICH ARTICLE BODY + BOTTOM SHARE BOX */}
+                    <div className="lg:col-span-8 space-y-6 lg:space-y-8 min-w-0">
+                        {article.cover_image && (
+                            <div className="overflow-hidden rounded-[24px] border border-[#E3DDD3] bg-white p-2 sm:p-3 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+                                <img
+                                    src={resolveAssetUrl(article.cover_image, '/assets/production/hero-entrance.jpeg')}
+                                    alt={article.title}
+                                    className="w-full h-auto max-h-[540px] rounded-[18px] object-contain mx-auto"
+                                />
+                            </div>
+                        )}
+                        <div className="rounded-[24px] border border-[#E3DDD3] bg-white p-6 sm:p-10 shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
                             {isRichHtml(article.body) ? (
                                 <div
                                     className="space-y-4 text-[16px] leading-[1.85] text-[#1C1B18] [&_h2]:mt-7 [&_h2]:mb-3 [&_h2]:font-display [&_h2]:text-3xl [&_h2]:font-semibold [&_h2]:leading-tight [&_h3]:mt-5 [&_h3]:mb-2 [&_h3]:font-display [&_h3]:text-2xl [&_h3]:font-semibold [&_p]:mb-4 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1.5 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-1.5 [&_blockquote]:my-5 [&_blockquote]:rounded-r-xl [&_blockquote]:border-l-4 [&_blockquote]:border-[#9A6B3F] [&_blockquote]:bg-[#FAF8F4] [&_blockquote]:px-5 [&_blockquote]:py-3.5 [&_blockquote]:italic [&_blockquote]:text-[#524E46] [&_a]:font-semibold [&_a]:text-[#9A6B3F] [&_a]:underline [&_img]:my-6 [&_img]:w-full [&_img]:rounded-2xl [&_img]:border [&_img]:border-[#E3DDD3]"
