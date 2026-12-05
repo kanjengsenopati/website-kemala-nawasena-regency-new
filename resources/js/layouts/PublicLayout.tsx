@@ -73,21 +73,22 @@ export function PublicLayout({ children }: { children: ReactNode }) {
 
     return (
         <div className="min-h-screen bg-[#FAF8F4] text-[#1C1B18] flex flex-col">
-            {/* Sticky Editorial Header — Full-Ratio Logo + Brand Name Stack */}
-            <header className="sticky top-0 z-40 min-h-[68px] py-2 lg:py-2.5 border-b border-[#E3DDD3] bg-[#FAF8F4]/95 backdrop-blur-md">
-                <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-3 px-5 md:px-8">
+            {/* Sticky Editorial Header — Centered Logo on Mobile, Left-Aligned on Desktop */}
+            <header className="sticky top-0 z-40 min-h-[76px] py-2.5 border-b border-[#E3DDD3] bg-[#FAF8F4]/95 backdrop-blur-md">
+                <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-2 sm:gap-4 px-4 sm:px-5 md:px-8">
+                    <span className="w-9 shrink-0 lg:hidden" aria-hidden="true" />
                     <button
                         type="button"
                         onClick={() => {
                             if (location.pathname !== '/') navigate('/');
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
-                        className="flex flex-col items-start gap-0.5 text-left min-w-0 cursor-pointer"
+                        className="flex flex-1 min-w-0 flex-col items-center text-center lg:flex-none lg:items-start lg:text-left gap-0.5 cursor-pointer"
                     >
                         <img
                             src={resolveAssetUrl(profile?.logo_url, '/assets/production/logo-kemala.png')}
                             alt={`Logo ${profile?.brand_name ?? 'Kemala Nawasena Residence'}`}
-                            className="h-7 sm:h-8 lg:h-9 w-auto max-w-full object-contain object-left"
+                            className="h-11 sm:h-12 lg:h-[52px] w-auto max-w-[235px] sm:max-w-[260px] lg:max-w-none object-contain object-center lg:object-left"
                         />
                         <span className="font-display text-[12px] sm:text-[13px] font-bold leading-tight tracking-[-0.02em] text-[#1C1B18] truncate max-w-full">
                             {profile?.brand_name ?? 'Kemala Nawasena Residence'}
@@ -121,7 +122,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                     <button
                         type="button"
                         onClick={() => setMobileOpen((v) => !v)}
-                        className="inline-flex items-center justify-center rounded-lg border border-[#E3DDD3] p-2 text-[#1C1B18] lg:hidden"
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E3DDD3] text-[#1C1B18] lg:hidden"
                         aria-label="Buka menu navigasi"
                     >
                         {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -161,11 +162,11 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 <div className="mx-auto max-w-[1280px] px-5 md:px-8 space-y-8">
                     <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
                         {/* Col 1: Logo, Brand, Address, Public Email & Phone */}
-                        <div className="md:col-span-5 space-y-2.5">
+                        <div className="md:col-span-5 flex flex-col items-center text-center md:items-start md:text-left space-y-2.5">
                             <img
                                 src={resolveAssetUrl(profile?.logo_url, '/assets/production/logo-kemala.png')}
                                 alt={`Logo ${profile?.brand_name ?? 'Kemala Nawasena Residence'}`}
-                                className="h-9 sm:h-10 w-auto max-w-full object-contain object-left"
+                                className="h-11 sm:h-12 w-auto max-w-[240px] sm:max-w-[270px] object-contain object-center md:object-left"
                             />
                             <div className="font-display text-[18px] sm:text-[20px] font-bold tracking-[-0.02em]">
                                 {profile?.brand_name ?? 'Kemala Nawasena Residence'}
@@ -173,7 +174,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                             <p className="text-[14px] leading-relaxed text-[#524E46]">
                                 {profile?.marketing_gallery_address ?? 'Jl. Merak 74C, Mangunsari, Sidomukti, Kota Salatiga'}
                             </p>
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-[13px]">
+                            <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-2 pt-1 text-[13px]">
                                 {profile?.email && (
                                     <a
                                         href={`mailto:${profile.email}`}
