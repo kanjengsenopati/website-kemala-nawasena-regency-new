@@ -88,18 +88,18 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                             if (location.pathname !== '/') navigate('/');
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
-                        className="flex flex-1 min-w-0 flex-col items-center text-center lg:flex-none lg:items-start lg:text-left gap-0.5 cursor-pointer"
+                        className="flex flex-1 min-w-0 flex-col items-center text-center gap-0.5 lg:flex-none lg:flex-row lg:items-center lg:text-left lg:gap-3 cursor-pointer"
                     >
                         {profileLoaded ? (
                             <img
                                 src={resolveAssetUrl(profile?.logo_url, '/assets/production/logo-kemala.png')}
                                 alt={`Logo ${profile?.brand_name ?? 'Kemala Nawasena Residence'}`}
-                                className="w-[195px] sm:w-[215px] lg:w-[235px] h-auto max-h-[64px] object-contain object-center lg:object-left"
+                                className="w-[195px] sm:w-[215px] lg:w-[165px] xl:w-[185px] h-auto max-h-[64px] shrink-0 object-contain object-center lg:object-left"
                             />
                         ) : (
-                            <div className="h-[46px] sm:h-[50px] lg:h-[54px] w-[195px] sm:w-[215px] lg:w-[235px]" aria-hidden="true" />
+                            <div className="h-[46px] sm:h-[50px] lg:h-[48px] w-[195px] sm:w-[215px] lg:w-[165px] xl:w-[185px] shrink-0" aria-hidden="true" />
                         )}
-                        <span className="font-display text-[12px] sm:text-[13px] font-bold leading-tight tracking-[-0.02em] text-[#1C1B18] truncate max-w-full">
+                        <span className="font-display text-[12px] sm:text-[13px] lg:text-[17px] xl:text-[18px] font-bold leading-tight tracking-[-0.02em] text-[#1C1B18] truncate max-w-full lg:whitespace-nowrap">
                             {profile?.brand_name ?? 'Kemala Nawasena Residence'}
                         </span>
                     </button>
