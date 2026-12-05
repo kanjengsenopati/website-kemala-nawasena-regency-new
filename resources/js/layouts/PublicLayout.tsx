@@ -9,12 +9,17 @@ import { SocialLinksBar } from '../components/public/SocialLinksBar';
 
 export function PublicLayout({ children }: { children: ReactNode }) {
     const [profile, setProfile] = useState<CompanyProfile | null>(null);
+    const [profileLoaded, setProfileLoaded] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
     const location = useLocation();
     const navigate = useNavigate();
 
     useEffect(() => {
-        publicApi.getProfile().then(setProfile).catch(() => {});
+        publicApi
+            .getProfile()
+            .then(setProfile)
+            .catch(() => {})
+            .finally(() => setProfileLoaded(true));
     }, []);
 
     useEffect(() => {
@@ -85,11 +90,15 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                         }}
                         className="flex flex-1 min-w-0 flex-col items-center text-center lg:flex-none lg:items-start lg:text-left gap-0.5 cursor-pointer"
                     >
-                        <img
-                            src={resolveAssetUrl(profile?.logo_url, '/assets/production/logo-kemala.png')}
-                            alt={`Logo ${profile?.brand_name ?? 'Kemala Nawasena Residence'}`}
-                            className="h-11 sm:h-12 lg:h-[52px] w-auto max-w-[235px] sm:max-w-[260px] lg:max-w-none object-contain object-center lg:object-left"
-                        />
+                        {profileLoaded ? (
+                            <img
+                                src={resolveAssetUrl(profile?.logo_url, '/assets/production/logo-kemala.png')}
+                                alt={`Logo ${profile?.brand_name ?? 'Kemala Nawasena Residence'}`}
+                                className="w-[195px] sm:w-[215px] lg:w-[235px] h-auto max-h-[64px] object-contain object-center lg:object-left"
+                            />
+                        ) : (
+                            <div className="h-[46px] sm:h-[50px] lg:h-[54px] w-[195px] sm:w-[215px] lg:w-[235px]" aria-hidden="true" />
+                        )}
                         <span className="font-display text-[12px] sm:text-[13px] font-bold leading-tight tracking-[-0.02em] text-[#1C1B18] truncate max-w-full">
                             {profile?.brand_name ?? 'Kemala Nawasena Residence'}
                         </span>
@@ -166,7 +175,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                             <img
                                 src={resolveAssetUrl(profile?.logo_url, '/assets/production/logo-kemala.png')}
                                 alt={`Logo ${profile?.brand_name ?? 'Kemala Nawasena Residence'}`}
-                                className="h-11 sm:h-12 w-auto max-w-[240px] sm:max-w-[270px] object-contain object-center md:object-left"
+                                className="w-[205px] sm:w-[225px] lg:w-[240px] h-auto max-h-[68px] object-contain object-center md:object-left"
                             />
                             <div className="font-display text-[18px] sm:text-[20px] font-bold tracking-[-0.02em]">
                                 {profile?.brand_name ?? 'Kemala Nawasena Residence'}
