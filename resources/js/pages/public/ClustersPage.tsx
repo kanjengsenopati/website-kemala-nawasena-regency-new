@@ -33,7 +33,7 @@ export function ClustersPage() {
                     </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="grid w-full sm:w-auto grid-cols-2 sm:flex sm:flex-wrap items-center gap-3">
                     <select
                         aria-label="Filter status klaster"
                         value={statusFilter}

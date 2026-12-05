@@ -34,14 +34,14 @@ export function JournalSection({
 
     return (
         <div className="space-y-8">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex flex-wrap gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex w-full sm:w-auto flex-nowrap sm:flex-wrap gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
                     {categories.map((cat) => (
                         <button
                             key={cat}
                             type="button"
                             onClick={() => setCategory(cat)}
-                            className={`rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition cursor-pointer ${
+                            className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition cursor-pointer ${
                                 category === cat
                                     ? 'border-[#1C1B18] bg-[#1C1B18] text-[#FAF8F4]'
                                     : 'border-[#E3DDD3] bg-white text-[#666159] hover:border-[#9A6B3F]'

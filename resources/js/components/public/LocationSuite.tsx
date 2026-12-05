@@ -52,7 +52,7 @@ export function LocationSuite({
         <div className="space-y-6">
             {/* Segmented Tab Switcher */}
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="inline-flex flex-wrap gap-1 rounded-xl border border-[#E3DDD3] bg-[#F2EFE9] p-1">
+                <div className="inline-flex max-w-full flex-nowrap sm:flex-wrap gap-1 overflow-x-auto no-scrollbar rounded-xl border border-[#E3DDD3] bg-[#F2EFE9] p-1">
                     {[
                         { key: 'gmaps', label: copy.tab_gmaps },
                         { key: 'access', label: copy.tab_access },
@@ -67,7 +67,7 @@ export function LocationSuite({
                                 setSelectedId(null);
                                 setZoom(1);
                             }}
-                            className={`rounded-lg px-4 py-2 text-[13px] font-semibold transition cursor-pointer ${
+                            className={`shrink-0 whitespace-nowrap rounded-lg px-4 py-2 text-[13px] font-semibold transition cursor-pointer ${
                                 activeTab === t.key
                                     ? 'bg-[#1C1B18] text-[#FAF8F4]'
                                     : 'text-[#666159] hover:text-[#1C1B18]'
@@ -97,7 +97,7 @@ export function LocationSuite({
                             <iframe
                                 title={`Lokasi ${brandName}`}
                                 src={mapEmbedUrl}
-                                className="min-h-[380px] md:min-h-[430px] w-full border-0"
+                                className="min-h-[300px] md:min-h-[430px] w-full border-0"
                                 loading="lazy"
                                 referrerPolicy="no-referrer-when-downgrade"
                             />

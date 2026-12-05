@@ -130,11 +130,11 @@ export function HomePage() {
                             <p className="max-w-xl text-[15.5px] md:text-[17px] leading-[1.65] text-[#524E46]">
                                 {profile.hero_subtitle}
                             </p>
-                            <div className="flex flex-wrap items-center gap-3 pt-1">
+                            <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 pt-1">
                                 <button
                                     type="button"
                                     onClick={() => scrollTo('hunian')}
-                                    className="inline-flex items-center gap-2 rounded-xl bg-[#9A6B3F] px-6 py-3.5 text-sm font-semibold text-[#FAF8F4] transition hover:bg-[#7D5530] cursor-pointer"
+                                    className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#9A6B3F] px-6 py-3.5 text-sm font-semibold text-[#FAF8F4] transition hover:bg-[#7D5530] cursor-pointer"
                                 >
                                     {profile.hero_cta_label || 'Jelajahi Koleksi Unit'}
                                     <ArrowRight className="h-4 w-4" />
@@ -142,7 +142,7 @@ export function HomePage() {
                                 <button
                                     type="button"
                                     onClick={() => scrollTo('tur-360')}
-                                    className="inline-flex items-center gap-2 rounded-xl border border-[#E3DDD3] bg-[#F2EFE9] px-6 py-3.5 text-sm font-semibold text-[#1C1B18] transition hover:bg-[#EAE4D8] cursor-pointer"
+                                    className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#E3DDD3] bg-[#F2EFE9] px-6 py-3.5 text-sm font-semibold text-[#1C1B18] transition hover:bg-[#EAE4D8] cursor-pointer"
                                 >
                                     <Compass className="h-4 w-4 text-[#9A6B3F]" />
                                     {profile.hero_secondary_cta_label || 'Coba Tur 360°'}
@@ -161,32 +161,32 @@ export function HomePage() {
                         </div>
                     </div>
 
-                    {/* Bottom 3-Column KPI Strip */}
-                    <div className="mt-12 grid grid-cols-1 gap-6 border-t border-[#E3DDD3] pt-8 sm:grid-cols-3">
-                        <div>
-                            <div className="text-[13px] font-semibold text-[#524E46]">{landing.hero_kpis.units_title}</div>
-                            <div className="mt-1 font-display text-[24px] md:text-[28px] font-extrabold tracking-[-0.025em] text-[#1C1B18]">
+                    {/* Bottom 3-Column Compact KPI Strip */}
+                    <div className="mt-10 sm:mt-12 grid grid-cols-3 gap-3 sm:gap-6 border-t border-[#E3DDD3] pt-6 sm:pt-8">
+                        <div className="min-w-0">
+                            <div className="text-[11px] sm:text-[13px] font-semibold text-[#524E46] truncate">{landing.hero_kpis.units_title}</div>
+                            <div className="mt-1 font-display text-[18px] sm:text-[24px] md:text-[28px] font-extrabold tracking-[-0.025em] text-[#1C1B18]">
                                 {formatThousands(profile.total_units_count)} {landing.hero_kpis.units_suffix}
                             </div>
-                            <p className="mt-1 text-[13.5px] leading-[1.55] text-[#666159]">
+                            <p className="mt-1 hidden sm:block text-[13.5px] leading-[1.55] text-[#666159]">
                                 {landing.hero_kpis.units_description}
                             </p>
                         </div>
-                        <div>
-                            <div className="text-[13px] font-semibold text-[#524E46]">{landing.hero_kpis.land_title}</div>
-                            <div className="mt-1 font-display text-[24px] md:text-[28px] font-extrabold tracking-[-0.025em] text-[#1C1B18]">
+                        <div className="min-w-0">
+                            <div className="text-[11px] sm:text-[13px] font-semibold text-[#524E46] truncate">{landing.hero_kpis.land_title}</div>
+                            <div className="mt-1 font-display text-[18px] sm:text-[24px] md:text-[28px] font-extrabold tracking-[-0.025em] text-[#1C1B18]">
                                 {(profile.total_land_area_sqm / 10000).toFixed(1).replace('.', ',')} {landing.hero_kpis.land_suffix}
                             </div>
-                            <p className="mt-1 text-[13.5px] leading-[1.55] text-[#666159]">
+                            <p className="mt-1 hidden sm:block text-[13.5px] leading-[1.55] text-[#666159]">
                                 {landing.hero_kpis.land_description}
                             </p>
                         </div>
-                        <div>
-                            <div className="text-[13px] font-semibold text-[#524E46]">{landing.hero_kpis.green_title}</div>
-                            <div className="mt-1 font-display text-[24px] md:text-[28px] font-extrabold tracking-[-0.025em] text-[#1C1B18]">
+                        <div className="min-w-0">
+                            <div className="text-[11px] sm:text-[13px] font-semibold text-[#524E46] truncate">{landing.hero_kpis.green_title}</div>
+                            <div className="mt-1 font-display text-[18px] sm:text-[24px] md:text-[28px] font-extrabold tracking-[-0.025em] text-[#1C1B18]">
                                 {profile.green_ratio_percent}{landing.hero_kpis.green_suffix}
                             </div>
-                            <p className="mt-1 text-[13.5px] leading-[1.55] text-[#666159]">
+                            <p className="mt-1 hidden sm:block text-[13.5px] leading-[1.55] text-[#666159]">
                                 {landing.hero_kpis.green_description}
                             </p>
                         </div>
@@ -206,9 +206,9 @@ export function HomePage() {
                                 {landing.sections.hunian_title}
                             </h2>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2.5">
+                        <div className="flex w-full sm:w-auto items-center gap-2.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
                             {showAvailability && (
-                                <div className="inline-flex rounded-xl border border-[#E3DDD3] bg-[#F2EFE9] p-1">
+                                <div className="inline-flex shrink-0 rounded-xl border border-[#E3DDD3] bg-[#F2EFE9] p-1">
                                     {[
                                         { v: 'all', l: 'Semua' },
                                         { v: 'available', l: 'Tersedia' },
@@ -219,7 +219,7 @@ export function HomePage() {
                                             key={st.v}
                                             type="button"
                                             onClick={() => setStatusFilter(st.v)}
-                                            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                                            className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                                                 statusFilter === st.v
                                                     ? 'bg-[#1C1B18] text-[#FAF8F4]'
                                                     : 'text-[#666159] hover:text-[#1C1B18]'
@@ -234,7 +234,7 @@ export function HomePage() {
                                 aria-label="Filter tipe hunian"
                                 value={clusterFilter}
                                 onChange={(e) => setClusterFilter(e.target.value)}
-                                className="rounded-xl border border-[#E3DDD3] bg-white px-3.5 py-2 text-xs font-semibold text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
+                                className="shrink-0 rounded-xl border border-[#E3DDD3] bg-white px-3.5 py-2 text-xs font-semibold text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
                             >
                                 <option value="all">Semua Tipe</option>
                                 {featured_clusters.map((c) => (
@@ -420,13 +420,13 @@ export function HomePage() {
                                     {landing.sections.galeri_title}
                                 </h2>
                             </div>
-                            <div className="flex flex-wrap gap-1.5">
+                            <div className="flex w-full sm:w-auto flex-nowrap sm:flex-wrap gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
                                 {galleryCategories.map((cat) => (
                                     <button
                                         key={cat}
                                         type="button"
                                         onClick={() => setGalleryCategory(cat)}
-                                        className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold capitalize transition cursor-pointer ${
+                                        className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold capitalize transition cursor-pointer ${
                                             galleryCategory === cat
                                                 ? 'border-[#1C1B18] bg-[#1C1B18] text-[#FAF8F4]'
                                                 : 'border-[#E3DDD3] bg-white text-[#666159] hover:border-[#9A6B3F]'
@@ -438,14 +438,14 @@ export function HomePage() {
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                        <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 no-scrollbar pb-2 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-5 sm:overflow-visible sm:pb-0">
                             {filteredGallery.slice(0, 7).map((item, idx) => (
                                 <button
                                     key={item.id}
                                     type="button"
                                     onClick={() => setLightboxItem(item)}
-                                    className={`group relative overflow-hidden rounded-2xl border border-[#E3DDD3] bg-[#EFECE6] text-left cursor-pointer ${
-                                        idx === 0 ? 'sm:col-span-2 sm:row-span-2 sm:min-h-[420px]' : 'aspect-[4/3]'
+                                    className={`group relative shrink-0 w-[82vw] snap-start sm:w-auto overflow-hidden rounded-2xl border border-[#E3DDD3] bg-[#EFECE6] text-left cursor-pointer aspect-[4/3] ${
+                                        idx === 0 ? 'sm:col-span-2 sm:row-span-2 sm:aspect-auto sm:min-h-[420px]' : ''
                                     }`}
                                 >
                                     <img
@@ -484,13 +484,13 @@ export function HomePage() {
                                 {landing.sections.tour_title}
                             </h2>
                         </div>
-                        <div className="inline-flex flex-wrap gap-1 rounded-xl border border-[#E3DDD3] bg-[#F2EFE9] p-1">
+                        <div className="inline-flex max-w-full flex-nowrap sm:flex-wrap gap-1 overflow-x-auto no-scrollbar rounded-xl border border-[#E3DDD3] bg-[#F2EFE9] p-1">
                             {featured_clusters.map((c) => (
                                 <button
                                     key={c.id}
                                     type="button"
                                     onClick={() => setTourUnitLabel(c.name)}
-                                    className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                                    className={`shrink-0 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                                         tourUnitLabel === c.name
                                             ? 'bg-[#1C1B18] text-[#FAF8F4]'
                                             : 'text-[#666159] hover:text-[#1C1B18]'

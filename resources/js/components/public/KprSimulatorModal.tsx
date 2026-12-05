@@ -95,15 +95,20 @@ export function KprSimulatorModal({
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1B18]/75 p-4 backdrop-blur-sm overflow-y-auto"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1C1B18]/75 p-0 sm:p-4 backdrop-blur-sm"
             onClick={onClose}
         >
             <div
-                className="my-6 w-full max-w-4xl rounded-2xl border border-[#E3DDD3] bg-[#FAF8F4] text-[#1C1B18] shadow-2xl overflow-hidden"
+                className="flex max-h-[92vh] w-full max-w-4xl flex-col rounded-t-[24px] sm:rounded-2xl border border-[#E3DDD3] bg-[#FAF8F4] text-[#1C1B18] shadow-2xl overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
             >
+                {/* Mobile Bottom-Sheet Drag Handle */}
+                <div className="flex justify-center pt-2.5 pb-1 sm:hidden shrink-0 bg-[#FAF8F4]">
+                    <span className="h-1 w-10 rounded-full bg-[#D8D0C3]" />
+                </div>
+
                 {/* Sticky Modal Header */}
-                <div className="flex items-start justify-between gap-4 border-b border-[#E3DDD3] bg-[#FAF8F4] px-6 py-4">
+                <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#E3DDD3] bg-[#FAF8F4] px-5 sm:px-6 py-3.5 sm:py-4">
                     <div className="min-w-0">
                         <div className="font-mono-tech text-[11px] uppercase text-[#9A6B3F]">
                             {clusterName ?? unit.cluster?.name ?? 'Koleksi Hunian'}
@@ -134,7 +139,7 @@ export function KprSimulatorModal({
                     </button>
                 </div>
 
-                <div className="p-6 space-y-6 max-h-[82vh] overflow-y-auto">
+                <div className="flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6 space-y-6">
                     {/* 16:9 Main Photo + 4 Clickable Thumbnails */}
                     <div className="space-y-3">
                         <div className="overflow-hidden rounded-2xl border border-[#E3DDD3] bg-[#EFECE6]">
@@ -329,8 +334,11 @@ export function KprSimulatorModal({
                         </div>
                     )}
 
-                    {/* Modal Footer CTAs */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E3DDD3] pt-4">
+                </div>
+
+                {/* Sticky Modal Footer CTAs */}
+                {(onOpenTour || onScheduleVisit) && (
+                    <div className="shrink-0 grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-between gap-2.5 sm:gap-3 border-t border-[#E3DDD3] bg-[#FAF8F4] px-5 sm:px-6 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
                         {onOpenTour && (
                             <button
                                 type="button"
@@ -338,10 +346,10 @@ export function KprSimulatorModal({
                                     onClose();
                                     onOpenTour();
                                 }}
-                                className="inline-flex items-center gap-1.5 rounded-xl bg-[#9A6B3F] px-5 py-2.5 text-[13px] font-semibold text-[#FAF8F4] hover:bg-[#7D5530] cursor-pointer"
+                                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#9A6B3F] px-4 sm:px-5 py-2.5 text-[13px] font-semibold text-[#FAF8F4] hover:bg-[#7D5530] cursor-pointer"
                             >
-                                <Compass className="h-4 w-4" />
-                                {copy.tour_button_label}
+                                <Compass className="h-4 w-4 shrink-0" />
+                                <span className="truncate">{copy.tour_button_label}</span>
                             </button>
                         )}
                         {onScheduleVisit && (
@@ -351,13 +359,13 @@ export function KprSimulatorModal({
                                     onClose();
                                     onScheduleVisit();
                                 }}
-                                className="rounded-xl bg-[#1C1B18] px-5 py-2.5 text-[13px] font-semibold text-[#FAF8F4] hover:bg-[#9A6B3F] cursor-pointer"
+                                className="inline-flex items-center justify-center rounded-xl bg-[#1C1B18] px-4 sm:px-5 py-2.5 text-[13px] font-semibold text-[#FAF8F4] hover:bg-[#9A6B3F] cursor-pointer"
                             >
-                                {copy.schedule_button_label}
+                                <span className="truncate">{copy.schedule_button_label}</span>
                             </button>
                         )}
                     </div>
-                </div>
+                )}
             </div>
         </div>
     );

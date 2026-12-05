@@ -31,13 +31,13 @@ export function GalleryPage() {
                     </h1>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
+                <div className="flex w-full sm:w-auto flex-nowrap sm:flex-wrap gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
                     {categories.map((cat) => (
                         <button
                             key={cat}
                             type="button"
                             onClick={() => setCategory(cat)}
-                            className={`px-3.5 py-1.5 text-[12px] font-medium capitalize border transition ${
+                            className={`shrink-0 whitespace-nowrap px-3.5 py-1.5 text-[12px] font-medium capitalize border transition cursor-pointer ${
                                 category === cat
                                     ? 'border-[#1C1B19] bg-[#1C1B19] text-[#F6F3EC]'
                                     : 'border-[#DDD5C7] bg-[#F6F3EC] text-[#554F47] hover:border-[#9A7B4F]'

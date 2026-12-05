@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Mail, Menu, Phone, X } from 'lucide-react';
+import { Building2, Compass, Home, Mail, Menu, MessageCircle, Phone, X } from 'lucide-react';
 import { publicApi, resolveAssetUrl } from '../lib/api';
 import { resolveLandingContent } from '../lib/landingContent';
 import type { CompanyProfile } from '../types/domain';
@@ -66,25 +66,30 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
     };
 
+    const waPhone = (profile?.whatsapp ?? profile?.phone ?? '628112577800').replace(/[^\d]/g, '');
+    const waHref = `https://wa.me/${waPhone}?text=${encodeURIComponent(
+        `Halo ${profile?.brand_name ?? 'Kemala Nawasena Residence'}, saya ingin informasi unit hunian.`,
+    )}`;
+
     return (
         <div className="min-h-screen bg-[#FAF8F4] text-[#1C1B18] flex flex-col">
-            {/* Sticky Editorial Header — Vercel Reference Composition */}
-            <header className="sticky top-0 z-40 h-16 border-b border-[#E3DDD3] bg-[#FAF8F4]/95 backdrop-blur-sm">
-                <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between px-5 md:px-8">
+            {/* Sticky Editorial Header — Full-Ratio Logo + Brand Name Stack */}
+            <header className="sticky top-0 z-40 min-h-[68px] py-2 lg:py-2.5 border-b border-[#E3DDD3] bg-[#FAF8F4]/95 backdrop-blur-md">
+                <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-3 px-5 md:px-8">
                     <button
                         type="button"
                         onClick={() => {
                             if (location.pathname !== '/') navigate('/');
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
-                        className="flex items-center gap-3 text-left min-w-0 cursor-pointer"
+                        className="flex flex-col items-start gap-0.5 text-left min-w-0 cursor-pointer"
                     >
                         <img
                             src={resolveAssetUrl(profile?.logo_url, '/assets/production/logo-kemala.png')}
                             alt={`Logo ${profile?.brand_name ?? 'Kemala Nawasena Residence'}`}
-                            className="h-8 max-w-[140px] shrink-0 object-contain"
+                            className="h-7 sm:h-8 lg:h-9 w-auto max-w-full object-contain object-left"
                         />
-                        <span className="font-display text-[18px] sm:text-[20px] font-bold leading-none tracking-[-0.02em] text-[#1C1B18] truncate">
+                        <span className="font-display text-[12px] sm:text-[13px] font-bold leading-tight tracking-[-0.02em] text-[#1C1B18] truncate max-w-full">
                             {profile?.brand_name ?? 'Kemala Nawasena Residence'}
                         </span>
                     </button>
@@ -151,13 +156,18 @@ export function PublicLayout({ children }: { children: ReactNode }) {
 
             <main className="flex-1">{children}</main>
 
-            {/* Premium 3-Column Editorial Footer with Email & Social Media */}
-            <footer className="border-t border-[#E3DDD3] bg-[#FAF8F4] py-12 text-[#1C1B18]">
+            {/* Premium 3-Column Editorial Footer with Full-Ratio Logo, Email & Social Media */}
+            <footer className="border-t border-[#E3DDD3] bg-[#FAF8F4] pt-12 pb-24 lg:py-12 text-[#1C1B18]">
                 <div className="mx-auto max-w-[1280px] px-5 md:px-8 space-y-8">
                     <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
-                        {/* Col 1: Brand, Address, Public Email & Phone */}
+                        {/* Col 1: Logo, Brand, Address, Public Email & Phone */}
                         <div className="md:col-span-5 space-y-2.5">
-                            <div className="font-display text-[20px] font-bold tracking-[-0.02em]">
+                            <img
+                                src={resolveAssetUrl(profile?.logo_url, '/assets/production/logo-kemala.png')}
+                                alt={`Logo ${profile?.brand_name ?? 'Kemala Nawasena Residence'}`}
+                                className="h-9 sm:h-10 w-auto max-w-full object-contain object-left"
+                            />
+                            <div className="font-display text-[18px] sm:text-[20px] font-bold tracking-[-0.02em]">
                                 {profile?.brand_name ?? 'Kemala Nawasena Residence'}
                             </div>
                             <p className="text-[14px] leading-relaxed text-[#524E46]">
@@ -232,6 +242,54 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                     </div>
                 </div>
             </footer>
+
+            {/* Mobile Bottom Navigation Bar (4-Tab App-Like Bar) */}
+            <nav
+                aria-label="Navigasi Cepat Mobile"
+                className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E3DDD3] bg-[#FAF8F4]/90 backdrop-blur-md pb-[env(safe-area-inset-bottom)] lg:hidden"
+            >
+                <div className="grid grid-cols-4 gap-1 px-2 py-1.5">
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setMobileOpen(false);
+                            if (location.pathname !== '/') navigate('/');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 transition cursor-pointer ${
+                            location.pathname === '/' ? 'text-[#9A6B3F]' : 'text-[#524E46] hover:text-[#1C1B18]'
+                        }`}
+                    >
+                        <Home className="h-[18px] w-[18px]" strokeWidth={2} />
+                        <span className="text-[11px] font-semibold leading-none tracking-[-0.015em]">Beranda</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => goToSection('hunian')}
+                        className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[#524E46] transition hover:text-[#1C1B18] cursor-pointer"
+                    >
+                        <Building2 className="h-[18px] w-[18px]" strokeWidth={2} />
+                        <span className="text-[11px] font-medium leading-none tracking-[-0.015em]">Hunian</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => goToSection('tur-360')}
+                        className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[#524E46] transition hover:text-[#1C1B18] cursor-pointer"
+                    >
+                        <Compass className="h-[18px] w-[18px]" strokeWidth={2} />
+                        <span className="text-[11px] font-medium leading-none tracking-[-0.015em]">Tur 360°</span>
+                    </button>
+                    <a
+                        href={waHref}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[#10B981] transition hover:opacity-80"
+                    >
+                        <MessageCircle className="h-[18px] w-[18px]" strokeWidth={2} />
+                        <span className="text-[11px] font-semibold leading-none tracking-[-0.015em]">WhatsApp</span>
+                    </a>
+                </div>
+            </nav>
 
             <FloatingWhatsApp
                 phone={profile?.whatsapp ?? profile?.phone}
