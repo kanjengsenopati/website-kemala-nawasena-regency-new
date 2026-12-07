@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUnitTypeRequest;
 use App\Http\Requests\Admin\UpdateUnitTypeRequest;
+use App\Models\Cluster;
 use App\Models\UnitType;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class UnitTypeController extends Controller
@@ -101,6 +103,63 @@ class UnitTypeController extends Controller
 
         return response()->json([
             'message' => 'Tipe unit berhasil dihapus.',
+        ]);
+    }
+
+    public function reorder(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['required', 'integer', 'distinct', 'exists:unit_types,id'],
+        ]);
+
+        $orderedIds = array_values(array_map('intval', $validated['ids']));
+
+        DB::transaction(function () use ($orderedIds): void {
+            $unitClusterMap = UnitType::query()
+                ->whereIn('id', $orderedIds)
+                ->pluck('cluster_id', 'id');
+
+            $orderedClusterIds = [];
+            foreach ($orderedIds as $index => $unitId) {
+                UnitType::query()
+                    ->where('id', $unitId)
+                    ->update(['sort_order' => $index + 1]);
+
+                $clusterId = $unitClusterMap->get($unitId);
+                if ($clusterId !== null && ! in_array((int) $clusterId, $orderedClusterIds, true)) {
+                    $orderedClusterIds[] = (int) $clusterId;
+                }
+            }
+
+            // Sinkronkan urutan klaster agar urutan kartu & tab Tur 360° di Beranda publik ikut berubah
+            foreach ($orderedClusterIds as $cIndex => $clusterId) {
+                Cluster::query()
+                    ->where('id', $clusterId)
+                    ->update(['sort_order' => $cIndex + 1]);
+            }
+
+            if (count($orderedClusterIds) > 0) {
+                $remainingClusters = Cluster::query()
+                    ->whereNotIn('id', $orderedClusterIds)
+                    ->ordered()
+                    ->pluck('id');
+
+                $offset = count($orderedClusterIds);
+                foreach ($remainingClusters as $rIndex => $clusterId) {
+                    Cluster::query()
+                        ->where('id', $clusterId)
+                        ->update(['sort_order' => $offset + $rIndex + 1]);
+                }
+            }
+        });
+
+        return response()->json([
+            'message' => 'Urutan unit berhasil diperbarui.',
+            'data' => UnitType::query()
+                ->with('cluster:id,name,slug')
+                ->ordered()
+                ->get(),
         ]);
     }
 

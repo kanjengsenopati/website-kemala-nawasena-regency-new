@@ -251,6 +251,12 @@ export const adminApi = {
         request<{ message: string; data: UnitType }>(`/admin/unit-types/${id}`, { method: 'PUT', auth: true, body: JSON.stringify(payload) }),
     deleteUnitType: (id: number) =>
         request<{ message: string }>(`/admin/unit-types/${id}`, { method: 'DELETE', auth: true }),
+    reorderUnitTypes: (ids: number[]) =>
+        request<{ message: string; data: UnitType[] }>('/admin/unit-types/reorder', {
+            method: 'PUT',
+            auth: true,
+            body: JSON.stringify({ ids }),
+        }),
 
     getFacilities: () => request<{ data: Facility[] }>('/admin/facilities', { auth: true }).then((r) => r.data),
     createFacility: (payload: Partial<Facility>) =>

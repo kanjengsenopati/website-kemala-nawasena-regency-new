@@ -6,6 +6,7 @@ import {
     ChevronUp,
     Compass,
     Eye,
+    GripVertical,
     Image as ImageIcon,
     ListChecks,
     Plus,
@@ -360,6 +361,9 @@ export function UnitTypesAdminPage() {
     >({});
     const [editingId, setEditingId] = useState<number | null>(null);
     const [saving, setSaving] = useState(false);
+    const [reordering, setReordering] = useState(false);
+    const [draggingId, setDraggingId] = useState<number | null>(null);
+    const [dragOverId, setDragOverId] = useState<number | null>(null);
     const [error, setError] = useState<string | null>(null);
 
     const [form, setForm] = useState({
@@ -407,6 +411,47 @@ export function UnitTypesAdminPage() {
     useEffect(load, []);
 
     const showAvailability = profile?.show_unit_availability ?? true;
+
+    const commitReorder = async (nextItems: UnitType[], previousItems: UnitType[]) => {
+        setItems(nextItems);
+        setReordering(true);
+        try {
+            const res = await adminApi.reorderUnitTypes(nextItems.map((item) => item.id));
+            setItems(res.data);
+            void notify({
+                variant: 'success',
+                title: 'Urutan unit tersimpan',
+                description: 'Urutan tabel & tampilan kartu di halaman publik Beranda otomatis disinkronkan.',
+            });
+        } catch (err) {
+            setItems(previousItems);
+            void notify({
+                variant: 'error',
+                title: 'Gagal menyimpan urutan unit',
+                description: err instanceof ApiError ? err.message : 'Urutan dikembalikan ke posisi semula.',
+            });
+        } finally {
+            setReordering(false);
+        }
+    };
+
+    const moveUnitItem = (fromIndex: number, toIndex: number) => {
+        if (
+            reordering ||
+            fromIndex < 0 ||
+            toIndex < 0 ||
+            fromIndex >= items.length ||
+            toIndex >= items.length ||
+            fromIndex === toIndex
+        ) {
+            return;
+        }
+        const previousItems = items;
+        const nextItems = [...items];
+        const [moved] = nextItems.splice(fromIndex, 1);
+        nextItems.splice(toIndex, 0, moved);
+        void commitReorder(nextItems, previousItems);
+    };
 
     const handleTogglePublicAvailability = async () => {
         if (!profile) return;
@@ -2265,84 +2310,172 @@ export function UnitTypesAdminPage() {
                 </form>
             )}
 
-            {/* 6-COLUMN WARM EDITORIAL UNIT TABLE (VERCEL PARITY) */}
+            {/* 7-COLUMN WARM EDITORIAL UNIT TABLE WITH DRAG & DROP AUTO-SAVE */}
             {loading ? (
                 <Text.Body>Memuat daftar tipe unit...</Text.Body>
             ) : (
-                <div className="overflow-x-auto rounded-2xl border border-[#E3DDD3] bg-white">
-                    <table className="w-full text-left text-[13px]">
-                        <thead className="border-b border-[#E3DDD3] bg-[#F2EFE9] font-mono-tech text-[10px] uppercase text-[#666159]">
-                            <tr>
-                                <th className="px-5 py-3">Unit</th>
-                                <th className="px-4 py-3">Klaster & Tipe</th>
-                                <th className="px-4 py-3">Harga</th>
-                                <th className="px-4 py-3">Ruang 360°</th>
-                                <th className="px-4 py-3">Status</th>
-                                <th className="px-5 py-3 text-right">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[#E3DDD3]">
-                            {items.map((u) => {
-                                const roomCount = u.tour_rooms?.length ?? 0;
-                                const typeLabel =
-                                    u.type_label || `Tipe ${u.land_area_sqm}/${u.building_area_sqm}`;
-                                return (
-                                    <tr key={u.id} className="hover:bg-[#FAF8F4]/75">
-                                        <td className="px-5 py-3.5">
-                                            <div className="flex items-center gap-3">
-                                                <img
-                                                    src={resolveAssetUrl(
-                                                        u.cover_image,
-                                                        '/assets/production/type-tanaka.jpg',
-                                                    )}
-                                                    alt={u.name}
-                                                    className="h-9 w-12 shrink-0 rounded-lg object-cover bg-[#F2EFE9] border border-[#E3DDD3]"
-                                                />
-                                                <span className="font-semibold text-[#1C1B18]">{u.name}</span>
-                                            </div>
-                                        </td>
-                                        <td className="px-4 py-3.5 text-[#666159]">
-                                            {u.cluster?.name ?? `Klaster #${u.cluster_id}`} · {typeLabel}
-                                        </td>
-                                        <td className="px-4 py-3.5 font-mono-tech font-semibold text-[#1C1B18] whitespace-nowrap">
-                                            {formatRupiah(u.price)}
-                                        </td>
-                                        <td className="px-4 py-3.5 font-mono-tech text-xs text-[#524E46]">
-                                            {roomCount} Ruang
-                                        </td>
-                                        <td className="px-4 py-3.5">
-                                            <span
-                                                className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                                                    STATUS_STYLE[u.status] ?? 'bg-[#F2EFE9] text-[#666159]'
-                                                }`}
-                                            >
-                                                {STATUS_LABEL[u.status] ?? u.status}
-                                            </span>
-                                        </td>
-                                        <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                                            <div className="inline-flex items-center gap-1.5">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => openEdit(u)}
-                                                    className="px-3 py-1.5 text-xs font-medium bg-[#F2EFE9] hover:bg-[#EAE4D8] text-[#1C1B18] rounded-lg transition cursor-pointer"
+                <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[12px] text-[#524E46]">
+                        <span className="inline-flex items-center gap-1.5">
+                            <GripVertical className="h-3.5 w-3.5 text-[#9A6B3F]" />
+                            Seret baris (atau klik panah naik/turun) untuk mengubah urutan — otomatis tersimpan &amp; sinkron ke Beranda publik.
+                        </span>
+                        {reordering && (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#9A6B3F]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#9A6B3F]">
+                                Menyimpan urutan...
+                            </span>
+                        )}
+                    </div>
+                    <div className="overflow-x-auto rounded-2xl border border-[#E3DDD3] bg-white">
+                        <table className="w-full text-left text-[13px]">
+                            <thead className="border-b border-[#E3DDD3] bg-[#F2EFE9] font-mono-tech text-[10px] uppercase text-[#666159]">
+                                <tr>
+                                    <th className="w-24 px-3 py-3 text-center">Urutan</th>
+                                    <th className="px-4 py-3">Unit</th>
+                                    <th className="px-4 py-3">Klaster &amp; Tipe</th>
+                                    <th className="px-4 py-3">Harga</th>
+                                    <th className="px-4 py-3">Ruang 360°</th>
+                                    <th className="px-4 py-3">Status</th>
+                                    <th className="px-5 py-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#E3DDD3]">
+                                {items.map((u, idx) => {
+                                    const roomCount = u.tour_rooms?.length ?? 0;
+                                    const typeLabel =
+                                        u.type_label || `Tipe ${u.land_area_sqm}/${u.building_area_sqm}`;
+                                    const isDragging = draggingId === u.id;
+                                    const isDragOver = dragOverId === u.id && draggingId !== u.id;
+                                    return (
+                                        <tr
+                                            key={u.id}
+                                            draggable={!reordering}
+                                            onDragStart={(e) => {
+                                                setDraggingId(u.id);
+                                                e.dataTransfer.effectAllowed = 'move';
+                                                e.dataTransfer.setData('text/plain', String(u.id));
+                                            }}
+                                            onDragOver={(e) => {
+                                                e.preventDefault();
+                                                e.dataTransfer.dropEffect = 'move';
+                                                if (dragOverId !== u.id) setDragOverId(u.id);
+                                            }}
+                                            onDragLeave={() => {
+                                                if (dragOverId === u.id) setDragOverId(null);
+                                            }}
+                                            onDrop={(e) => {
+                                                e.preventDefault();
+                                                const sourceId =
+                                                    draggingId ?? Number(e.dataTransfer.getData('text/plain'));
+                                                setDraggingId(null);
+                                                setDragOverId(null);
+                                                const fromIdx = items.findIndex((item) => item.id === sourceId);
+                                                if (fromIdx !== -1 && fromIdx !== idx) {
+                                                    moveUnitItem(fromIdx, idx);
+                                                }
+                                            }}
+                                            onDragEnd={() => {
+                                                setDraggingId(null);
+                                                setDragOverId(null);
+                                            }}
+                                            className={`transition-colors ${
+                                                isDragging
+                                                    ? 'opacity-45 bg-[#FAF8F4]'
+                                                    : isDragOver
+                                                      ? 'bg-[#9A6B3F]/10 border-t-2 border-t-[#9A6B3F]'
+                                                      : 'hover:bg-[#FAF8F4]/75'
+                                            }`}
+                                        >
+                                            <td className="px-3 py-3.5 whitespace-nowrap">
+                                                <div className="flex items-center justify-center gap-1">
+                                                    <span
+                                                        title="Seret untuk mengubah urutan"
+                                                        className="inline-flex cursor-grab active:cursor-grabbing items-center rounded p-1 text-[#9A6B3F] hover:bg-[#F2EFE9]"
+                                                    >
+                                                        <GripVertical className="h-4 w-4" />
+                                                    </span>
+                                                    <span className="font-mono-tech w-5 text-center text-[11px] font-semibold text-[#666159]">
+                                                        #{idx + 1}
+                                                    </span>
+                                                    <div className="flex flex-col">
+                                                        <button
+                                                            type="button"
+                                                            disabled={reordering || idx === 0}
+                                                            onClick={() => moveUnitItem(idx, idx - 1)}
+                                                            aria-label={`Naikkan urutan ${u.name}`}
+                                                            className="rounded p-0.5 text-[#524E46] hover:bg-[#F2EFE9] hover:text-[#1C1B18] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                                                        >
+                                                            <ArrowUp className="h-3 w-3" />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            disabled={reordering || idx === items.length - 1}
+                                                            onClick={() => moveUnitItem(idx, idx + 1)}
+                                                            aria-label={`Turunkan urutan ${u.name}`}
+                                                            className="rounded p-0.5 text-[#524E46] hover:bg-[#F2EFE9] hover:text-[#1C1B18] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                                                        >
+                                                            <ArrowDown className="h-3 w-3" />
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td className="px-4 py-3.5">
+                                                <div className="flex items-center gap-3">
+                                                    <img
+                                                        src={resolveAssetUrl(
+                                                            u.cover_image,
+                                                            '/assets/production/type-tanaka.jpg',
+                                                        )}
+                                                        alt={u.name}
+                                                        draggable={false}
+                                                        className="h-9 w-12 shrink-0 rounded-lg object-cover bg-[#F2EFE9] border border-[#E3DDD3]"
+                                                    />
+                                                    <span className="font-semibold text-[#1C1B18]">{u.name}</span>
+                                                </div>
+                                            </td>
+                                            <td className="px-4 py-3.5 text-[#666159]">
+                                                {u.cluster?.name ?? `Klaster #${u.cluster_id}`} · {typeLabel}
+                                            </td>
+                                            <td className="px-4 py-3.5 font-mono-tech font-semibold text-[#1C1B18] whitespace-nowrap">
+                                                {formatRupiah(u.price)}
+                                            </td>
+                                            <td className="px-4 py-3.5 font-mono-tech text-xs text-[#524E46]">
+                                                {roomCount} Ruang
+                                            </td>
+                                            <td className="px-4 py-3.5">
+                                                <span
+                                                    className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                                                        STATUS_STYLE[u.status] ?? 'bg-[#F2EFE9] text-[#666159]'
+                                                    }`}
                                                 >
-                                                    Edit
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleDelete(u)}
-                                                    aria-label={`Hapus ${u.name}`}
-                                                    className="p-1.5 text-[#B42318] hover:bg-[#FCECEB] rounded-lg transition cursor-pointer inline-flex align-middle"
-                                                >
-                                                    <Trash2 className="h-4 w-4" strokeWidth={2} />
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
+                                                    {STATUS_LABEL[u.status] ?? u.status}
+                                                </span>
+                                            </td>
+                                            <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                                                <div className="inline-flex items-center gap-1.5">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => openEdit(u)}
+                                                        className="px-3 py-1.5 text-xs font-medium bg-[#F2EFE9] hover:bg-[#EAE4D8] text-[#1C1B18] rounded-lg transition cursor-pointer"
+                                                    >
+                                                        Edit
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleDelete(u)}
+                                                        aria-label={`Hapus ${u.name}`}
+                                                        className="p-1.5 text-[#B42318] hover:bg-[#FCECEB] rounded-lg transition cursor-pointer inline-flex align-middle"
+                                                    >
+                                                        <Trash2 className="h-4 w-4" strokeWidth={2} />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             )}
 

@@ -60,6 +60,7 @@ Route::prefix('v1')->group(function (): void {
         Route::put('/profile', [AdminProfileController::class, 'update']);
 
         Route::apiResource('/clusters', AdminClusterController::class);
+        Route::put('/unit-types/reorder', [AdminUnitTypeController::class, 'reorder']);
         Route::apiResource('/unit-types', AdminUnitTypeController::class)->parameters([
             'unit-types' => 'unitType',
         ]);

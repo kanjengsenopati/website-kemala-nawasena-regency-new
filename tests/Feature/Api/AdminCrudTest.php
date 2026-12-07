@@ -234,6 +234,43 @@ class AdminCrudTest extends TestCase
         $this->assertSame(3500, $updated->electricity_va);
     }
 
+    public function test_admin_can_reorder_unit_types_and_sync_cluster_order(): void
+    {
+        $units = UnitType::query()->ordered()->get();
+        $this->assertGreaterThanOrEqual(3, $units->count());
+
+        $ghania = $units->firstWhere('slug', 'type-ghania-95-70');
+        $this->assertNotNull($ghania);
+
+        $reorderedIds = array_values(array_merge(
+            [$ghania->id],
+            $units->where('id', '!=', $ghania->id)->pluck('id')->all()
+        ));
+
+        // Validasi 422 jika ids kosong atau duplikat
+        $this->withHeader('Authorization', 'Bearer '.$this->token)
+            ->putJson('/api/v1/admin/unit-types/reorder', ['ids' => []])
+            ->assertStatus(422);
+
+        $this->withHeader('Authorization', 'Bearer '.$this->token)
+            ->putJson('/api/v1/admin/unit-types/reorder', ['ids' => [$ghania->id, $ghania->id]])
+            ->assertStatus(422);
+
+        // Reorder sukses & auto-sync sort_order unit_types + clusters
+        $response = $this->withHeader('Authorization', 'Bearer '.$this->token)
+            ->putJson('/api/v1/admin/unit-types/reorder', ['ids' => $reorderedIds])
+            ->assertStatus(200)
+            ->assertJsonPath('data.0.id', $ghania->id)
+            ->assertJsonPath('data.0.sort_order', 1);
+
+        $this->assertSame($reorderedIds, collect($response->json('data'))->pluck('id')->all());
+
+        // Verifikasi halaman publik Beranda (/api/v1/home) ikut memprioritaskan klaster type-ghania di urutan pertama
+        $this->getJson('/api/v1/home')
+            ->assertStatus(200)
+            ->assertJsonPath('featured_clusters.0.slug', 'type-ghania');
+    }
+
     public function test_admin_crud_for_facilities_gallery_and_track_record(): void
     {
         // Facilities
