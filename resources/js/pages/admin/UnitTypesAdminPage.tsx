@@ -361,6 +361,7 @@ export function UnitTypesAdminPage() {
     >({});
     const [editingId, setEditingId] = useState<number | null>(null);
     const [saving, setSaving] = useState(false);
+    const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
     const [reordering, setReordering] = useState(false);
     const [draggingId, setDraggingId] = useState<number | null>(null);
     const [dragOverId, setDragOverId] = useState<number | null>(null);
@@ -513,10 +514,12 @@ export function UnitTypesAdminPage() {
             is_featured: true,
             is_published: true,
         });
+        setLastSavedAt(null);
         setShowForm(true);
     };
 
     const openEdit = (u: UnitType) => {
+        setLastSavedAt(null);
         const cover = u.cover_image || '/assets/production/type-tanaka.jpg';
         const gallery =
             u.gallery_images && u.gallery_images.length > 0
@@ -599,16 +602,24 @@ export function UnitTypesAdminPage() {
                 finishing_materials: cleanedSpecs,
             };
 
-            if (editingId) {
-                await adminApi.updateUnitType(editingId, payload);
+            const isEditing = editingId !== null;
+            if (isEditing) {
+                const res = await adminApi.updateUnitType(editingId, payload);
+                setItems((prev) => prev.map((item) => (item.id === res.data.id ? res.data : item)));
             } else {
-                await adminApi.createUnitType(payload);
+                const res = await adminApi.createUnitType(payload);
+                setEditingId(res.data.id);
+                setItems((prev) => [...prev, res.data]);
             }
-            setShowForm(false);
-            load();
+            const savedTime = new Date().toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false,
+            });
+            setLastSavedAt(savedTime);
             void notify({
                 variant: 'success',
-                title: editingId ? 'Data Unit Berhasil Diperbarui' : 'Unit Baru Ditambahkan',
+                title: isEditing ? 'Data Unit Berhasil Diperbarui' : 'Unit Baru Ditambahkan',
                 description: `Unit “${form.name}” beserta ${cleanedGallery.length} foto galeri, ${cleanedSpecs.length} keunggulan, dan ${form.tour_rooms.length} ruangan 360° telah disimpan.`,
             });
         } catch (err) {
@@ -867,7 +878,7 @@ export function UnitTypesAdminPage() {
                             onClick={() => setShowForm(false)}
                             className="shrink-0 text-xs font-medium text-[#666159] hover:text-[#1C1B18] cursor-pointer"
                         >
-                            Batal
+                            Tutup
                         </button>
                     </div>
 
@@ -2287,16 +2298,23 @@ export function UnitTypesAdminPage() {
 
                     {/* PERSISTENT FOOTER BAR ACROSS ALL TABS */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-[#E3DDD3]">
-                        <p className="font-mono-tech text-[11px] text-[#666159]">
-                            Ringkasan: {form.gallery_images.length} Foto Galeri · {form.finishing_materials.length} Keunggulan · {form.tour_rooms.length} Ruang 360° · Payload ~{estimatedPayloadKb} KB
-                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-mono-tech text-[11px] text-[#666159]">
+                                Ringkasan: {form.gallery_images.length} Foto Galeri · {form.finishing_materials.length} Keunggulan · {form.tour_rooms.length} Ruang 360° · Payload ~{estimatedPayloadKb} KB
+                            </p>
+                            {lastSavedAt && (
+                                <span className="inline-flex items-center rounded-full bg-[#2E6F40]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#2E6F40]">
+                                    ✓ Terakhir disimpan {lastSavedAt}
+                                </span>
+                            )}
+                        </div>
                         <div className="flex justify-end gap-3">
                             <button
                                 type="button"
                                 onClick={() => setShowForm(false)}
                                 className="px-4 py-2 text-xs font-semibold bg-[#F2EFE9] hover:bg-[#EAE4D8] text-[#1C1B18] rounded-lg whitespace-nowrap shrink-0 transition cursor-pointer"
                             >
-                                Batal
+                                Tutup
                             </button>
                             <button
                                 type="submit"
