@@ -197,7 +197,7 @@ export interface UnitTourRoom {
     description: string;
     initial_yaw: number;
     panorama_image: string;
-    view_mode?: 'equirectangular' | 'flat' | null;
+    view_mode?: 'equirectangular' | 'curved' | 'flat' | null;
     floor_level?: number;
     floor_label?: string;
     zone?: 'outdoor' | 'indoor';

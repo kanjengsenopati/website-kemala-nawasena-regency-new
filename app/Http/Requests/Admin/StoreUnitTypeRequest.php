@@ -48,7 +48,7 @@ class StoreUnitTypeRequest extends FormRequest
             'tour_rooms.*.description' => ['nullable', 'string', 'max:300'],
             'tour_rooms.*.initial_yaw' => ['nullable', 'numeric', 'min:-360', 'max:360'],
             'tour_rooms.*.panorama_image' => ['required_with:tour_rooms', 'string', 'max:500'],
-            'tour_rooms.*.view_mode' => ['nullable', 'in:equirectangular,flat'],
+            'tour_rooms.*.view_mode' => ['nullable', 'in:equirectangular,curved,flat'],
             'tour_rooms.*.floor_level' => ['nullable', 'integer', 'min:1', 'max:10'],
             'tour_rooms.*.floor_label' => ['nullable', 'string', 'max:40'],
             'tour_rooms.*.zone' => ['nullable', 'in:outdoor,indoor'],

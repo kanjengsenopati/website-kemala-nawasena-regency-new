@@ -17,8 +17,10 @@ const {
     EQUIRECTANGULAR_RATIO,
     EQUIRECTANGULAR_TOLERANCE,
     computeContainedFrame,
+    computeCurvedArc,
     coordsToYawPitch,
     getCachedImageDimensions,
+    isEquirectangularAllowed,
     isEquirectangularDimensions,
     percentToYawPitch,
     probeImageDimensions,
@@ -64,16 +66,61 @@ test('isEquirectangularDimensions memisahkan rasio 2:1 (±0.03 inklusif) dan fot
     }
 });
 
-test('resolveEffectiveViewMode menangani override eksplisit, SVG /assets/panoramas/, dan fallback', () => {
+test('resolveEffectiveViewMode menangani override eksplisit, 2:1 (360°), landscape wide (curved), dan portrait (flat)', () => {
     assert.equal(resolveEffectiveViewMode('/assets/panoramas/pano-living.svg', null, null), 'equirectangular');
     assert.equal(resolveEffectiveViewMode('/assets/panoramas/pano-living.svg', null, { width: 0, height: 0 }), 'equirectangular');
     assert.equal(resolveEffectiveViewMode('/assets/panoramas/pano-living.svg', 'flat', null), 'flat');
-    assert.equal(resolveEffectiveViewMode('/assets/arch/floorplan-lantai-1.svg', null, null), 'flat');
+    assert.equal(resolveEffectiveViewMode('/assets/panoramas/pano-living.svg', 'curved', null), 'curved');
     assert.equal(resolveEffectiveViewMode('/assets/arch/floorplan-lantai-1.svg', 'equirectangular', null), 'equirectangular');
-    assert.equal(resolveEffectiveViewMode('/media/uploads/2026/12/photo.jpg', null, null), 'flat');
-    assert.equal(resolveEffectiveViewMode('/media/uploads/2026/12/photo.jpg', null, { width: 1920, height: 1080 }), 'flat');
+    assert.equal(resolveEffectiveViewMode('/media/uploads/2026/12/photo.jpg', null, null), 'curved');
+    assert.equal(resolveEffectiveViewMode('/media/uploads/2026/12/photo.jpg', null, { width: 1024, height: 676 }), 'curved');
+    assert.equal(resolveEffectiveViewMode('/media/uploads/2026/12/photo.jpg', null, { width: 1920, height: 1080 }), 'curved');
+    assert.equal(resolveEffectiveViewMode('/media/uploads/2026/12/portrait.jpg', null, { width: 720, height: 1080 }), 'flat');
+    assert.equal(resolveEffectiveViewMode('/media/uploads/2026/12/square.jpg', null, { width: 1000, height: 1000 }), 'flat');
     assert.equal(resolveEffectiveViewMode('/media/uploads/2026/12/pano.jpg', null, { width: 4096, height: 2048 }), 'equirectangular');
     assert.equal(resolveEffectiveViewMode('/media/uploads/2026/12/pano.jpg', 'flat', { width: 4096, height: 2048 }), 'flat');
+
+    // Guard wajib R1: legacy explicitMode 'equirectangular' dengan dimensi non-2:1 diarahkan otomatis
+    assert.equal(
+        resolveEffectiveViewMode('/media/uploads/strip.jpg', 'equirectangular', { width: 1520, height: 336 }),
+        'curved',
+    );
+    assert.equal(
+        resolveEffectiveViewMode('/media/uploads/portrait.jpg', 'equirectangular', { width: 720, height: 1080 }),
+        'flat',
+    );
+
+    // isEquirectangularAllowed konsisten memeriksa rasio 2:1 atau fallback /assets/panoramas/
+    assert.equal(isEquirectangularAllowed('/media/uploads/strip.jpg', { width: 1520, height: 336 }), false);
+    assert.equal(isEquirectangularAllowed('/media/uploads/pano.jpg', { width: 4096, height: 2048 }), true);
+    assert.equal(isEquirectangularAllowed('/assets/panoramas/pano-living.svg', null), true);
+    assert.equal(isEquirectangularAllowed('/media/uploads/unknown.jpg', null), false);
+
+    const arcWide = computeCurvedArc(1024, 676, 58, 16 / 9);
+    assert.ok(arcWide.hSpanDeg >= 132 && arcWide.hSpanDeg <= 168);
+    assert.ok(arcWide.maxYawDeg >= 6 && arcWide.maxPitchDeg >= 4);
+});
+
+test('computeCurvedArc menghitung silinder lengkung proporsional bebas distorsi & aman pada strip ultra-wide dan ultrawide viewport', () => {
+    const stripArc = computeCurvedArc(1520, 336, 50, 1214 / 550);
+    const expectedArcWidth = 500 * ((stripArc.hSpanDeg * Math.PI) / 180);
+    const expectedArcHeight = expectedArcWidth / (1520 / 336);
+    assert.ok(stripArc.hSpanDeg < 360 && stripArc.hSpanDeg >= 200 && stripArc.hSpanDeg <= 236, `hSpanDeg=${stripArc.hSpanDeg}`);
+    assert.ok(Math.abs(stripArc.arcHeight - expectedArcHeight) < 1e-6, `arcHeight=${stripArc.arcHeight} != ${expectedArcHeight}`);
+    assert.ok(stripArc.vSpanDeg > 43 && stripArc.vSpanDeg < 47, `vSpanDeg=${stripArc.vSpanDeg} harus ~44.8°, bukan dipaksa >= 66°`);
+    assert.equal(stripArc.defaultFovDeg, 50);
+    assert.ok(stripArc.maxYawDeg > 20, `maxYawDeg=${stripArc.maxYawDeg} harus > 20°`);
+    assert.equal(stripArc.maxPitchDeg, 0);
+
+    // Kasus viewport ultrawide (3.0) dengan foto 4:3 (800x600)
+    const ultrawideArc = computeCurvedArc(800, 600, 68, 3.0);
+    assert.ok(ultrawideArc.maxYawDeg >= 0, `maxYawDeg=${ultrawideArc.maxYawDeg} tidak boleh negatif`);
+    const vHalfRad = ((ultrawideArc.maxFovDeg * Math.PI) / 180) / 2;
+    const hFovAtMax = (2 * Math.atan(Math.tan(vHalfRad) * 3.0) * 180) / Math.PI;
+    assert.ok(
+        hFovAtMax < ultrawideArc.hSpanDeg,
+        `hFovAtMax (${hFovAtMax.toFixed(2)}°) harus < hSpanDeg (${ultrawideArc.hSpanDeg}°)`,
+    );
 });
 
 test('computeContainedFrame menjaga rasio aspek eksak tanpa melampaui panggung pada desktop/mobile/ekstrem', () => {

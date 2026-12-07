@@ -4,7 +4,6 @@ import { resolveAssetUrl } from '../../lib/api';
 import {
     coordsToYawPitch,
     getCachedImageDimensions,
-    isEquirectangularDimensions,
     probeImageDimensions,
     resolveEffectiveViewMode,
     resolveFlatHotspotPercent,
@@ -53,7 +52,7 @@ export function PanoramaHotspotPicker({
         onMetaRef.current?.({
             width: measured.width,
             height: measured.height,
-            detectedMode: isEquirectangularDimensions(measured.width, measured.height) ? 'equirectangular' : 'flat',
+            detectedMode: resolveEffectiveViewMode(url, null, measured),
         });
     };
 
@@ -88,8 +87,8 @@ export function PanoramaHotspotPicker({
     };
 
     const effectiveMode = resolveEffectiveViewMode(resolvedUrl, viewMode, dims);
-    const isFlat = effectiveMode === 'flat';
-    const flatFrameDims = dims && dims.width > 0 && dims.height > 0 ? dims : { width: 16, height: 9 };
+    const isEquirectangular = effectiveMode === 'equirectangular';
+    const frameDims = dims && dims.width > 0 && dims.height > 0 ? dims : { width: 16, height: 9 };
 
     const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
         const rect = e.currentTarget.getBoundingClientRect();
@@ -106,11 +105,14 @@ export function PanoramaHotspotPicker({
             let topPct: number;
             let tooltipText: string;
 
-            if (isFlat) {
+            if (!isEquirectangular) {
                 const pos = resolveFlatHotspotPercent(hs);
                 leftPct = pos.x;
                 topPct = pos.y;
-                tooltipText = `${hs.label} (X ${Math.round(leftPct * 10) / 10}%, Y ${Math.round(topPct * 10) / 10}%)`;
+                tooltipText =
+                    effectiveMode === 'curved'
+                        ? `${hs.label} (Yaw ${hs.yaw}°, Pitch ${hs.pitch}° · X ${Math.round(leftPct * 10) / 10}%, Y ${Math.round(topPct * 10) / 10}%)`
+                        : `${hs.label} (X ${Math.round(leftPct * 10) / 10}%, Y ${Math.round(topPct * 10) / 10}%)`;
             } else {
                 const panoPos = yawPitchToPercent(hs.yaw, hs.pitch);
                 leftPct = Math.max(2, Math.min(98, panoPos.x));
@@ -141,34 +143,46 @@ export function PanoramaHotspotPicker({
             );
         });
 
+    const headerTitle =
+        effectiveMode === 'flat'
+            ? 'Visual Hotspot Picker — Foto Statis (Klik langsung di foto datar untuk menempatkan panah aktif)'
+            : effectiveMode === 'curved'
+              ? 'Visual Hotspot Picker — Panorama Melengkung (Klik langsung di foto wide untuk menempatkan panah aktif)'
+              : 'Visual Hotspot Picker — Panorama 360° (Klik langsung di foto 360° untuk menempatkan panah aktif)';
+
     return (
         <div className="space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#524E46]">
                 <span className="inline-flex items-center gap-1 font-semibold text-[#1C1B18]">
                     <Crosshair className="h-3.5 w-3.5 text-[#9A6B3F]" />
-                    {isFlat
-                        ? 'Visual Hotspot Picker (Klik langsung di foto datar untuk menempatkan panah aktif)'
-                        : 'Visual Hotspot Picker (Klik langsung di foto 360° untuk menempatkan panah aktif)'}
+                    {headerTitle}
                 </span>
                 <span className="font-mono-tech text-[10px] text-[#666159]">
                     {activeHotspotId ? 'Mode: Menempatkan hotspot terpilih' : 'Pilih hotspot di bawah terlebih dahulu'}
                 </span>
             </div>
+            <p className="text-[11px] leading-relaxed text-[#524E46]">
+                Pilih salah satu baris hotspot di bawah terlebih dahulu, lalu <strong>klik langsung titik tujuan pada gambar</strong> (mendukung foto datar, panorama melengkung, atau 360°). Koordinat <strong>Yaw</strong>, <strong>Pitch</strong>, <strong>X%</strong>, dan <strong>Y%</strong> terisi otomatis sesuai titik klik Anda.
+            </p>
 
-            {isFlat ? (
+            {!isEquirectangular ? (
                 <div className="flex justify-center rounded-xl border border-[#C7BCAA] bg-[#141311] p-2">
                     <div
-                        data-picker-mode="flat"
+                        data-picker-mode={effectiveMode}
                         onClick={handleClick}
                         style={{
-                            aspectRatio: `${flatFrameDims.width} / ${flatFrameDims.height}`,
-                            width: `min(100%, ${Math.floor(420 * (flatFrameDims.width / flatFrameDims.height))}px)`,
+                            aspectRatio: `${frameDims.width} / ${frameDims.height}`,
+                            width: `min(100%, ${Math.floor(420 * (frameDims.width / frameDims.height))}px)`,
                         }}
                         className="relative overflow-hidden rounded-lg bg-[#1C1B18] cursor-crosshair select-none"
                     >
                         <img
                             src={resolvedUrl}
-                            alt="Preview Foto Datar Proporsional"
+                            alt={
+                                effectiveMode === 'curved'
+                                    ? 'Preview Panorama Melengkung Proporsional'
+                                    : 'Preview Foto Datar Proporsional'
+                            }
                             onLoad={handleImageLoad}
                             className="block h-full w-full select-none pointer-events-none"
                         />
@@ -230,6 +244,9 @@ export function FloorplanPinPicker({ floorplanUrl, x, y, roomName, onPick }: Flo
                     X: {x}% · Y: {y}%
                 </span>
             </div>
+            <p className="text-[11px] leading-relaxed text-[#524E46]">
+                Klik langsung lokasi ruangan pada gambar denah untuk memperbarui titik pin posisi (<strong>Denah X%</strong> dan <strong>Denah Y%</strong>) yang tampil pada peta mini di viewer publik.
+            </p>
             <div
                 onClick={handleClick}
                 className="relative h-40 w-full overflow-hidden rounded-xl border border-[#C7BCAA] bg-[#F2EFE9] cursor-crosshair select-none"

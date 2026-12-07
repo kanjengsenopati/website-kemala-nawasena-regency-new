@@ -67,8 +67,8 @@ export function VirtualToursAdminPage() {
             setForm((p) => ({ ...p, panorama_image: res.url }));
             void notify({
                 variant: 'success',
-                title: 'Foto Panorama 360° Diunggah',
-                description: 'Klik Simpan Ruangan untuk menerapkan foto panorama baru.',
+                title: 'Foto Ruangan Diunggah',
+                description: 'Klik Simpan Ruangan untuk menerapkan foto ruangan baru.',
             });
         } catch (err) {
             void notify({
@@ -87,7 +87,7 @@ export function VirtualToursAdminPage() {
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-[13px] text-[#666159]">
-                    Kelola daftar ruangan panorama equirectangular 2:1, titik navigasi hotspot, dan posisi pada denah.
+                    Kelola daftar ruangan tur virtual (mendukung foto 360° rasio 2:1, foto wide melengkung, maupun foto datar), titik navigasi hotspot, dan posisi pada denah.
                 </p>
                 <button
                     type="button"
@@ -140,6 +140,9 @@ export function VirtualToursAdminPage() {
                                 value={form.room_code}
                                 onChange={(e) => setForm({ ...form, room_code: e.target.value })}
                             />
+                            <p className="mt-1 text-[11px] text-[#666159]">
+                                Kode urutan tampilan ruangan di navigasi tur (mis. 01, 02, 03).
+                            </p>
                         </div>
                         <div className="md:col-span-2">
                             <label className={labelCls}>Nama Ruangan *</label>
@@ -149,22 +152,28 @@ export function VirtualToursAdminPage() {
                                 value={form.title}
                                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                             />
+                            <p className="mt-1 text-[11px] text-[#666159]">
+                                Nama ruangan yang tampil pada judul viewer publik (mis. Teras Depan atau Ruang Tamu).
+                            </p>
                         </div>
 
                         <div className="md:col-span-3">
-                            <label className={labelCls}>Foto Panorama Equirectangular 2:1 *</label>
+                            <label className={labelCls}>Foto Ruangan / Panorama (360° 2:1 atau Wide/Datar) *</label>
+                            <p className="mb-2 text-[11px] leading-relaxed text-[#524E46]">
+                                Mendukung foto kamera 360° (rasio 2:1) maupun foto wide/datar (mis. 1520×336 atau 16:9). Sistem publik otomatis mendeteksi rasio gambar agar tidak timbul garis potongan vertikal (seam).
+                            </p>
                             <div className="rounded-xl border border-[#E3DDD3] bg-[#FAF8F4] p-4 flex flex-wrap items-center gap-4">
                                 {form.panorama_image && (
                                     <img
                                         src={resolveAssetUrl(form.panorama_image)}
-                                        alt={form.title || 'Preview 360'}
+                                        alt={form.title || 'Preview Ruangan'}
                                         className="h-20 w-40 rounded-xl object-cover border border-[#E3DDD3] bg-[#1C1B18] shrink-0"
                                     />
                                 )}
                                 <div className="flex-1 min-w-[200px] space-y-2">
                                     <div className="flex flex-wrap items-center gap-2">
                                         <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#9A6B3F] hover:bg-[#7D5530] px-3.5 py-1.5 text-xs font-semibold text-white transition">
-                                            <Upload className="h-3.5 w-3.5" /> Ganti Panorama 360°
+                                            <Upload className="h-3.5 w-3.5" /> Unggah / Ganti Foto Ruangan
                                             <input
                                                 type="file"
                                                 accept="image/*"
@@ -176,7 +185,9 @@ export function VirtualToursAdminPage() {
                                                 }}
                                             />
                                         </label>
-                                        <span className="text-xs text-[#666159]">atau tempel URL panorama 2:1</span>
+                                        <span className="text-xs text-[#666159]">
+                                            atau tempel URL foto panorama / wide
+                                        </span>
                                     </div>
                                     <input
                                         className={`${inputCls} font-mono-tech text-xs`}
@@ -196,6 +207,9 @@ export function VirtualToursAdminPage() {
                                 value={form.hotspot_label}
                                 onChange={(e) => setForm({ ...form, hotspot_label: e.target.value })}
                             />
+                            <p className="mt-1 text-[11px] text-[#666159]">
+                                Teks tombol panah yang diklik pengunjung untuk berpindah ke ruangan tujuan.
+                            </p>
                         </div>
                         <div>
                             <label className={labelCls}>Target Kode Ruang</label>
@@ -205,6 +219,9 @@ export function VirtualToursAdminPage() {
                                 value={form.hotspot_target_code}
                                 onChange={(e) => setForm({ ...form, hotspot_target_code: e.target.value })}
                             />
+                            <p className="mt-1 text-[11px] text-[#666159]">
+                                Kode ruang tujuan saat tombol hotspot diklik (mis. 02 untuk menuju Ruang 02).
+                            </p>
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                             <div>
@@ -229,6 +246,46 @@ export function VirtualToursAdminPage() {
                                     onChange={(e) => setForm({ ...form, floorplan_y: Number(e.target.value) })}
                                 />
                             </div>
+                            <p className="col-span-2 text-[11px] text-[#666159]">
+                                Posisi titik pin ruangan pada peta denah mini (5%–95% dari sisi kiri &amp; atas).
+                            </p>
+                        </div>
+
+                        <div>
+                            <label className={labelCls}>Arah Horizontal Hotspot / Yaw (°)</label>
+                            <input
+                                className={`${inputCls} font-mono-tech`}
+                                type="number"
+                                min={-180}
+                                max={180}
+                                step={0.1}
+                                value={form.hotspot_yaw}
+                                onChange={(e) => {
+                                    const val = Number(e.target.value);
+                                    setForm({ ...form, hotspot_yaw: Number.isFinite(val) ? val : 0 });
+                                }}
+                            />
+                            <p className="mt-1 text-[11px] text-[#666159]">
+                                Posisi kiri–kanan tombol panah: <code>0°</code> = tengah foto, negatif = kiri, positif = kanan (-180° s/d +180°).
+                            </p>
+                        </div>
+                        <div>
+                            <label className={labelCls}>Sudut Vertikal Hotspot / Pitch (°)</label>
+                            <input
+                                className={`${inputCls} font-mono-tech`}
+                                type="number"
+                                min={-90}
+                                max={90}
+                                step={0.1}
+                                value={form.hotspot_pitch}
+                                onChange={(e) => {
+                                    const val = Number(e.target.value);
+                                    setForm({ ...form, hotspot_pitch: Number.isFinite(val) ? val : 0 });
+                                }}
+                            />
+                            <p className="mt-1 text-[11px] text-[#666159]">
+                                Ketinggian atas–bawah tombol panah: <code>0°</code> = tengah, negatif = turun ke lantai, positif = naik ke atas (-90° s/d +90°).
+                            </p>
                         </div>
 
                         <div className="md:col-span-3">
@@ -239,6 +296,9 @@ export function VirtualToursAdminPage() {
                                 value={form.description}
                                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                             />
+                            <p className="mt-1 text-[11px] text-[#666159]">
+                                Narasi singkat mengenai ruangan atau fitur utama yang sedang dilihat pengunjung pada viewer publik.
+                            </p>
                         </div>
                     </div>
 

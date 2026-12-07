@@ -5,6 +5,7 @@ import {
     ChevronDown,
     ChevronUp,
     Compass,
+    Eye,
     Image as ImageIcon,
     ListChecks,
     Plus,
@@ -12,6 +13,7 @@ import {
     SlidersHorizontal,
     Trash2,
     Upload,
+    X,
 } from 'lucide-react';
 import { adminApi, ApiError, formatRupiah, resolveAssetUrl } from '../../lib/api';
 import { useFeedback } from '../../context/FeedbackContext';
@@ -19,7 +21,9 @@ import type { Cluster, CompanyProfile, TourHotspotKind, UnitTourHotspot, UnitTou
 import { Text } from '../../components/ui/Typography';
 import { CurrencyInput } from '../../components/ui/CurrencyInput';
 import { FloorplanPinPicker, PanoramaHotspotPicker } from '../../components/admin/TourVisualPicker';
+import { VirtualTour360 } from '../../components/public/VirtualTour360';
 import {
+    isEquirectangularAllowed,
     percentToYawPitch,
     resolveEffectiveViewMode,
     resolveFlatHotspotPercent,
@@ -349,6 +353,7 @@ export function UnitTypesAdminPage() {
     const [showForm, setShowForm] = useState(false);
     const [editorTab, setEditorTab] = useState<EditorTab>('info');
     const [openRoomId, setOpenRoomId] = useState<string | null>(null);
+    const [previewRoomId, setPreviewRoomId] = useState<string | null>(null);
     const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
     const [roomImageMeta, setRoomImageMeta] = useState<
         Record<string, { url: string; width: number; height: number; detectedMode: TourViewMode }>
@@ -1319,7 +1324,7 @@ export function UnitTypesAdminPage() {
                                             Walkthrough Tur 360° Multi-Lantai ({form.tour_rooms.length} Titik)
                                         </h3>
                                         <p className="text-[11px] text-[#524E46]">
-                                            Atur urutan dari Teras → Pintu → Ruang Tamu → Tangga Lt. 2 → Halaman Belakang. Klik langsung di preview foto 360° &amp; denah untuk menaruh titik arah.
+                                            Atur urutan dari Teras → Pintu → Ruang Tamu → Tangga Lt. 2 → Halaman Belakang. Mendukung foto kamera 360° (2:1), panorama wide melengkung (mis. 1520×336), maupun foto potret datar.
                                         </p>
                                     </div>
                                 </div>
@@ -1339,6 +1344,27 @@ export function UnitTypesAdminPage() {
                                         + Tambah Ruangan 360°
                                     </button>
                                 </div>
+                            </div>
+
+                            {/* Panduan Alur Pengaturan Ruangan (4 Langkah Singkat) */}
+                            <div className="rounded-xl border border-[#E3DDD3] bg-[#FAF8F4] p-3 text-[11px] leading-relaxed text-[#524E46]">
+                                <p className="font-semibold text-[#1C1B18] mb-1">
+                                    Panduan Alur Pengaturan Ruangan Tur Virtual:
+                                </p>
+                                <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 list-decimal pl-4">
+                                    <li>
+                                        <strong>Identitas &amp; Arah Awal:</strong> Isi nama ruangan, lantai, zona, dan arah hadap awal kamera (<code>Initial Yaw</code>).
+                                    </li>
+                                    <li>
+                                        <strong>Unggah Foto &amp; Mode:</strong> Unggah foto (maks. 15 MB); rasio <code>2:1</code>, wide non-2:1, atau potret terdeteksi otomatis.
+                                    </li>
+                                    <li>
+                                        <strong>Visual Picker &amp; Denah:</strong> Klik gambar untuk menaruh posisi panah (<code>Yaw</code>/<code>Pitch</code>) dan klik denah untuk pin lantai.
+                                    </li>
+                                    <li>
+                                        <strong>Uji Putar &amp; Simpan:</strong> Haluskan koordinat panah jika perlu, klik <strong>Test Putar Langsung</strong>, lalu <strong>Simpan Unit</strong>.
+                                    </li>
+                                </ol>
                             </div>
 
                             {form.tour_rooms.length === 0 ? (
@@ -1375,6 +1401,20 @@ export function UnitTypesAdminPage() {
                                                 ? { width: activeMeta.width, height: activeMeta.height }
                                                 : null,
                                         );
+                                        const is360LockedByAspect = Boolean(
+                                            activeMeta &&
+                                                !isEquirectangularAllowed(resolvedRoomUrl, {
+                                                    width: activeMeta.width,
+                                                    height: activeMeta.height,
+                                                }),
+                                        );
+                                        const isLegacyEquirectFallback = Boolean(
+                                            is360LockedByAspect && room.view_mode === 'equirectangular',
+                                        );
+                                        const displayRoomMode: TourViewMode =
+                                            is360LockedByAspect && effectiveRoomMode === 'equirectangular'
+                                                ? activeMeta!.detectedMode
+                                                : effectiveRoomMode;
 
                                         return (
                                             <div
@@ -1437,9 +1477,13 @@ export function UnitTypesAdminPage() {
                                                 {/* Expanded Room Details */}
                                                 {isOpen && (
                                                     <div className="border-t border-[#E3DDD3] bg-white p-4 space-y-4">
+                                                        <div className="rounded-xl border border-[#E3DDD3] bg-[#FAF8F4] px-3 py-2 text-[11px] leading-relaxed text-[#524E46]">
+                                                            <strong className="text-[#1C1B18]">Identitas Ruangan &amp; Arah Kamera Awal:</strong>{' '}
+                                                            Lengkapi nama, posisi lantai, dan zona ruangan agar navigasi peta mini akurat.
+                                                        </div>
                                                         <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-                                                            <div className="md:col-span-6">
-                                                                <label className="mb-1 block text-[11px] font-medium text-[#524E46]">
+                                                            <div className="md:col-span-5">
+                                                                <label className="mb-1 block text-[11px] font-semibold text-[#1C1B18]">
                                                                     Nama Ruangan / Titik
                                                                 </label>
                                                                 <input
@@ -1450,9 +1494,12 @@ export function UnitTypesAdminPage() {
                                                                     }
                                                                     className="w-full rounded-lg border border-[#E3DDD3] bg-white px-3 py-1.5 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
                                                                 />
+                                                                <p className="mt-1 text-[10px] text-[#666159]">
+                                                                    Contoh: Teras &amp; Carport Depan, Ruang Tamu, atau Balkon Lantai 2.
+                                                                </p>
                                                             </div>
                                                             <div className="md:col-span-2">
-                                                                <label className="mb-1 block text-[11px] font-medium text-[#524E46]">
+                                                                <label className="mb-1 block text-[11px] font-semibold text-[#1C1B18]">
                                                                     Lantai
                                                                 </label>
                                                                 <select
@@ -1476,9 +1523,12 @@ export function UnitTypesAdminPage() {
                                                                         </option>
                                                                     ))}
                                                                 </select>
+                                                                <p className="mt-1 text-[10px] text-[#666159]">
+                                                                    Kelompok denah lantai.
+                                                                </p>
                                                             </div>
                                                             <div className="md:col-span-2">
-                                                                <label className="mb-1 block text-[11px] font-medium text-[#524E46]">
+                                                                <label className="mb-1 block text-[11px] font-semibold text-[#1C1B18]">
                                                                     Zona
                                                                 </label>
                                                                 <select
@@ -1493,10 +1543,13 @@ export function UnitTypesAdminPage() {
                                                                     <option value="indoor">Interior</option>
                                                                     <option value="outdoor">Outdoor</option>
                                                                 </select>
+                                                                <p className="mt-1 text-[10px] text-[#666159]">
+                                                                    Area dalam atau luar rumah.
+                                                                </p>
                                                             </div>
-                                                            <div className="md:col-span-2">
-                                                                <label className="mb-1 block text-[11px] font-medium text-[#524E46]">
-                                                                    Arah Awal (°)
+                                                            <div className="md:col-span-3">
+                                                                <label className="mb-1 block text-[11px] font-semibold text-[#1C1B18]">
+                                                                    Arah Awal Kamera / Initial Yaw (°)
                                                                 </label>
                                                                 <input
                                                                     type="number"
@@ -1508,9 +1561,12 @@ export function UnitTypesAdminPage() {
                                                                     }
                                                                     className="w-full rounded-lg border border-[#E3DDD3] bg-white px-3 py-1.5 font-mono-tech text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
                                                                 />
+                                                                <p className="mt-1 text-[10px] text-[#666159]">
+                                                                    Arah hadap kamera saat pengunjung pertama kali membuka ruangan ini; 0° = tengah foto.
+                                                                </p>
                                                             </div>
-                                                            <div className="md:col-span-8">
-                                                                <label className="mb-1 block text-[11px] font-medium text-[#524E46]">
+                                                            <div className="md:col-span-12">
+                                                                <label className="mb-1 block text-[11px] font-semibold text-[#1C1B18]">
                                                                     Deskripsi Sudut Pandang
                                                                 </label>
                                                                 <input
@@ -1523,39 +1579,176 @@ export function UnitTypesAdminPage() {
                                                                     }
                                                                     className="w-full rounded-lg border border-[#E3DDD3] bg-white px-3 py-1.5 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
                                                                 />
+                                                                <p className="mt-1 text-[10px] text-[#666159]">
+                                                                    Keterangan singkat ruangan yang tampil di bilah informasi viewer publik.
+                                                                </p>
                                                             </div>
-                                                            <div className="md:col-span-4">
-                                                                <label className="mb-1 block text-[11px] font-medium text-[#524E46]">
-                                                                    Mode Tampilan
-                                                                </label>
-                                                                <select
-                                                                    aria-label="Mode Tampilan"
-                                                                    value={room.view_mode ?? ''}
-                                                                    onChange={(e) => {
-                                                                        const val = e.target.value;
-                                                                        updateTourRoom(room.id, {
-                                                                            view_mode:
-                                                                                val === 'flat' || val === 'equirectangular'
-                                                                                    ? val
-                                                                                    : null,
-                                                                        });
-                                                                    }}
-                                                                    className="w-full rounded-lg border border-[#E3DDD3] bg-white px-2.5 py-1.5 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
-                                                                >
-                                                                    <option value="">Otomatis (Sesuai Rasio)</option>
-                                                                    <option value="flat">Foto Datar (Proporsional)</option>
-                                                                    <option value="equirectangular">Panorama 360° (2:1)</option>
-                                                                </select>
+                                                            <div className="md:col-span-12 space-y-2 pt-1">
+                                                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                                                    <div>
+                                                                        <span className="text-[11px] font-semibold text-[#1C1B18] block">
+                                                                            Mode Tampilan di Website Publik
+                                                                        </span>
+                                                                        <span className="text-[10px] text-[#524E46]">
+                                                                            Pilih <strong>Otomatis (Disarankan)</strong> agar sistem memilih mode terbaik sesuai rasio foto: <strong>Panorama Interaktif 3D</strong> untuk foto wide/melengkung (mis. 1520×336 atau 16:9), <strong>Putar 360° Penuh</strong> khusus foto 2:1, dan <strong>Foto Statis 1 Arah</strong> untuk foto potret.
+                                                                        </span>
+                                                                    </div>
+                                                                    <div className="flex items-center gap-2 shrink-0">
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() =>
+                                                                                updateTourRoom(room.id, {
+                                                                                    view_mode: null,
+                                                                                })
+                                                                            }
+                                                                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition cursor-pointer border ${
+                                                                                !room.view_mode
+                                                                                    ? 'border-[#9A6B3F] bg-[#9A6B3F] text-white'
+                                                                                    : 'border-[#E3DDD3] bg-white text-[#524E46] hover:border-[#9A6B3F]'
+                                                                            }`}
+                                                                        >
+                                                                            Otomatis (Disarankan)
+                                                                        </button>
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => setPreviewRoomId(room.id)}
+                                                                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#1C1B18] hover:bg-[#9A6B3F] px-3 py-1 text-[11px] font-semibold text-[#FAF8F4] transition cursor-pointer"
+                                                                        >
+                                                                            <Eye className="h-3.5 w-3.5" />
+                                                                            Test Putar Langsung
+                                                                        </button>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                                                    {[
+                                                                        {
+                                                                            value: 'curved' as const,
+                                                                            title: 'Panorama Interaktif 3D',
+                                                                            badge: 'Cocok Foto Wide',
+                                                                            desc: 'Untuk foto wide / panoramic non-2:1 (mis. 1520×336 atau 16:9). Melengkung proporsional, bisa digeser kiri–kanan tanpa garis belahan.',
+                                                                        },
+                                                                        {
+                                                                            value: 'equirectangular' as const,
+                                                                            title: 'Putar 360° Penuh',
+                                                                            badge: 'Foto 360° (2:1)',
+                                                                            desc: 'Khusus foto kamera 360° penuh (rasio 2:1) agar bisa berputar 360° ke segala arah.',
+                                                                        },
+                                                                        {
+                                                                            value: 'flat' as const,
+                                                                            title: 'Foto Statis 1 Arah',
+                                                                            badge: 'Datar Utuh',
+                                                                            desc: 'Tampil proporsional utuh tanpa rotasi (cocok untuk foto potret atau detail statis).',
+                                                                        },
+                                                                    ].map((opt) => {
+                                                                        const isActive = displayRoomMode === opt.value;
+                                                                        const isAutoRecommended =
+                                                                            activeMeta?.detectedMode === opt.value;
+                                                                        const isLocked =
+                                                                            opt.value === 'equirectangular' &&
+                                                                            is360LockedByAspect;
+                                                                        return (
+                                                                            <button
+                                                                                key={opt.value}
+                                                                                type="button"
+                                                                                disabled={isLocked}
+                                                                                aria-disabled={isLocked}
+                                                                                aria-pressed={isActive}
+                                                                                data-view-mode-option={opt.value}
+                                                                                onClick={() => {
+                                                                                    if (isLocked) return;
+                                                                                    updateTourRoom(room.id, {
+                                                                                        view_mode: opt.value,
+                                                                                    });
+                                                                                }}
+                                                                                className={`text-left rounded-xl border p-2.5 transition space-y-1 ${
+                                                                                    isLocked
+                                                                                        ? 'border-[#E3DDD3] bg-[#F5F2EC] opacity-60 cursor-not-allowed'
+                                                                                        : isActive
+                                                                                          ? 'border-[#9A6B3F] bg-[#9A6B3F]/8 ring-1 ring-[#9A6B3F]/40 cursor-pointer'
+                                                                                          : 'border-[#E3DDD3] bg-white hover:border-[#9A6B3F]/60 cursor-pointer'
+                                                                                }`}
+                                                                            >
+                                                                                <div className="flex items-center justify-between gap-1.5">
+                                                                                    <span className="text-xs font-bold text-[#1C1B18]">
+                                                                                        {opt.title}
+                                                                                    </span>
+                                                                                    <span
+                                                                                        className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                                                                                            isLocked
+                                                                                                ? 'bg-[#B4690E]/15 text-[#8A4F08]'
+                                                                                                : isAutoRecommended
+                                                                                                  ? 'bg-[#2E6F40]/15 text-[#2E6F40]'
+                                                                                                  : 'bg-[#EFEAE0] text-[#524E46]'
+                                                                                        }`}
+                                                                                    >
+                                                                                        {isLocked
+                                                                                            ? 'Terkunci (Butuh 2:1)'
+                                                                                            : isAutoRecommended
+                                                                                              ? 'Rekomendasi'
+                                                                                              : opt.badge}
+                                                                                    </span>
+                                                                                </div>
+                                                                                <p className="text-[11px] leading-snug text-[#524E46]">
+                                                                                    {opt.desc}
+                                                                                </p>
+                                                                            </button>
+                                                                        );
+                                                                    })}
+                                                                </div>
+
+                                                                {is360LockedByAspect && activeMeta && (
+                                                                    <div
+                                                                        data-testid="room-360-lock-notice"
+                                                                        className="rounded-xl border border-[#B4690E]/30 bg-[#B4690E]/8 px-3 py-2 text-[11px] leading-relaxed text-[#6E3F07]"
+                                                                    >
+                                                                        {isLegacyEquirectFallback ? (
+                                                                            <span>
+                                                                                <strong>Pengamanan Otomatis Aktif:</strong> Pengaturan lama ruangan ini sempat memakai <em>Putar 360° Penuh</em>, padahal foto terukur beresolusi{' '}
+                                                                                <code>
+                                                                                    {activeMeta.width}×{activeMeta.height}
+                                                                                </code>{' '}
+                                                                                (rasio{' '}
+                                                                                <code>
+                                                                                    {(activeMeta.width / activeMeta.height).toFixed(2)}:1
+                                                                                </code>
+                                                                                , bukan 2:1). Sistem otomatis mengarahkannya menjadi{' '}
+                                                                                <strong>
+                                                                                    {activeMeta.detectedMode === 'curved'
+                                                                                        ? 'Panorama Interaktif 3D (Melengkung)'
+                                                                                        : 'Foto Statis 1 Arah'}
+                                                                                </strong>{' '}
+                                                                                di website publik agar tidak muncul garis potongan vertikal (seam).
+                                                                            </span>
+                                                                        ) : (
+                                                                            <span>
+                                                                                <strong>Mode Putar 360° Penuh Dikunci:</strong> Foto ruangan ini beresolusi{' '}
+                                                                                <code>
+                                                                                    {activeMeta.width}×{activeMeta.height}
+                                                                                </code>{' '}
+                                                                                (bukan rasio 2:1). Foto non-2:1 otomatis dikunci ke{' '}
+                                                                                <strong>Panorama Interaktif 3D</strong> atau{' '}
+                                                                                <strong>Foto Statis 1 Arah</strong> agar ujung kiri dan kanan foto tidak menyambung paksa menjadi garis potongan vertikal (seam).
+                                                                            </span>
+                                                                        )}
+                                                                    </div>
+                                                                )}
                                                             </div>
                                                         </div>
 
-                                                        {/* Unggah Foto Ruangan / Tekstur Panorama (Support 360° 2:1 & Foto Datar) */}
+                                                        {/* Unggah Foto Ruangan / Tekstur Panorama (Support 360° 2:1, Wide Non-2:1, & Foto Datar) */}
                                                         <div className="space-y-1.5">
                                                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                                                <span className="text-[11px] font-medium text-[#524E46]">
-                                                                    Foto / Tekstur Ruangan — {room.name} (Maks. 15 MB · Panorama 360° 2:1 atau Foto Datar)
+                                                                <span className="text-[11px] font-semibold text-[#1C1B18]">
+                                                                    Foto / Tekstur Ruangan — {room.name}
+                                                                </span>
+                                                                <span className="text-[10px] text-[#524E46]">
+                                                                    Maks. 15 MB · Mendukung 360° (2:1), Wide Non-2:1 (mis. 1520×336 / 16:9), &amp; Potret
                                                                 </span>
                                                             </div>
+                                                            <p className="text-[11px] leading-relaxed text-[#524E46]">
+                                                                Unggah foto baru atau pilih preset di bawah. Saat foto diganti, <strong>Mode Tampilan</strong> otomatis direset ke <strong>Otomatis (Disarankan)</strong> agar langsung menyesuaikan rasio foto terbaru.
+                                                            </p>
                                                             <div className="rounded-xl border border-[#E3DDD3] bg-[#FAF8F4] p-3 flex flex-col gap-2.5">
                                                                 <div className="flex-1 space-y-2 min-w-0">
                                                                     <div className="flex flex-wrap items-center gap-2">
@@ -1573,6 +1766,7 @@ export function UnitTypesAdminPage() {
                                                                                         (url) =>
                                                                                             updateTourRoom(room.id, {
                                                                                                 panorama_image: url,
+                                                                                                view_mode: null,
                                                                                             }),
                                                                                         `Foto ${room.name}`,
                                                                                     );
@@ -1580,7 +1774,7 @@ export function UnitTypesAdminPage() {
                                                                             />
                                                                         </label>
                                                                         <span className="text-[11px] text-[#524E46]">
-                                                                            JPG / WebP / PNG / SVG · Otomatis mendeteksi 360° (2:1) vs Foto Datar
+                                                                            JPG / WebP / PNG / SVG · Deteksi otomatis 360° (2:1), Wide Melengkung, atau Potret Datar
                                                                         </span>
                                                                     </div>
                                                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1596,6 +1790,7 @@ export function UnitTypesAdminPage() {
                                                                                 if (e.target.value) {
                                                                                     updateTourRoom(room.id, {
                                                                                         panorama_image: e.target.value,
+                                                                                        view_mode: null,
                                                                                     });
                                                                                 }
                                                                             }}
@@ -1614,6 +1809,9 @@ export function UnitTypesAdminPage() {
                                                                             onChange={(e) =>
                                                                                 updateTourRoom(room.id, {
                                                                                     panorama_image: e.target.value,
+                                                                                    ...(room.view_mode === 'equirectangular'
+                                                                                        ? { view_mode: null }
+                                                                                        : {}),
                                                                                 })
                                                                             }
                                                                             placeholder="Atau tempel URL foto/panorama..."
@@ -1625,23 +1823,30 @@ export function UnitTypesAdminPage() {
                                                                     <div
                                                                         data-testid="room-media-meta-badge"
                                                                         className={`inline-flex flex-wrap items-center gap-1.5 self-start rounded-lg border px-2.5 py-1 text-[11px] font-medium ${
-                                                                            effectiveRoomMode === 'flat'
+                                                                            displayRoomMode === 'flat'
                                                                                 ? 'border-[#9A6B3F]/30 bg-[#9A6B3F]/10 text-[#6F4B2A]'
                                                                                 : 'border-[#2E6F40]/30 bg-[#2E6F40]/10 text-[#2E6F40]'
                                                                         }`}
                                                                     >
                                                                         <span>
-                                                                            {activeMeta.detectedMode === 'flat'
-                                                                                ? `Terdeteksi Foto Non-360° (${activeMeta.width}×${activeMeta.height} · ${(activeMeta.width / activeMeta.height).toFixed(2)}:1) → Mode Datar Proporsional`
-                                                                                : `Terdeteksi Panorama 360° (${activeMeta.width}×${activeMeta.height} · ${(activeMeta.width / activeMeta.height).toFixed(2)}:1) → Mode Panorama 360°`}
+                                                                            {activeMeta.detectedMode === 'equirectangular'
+                                                                                ? `Terdeteksi Foto 360° Penuh (${activeMeta.width}×${activeMeta.height} · ${(activeMeta.width / activeMeta.height).toFixed(2)}:1) → Rekomendasi: Putar 360° Penuh`
+                                                                                : activeMeta.detectedMode === 'curved'
+                                                                                  ? `Terdeteksi Foto Wide (${activeMeta.width}×${activeMeta.height} · ${(activeMeta.width / activeMeta.height).toFixed(2)}:1) → Rekomendasi: Panorama Interaktif 3D`
+                                                                                  : `Terdeteksi Foto Potret/Statis (${activeMeta.width}×${activeMeta.height} · ${(activeMeta.width / activeMeta.height).toFixed(2)}:1) → Rekomendasi: Foto Statis 1 Arah`}
                                                                         </span>
                                                                         {room.view_mode &&
                                                                             room.view_mode !== activeMeta.detectedMode && (
                                                                                 <span className="font-mono-tech text-[10px] opacity-85">
-                                                                                    · Override Manual:{' '}
-                                                                                    {room.view_mode === 'flat'
-                                                                                        ? 'Foto Datar'
-                                                                                        : 'Panorama 360°'}
+                                                                                    {isLegacyEquirectFallback
+                                                                                        ? '· Mode Lama 360° Diamankan Otomatis ke Publik'
+                                                                                        : `· Dipilih Manual: ${
+                                                                                              room.view_mode === 'flat'
+                                                                                                  ? 'Foto Statis'
+                                                                                                  : room.view_mode === 'curved'
+                                                                                                    ? 'Panorama Interaktif 3D'
+                                                                                                    : 'Putar 360° Penuh'
+                                                                                          }`}
                                                                                 </span>
                                                                             )}
                                                                     </div>
@@ -1649,12 +1854,16 @@ export function UnitTypesAdminPage() {
                                                             </div>
                                                         </div>
 
-                                                        {/* Visual Pickers: 360 / Flat Hotspot Picker + Denah Pin Picker */}
+                                                        {/* Visual Pickers: 360 / Curved / Flat Hotspot Picker + Denah Pin Picker */}
                                                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                                                             <div className="lg:col-span-8">
                                                                 <PanoramaHotspotPicker
                                                                     panoramaUrl={room.panorama_image}
-                                                                    viewMode={room.view_mode ?? null}
+                                                                    viewMode={
+                                                                        isLegacyEquirectFallback
+                                                                            ? activeMeta?.detectedMode ?? null
+                                                                            : room.view_mode ?? null
+                                                                    }
                                                                     hotspots={room.hotspots ?? []}
                                                                     activeHotspotId={selectedHsId}
                                                                     onSelectHotspot={(id) => setActiveHotspotId(id)}
@@ -1697,9 +1906,9 @@ export function UnitTypesAdminPage() {
                                                         </div>
 
                                                         {/* Titik Navigasi Antar-Ruang (Multi-Hotspots) */}
-                                                        <div className="border-t border-[#E3DDD3] pt-3 space-y-2">
-                                                            <div className="flex items-center justify-between">
-                                                                <span className="text-[11px] font-semibold text-[#524E46]">
+                                                        <div className="border-t border-[#E3DDD3] pt-3 space-y-2.5">
+                                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                                <span className="text-[11px] font-semibold text-[#1C1B18]">
                                                                     Titik Navigasi / Panah Arah ({hsCount}) — klik baris untuk mengaktifkan Visual Picker
                                                                 </span>
                                                                 <button
@@ -1711,6 +1920,27 @@ export function UnitTypesAdminPage() {
                                                                 </button>
                                                             </div>
 
+                                                            {/* Kotak Panduan Narasi Koordinat (Yaw & Pitch) */}
+                                                            <div
+                                                                data-testid="hotspot-coordinate-guide"
+                                                                className="rounded-xl border border-[#E3DDD3] bg-[#FAF8F4] p-3 text-[11px] leading-relaxed text-[#524E46] space-y-1"
+                                                            >
+                                                                <p className="font-semibold text-[#1C1B18]">
+                                                                    Panduan Kolom Titik Navigasi (Yaw &amp; Pitch):
+                                                                </p>
+                                                                <ul className="list-disc pl-4 space-y-0.5">
+                                                                    <li>
+                                                                        <strong>Arah Horizontal / Yaw (-180° s/d +180°):</strong> Mengatur posisi kiri–kanan tombol panah (<code>0°</code> = tepat di tengah foto, nilai negatif = ke arah kiri, nilai positif = ke arah kanan; mis. <code>8°</code> = sedikit ke kanan dari tengah).
+                                                                    </li>
+                                                                    <li>
+                                                                        <strong>Sudut Vertikal / Pitch (-90° s/d +90°):</strong> Mengatur ketinggian atas–bawah tombol panah (<code>0°</code> = sejajar garis pandang tengah, nilai negatif = turun ke arah lantai/jalan, nilai positif = naik ke arah atap/tangga; mis. <code>-12°</code> = sedikit turun ke permukaan lantai/jalan).
+                                                                    </li>
+                                                                    <li>
+                                                                        <strong>Pengisian Otomatis:</strong> Klik baris panah di bawah lalu klik langsung pada <strong>Visual Hotspot Picker</strong> di atas untuk mengisi nilai <code>Yaw</code>, <code>Pitch</code>, <code>X%</code>, dan <code>Y%</code> secara otomatis, atau ketik angka secara presisi di kolom masing-masing.
+                                                                    </li>
+                                                                </ul>
+                                                            </div>
+
                                                             {(room.hotspots ?? []).map((hs) => {
                                                                 const isSelected = hs.id === selectedHsId;
                                                                 const flatPos = resolveFlatHotspotPercent(hs);
@@ -1718,66 +1948,84 @@ export function UnitTypesAdminPage() {
                                                                     <div
                                                                         key={hs.id}
                                                                         onClick={() => setActiveHotspotId(hs.id)}
-                                                                        className={`grid grid-cols-1 sm:grid-cols-12 gap-2 items-center rounded-lg border p-2 transition cursor-pointer ${
+                                                                        className={`grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end rounded-lg border p-2.5 transition cursor-pointer ${
                                                                             isSelected
                                                                                 ? 'border-[#9A6B3F] bg-[#FAF8F4] ring-2 ring-[#9A6B3F]/20'
                                                                                 : 'border-[#E3DDD3] bg-[#FAF8F4]/60'
                                                                         }`}
                                                                     >
-                                                                        <input
-                                                                            type="text"
-                                                                            placeholder="Label arah (mis. Naik Tangga ke Lt. 2)"
-                                                                            value={hs.label}
-                                                                            onChange={(e) =>
-                                                                                updateHotspot(room.id, hs.id, {
-                                                                                    label: e.target.value,
-                                                                                })
-                                                                            }
-                                                                            className="sm:col-span-3 rounded-md border border-[#E3DDD3] bg-white px-2.5 py-1 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
-                                                                        />
-                                                                        <select
-                                                                            aria-label="Jenis hotspot"
-                                                                            value={hs.kind ?? 'walk'}
-                                                                            onChange={(e) =>
-                                                                                updateHotspot(room.id, hs.id, {
-                                                                                    kind: e.target.value as TourHotspotKind,
-                                                                                })
-                                                                            }
-                                                                            className="sm:col-span-2 rounded-md border border-[#E3DDD3] bg-white px-2 py-1 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
-                                                                        >
-                                                                            <option value="walk">Panah Jalan</option>
-                                                                            <option value="door">Pintu Masuk/Keluar</option>
-                                                                            <option value="stairs_up">Naik Tangga</option>
-                                                                            <option value="stairs_down">Turun Tangga</option>
-                                                                            <option value="info">Info</option>
-                                                                        </select>
-                                                                        <select
-                                                                            aria-label="Ruangan tujuan hotspot"
-                                                                            value={hs.target_room_id}
-                                                                            onChange={(e) =>
-                                                                                updateHotspot(room.id, hs.id, {
-                                                                                    target_room_id: e.target.value,
-                                                                                })
-                                                                            }
-                                                                            className="sm:col-span-3 rounded-md border border-[#E3DDD3] bg-white px-2 py-1 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
-                                                                        >
-                                                                            {form.tour_rooms.map((optRoom) => (
-                                                                                <option key={optRoom.id} value={optRoom.id}>
-                                                                                    → Lt.{optRoom.floor_level ?? 1} · {optRoom.name}
-                                                                                </option>
-                                                                            ))}
-                                                                        </select>
-                                                                        {effectiveRoomMode === 'flat' ? (
-                                                                            <div className="sm:col-span-3 grid grid-cols-2 gap-1.5">
-                                                                                <label className="flex items-center gap-1 rounded-md border border-[#E3DDD3] bg-white px-1.5 py-0.5 text-[10px] text-[#524E46]">
-                                                                                    <span className="font-semibold">X%</span>
+                                                                        <div className="md:col-span-3">
+                                                                            <span className="mb-1 block text-[10px] font-semibold text-[#524E46]">
+                                                                                Label Tombol Panah
+                                                                            </span>
+                                                                            <input
+                                                                                type="text"
+                                                                                aria-label="Label Tombol Panah"
+                                                                                placeholder="Label arah (mis. Naik Tangga ke Lt. 2)"
+                                                                                value={hs.label}
+                                                                                onChange={(e) =>
+                                                                                    updateHotspot(room.id, hs.id, {
+                                                                                        label: e.target.value,
+                                                                                    })
+                                                                                }
+                                                                                className="w-full rounded-md border border-[#E3DDD3] bg-white px-2.5 py-1 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
+                                                                            />
+                                                                        </div>
+                                                                        <div className="md:col-span-2">
+                                                                            <span className="mb-1 block text-[10px] font-semibold text-[#524E46]">
+                                                                                Jenis Aksi / Ikon
+                                                                            </span>
+                                                                            <select
+                                                                                aria-label="Jenis hotspot"
+                                                                                value={hs.kind ?? 'walk'}
+                                                                                onChange={(e) =>
+                                                                                    updateHotspot(room.id, hs.id, {
+                                                                                        kind: e.target.value as TourHotspotKind,
+                                                                                    })
+                                                                                }
+                                                                                className="w-full rounded-md border border-[#E3DDD3] bg-white px-2 py-1 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
+                                                                            >
+                                                                                <option value="walk">Panah Jalan</option>
+                                                                                <option value="door">Pintu Masuk/Keluar</option>
+                                                                                <option value="stairs_up">Naik Tangga</option>
+                                                                                <option value="stairs_down">Turun Tangga</option>
+                                                                                <option value="info">Info</option>
+                                                                            </select>
+                                                                        </div>
+                                                                        <div className="md:col-span-2">
+                                                                            <span className="mb-1 block text-[10px] font-semibold text-[#524E46]">
+                                                                                Ruangan Tujuan
+                                                                            </span>
+                                                                            <select
+                                                                                aria-label="Ruangan tujuan hotspot"
+                                                                                value={hs.target_room_id}
+                                                                                onChange={(e) =>
+                                                                                    updateHotspot(room.id, hs.id, {
+                                                                                        target_room_id: e.target.value,
+                                                                                    })
+                                                                                }
+                                                                                className="w-full rounded-md border border-[#E3DDD3] bg-white px-2 py-1 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
+                                                                            >
+                                                                                {form.tour_rooms.map((optRoom) => (
+                                                                                    <option key={optRoom.id} value={optRoom.id}>
+                                                                                        → Lt.{optRoom.floor_level ?? 1} · {optRoom.name}
+                                                                                    </option>
+                                                                                ))}
+                                                                            </select>
+                                                                        </div>
+                                                                        {displayRoomMode === 'flat' ? (
+                                                                            <div className="md:col-span-4 grid grid-cols-2 gap-1.5">
+                                                                                <div>
+                                                                                    <span className="mb-0.5 block text-[10px] font-semibold text-[#524E46]">
+                                                                                        Posisi X (%)
+                                                                                    </span>
                                                                                     <input
                                                                                         type="number"
                                                                                         min={0}
                                                                                         max={100}
                                                                                         step={0.1}
                                                                                         aria-label="X (%)"
-                                                                                        title="X (%)"
+                                                                                        title="Posisi X (%)"
                                                                                         value={Number(flatPos.x.toFixed(1))}
                                                                                         onChange={(e) => {
                                                                                             const raw = Number(e.target.value);
@@ -1796,18 +2044,20 @@ export function UnitTypesAdminPage() {
                                                                                                 pitch,
                                                                                             });
                                                                                         }}
-                                                                                        className="w-full bg-transparent font-mono-tech text-xs text-[#1C1B18] focus:outline-none"
+                                                                                        className="w-full rounded-md border border-[#E3DDD3] bg-white px-2 py-1 font-mono-tech text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
                                                                                     />
-                                                                                </label>
-                                                                                <label className="flex items-center gap-1 rounded-md border border-[#E3DDD3] bg-white px-1.5 py-0.5 text-[10px] text-[#524E46]">
-                                                                                    <span className="font-semibold">Y%</span>
+                                                                                </div>
+                                                                                <div>
+                                                                                    <span className="mb-0.5 block text-[10px] font-semibold text-[#524E46]">
+                                                                                        Posisi Y (%)
+                                                                                    </span>
                                                                                     <input
                                                                                         type="number"
                                                                                         min={0}
                                                                                         max={100}
                                                                                         step={0.1}
                                                                                         aria-label="Y (%)"
-                                                                                        title="Y (%)"
+                                                                                        title="Posisi Y (%)"
                                                                                         value={Number(flatPos.y.toFixed(1))}
                                                                                         onChange={(e) => {
                                                                                             const raw = Number(e.target.value);
@@ -1826,123 +2076,144 @@ export function UnitTypesAdminPage() {
                                                                                                 pitch,
                                                                                             });
                                                                                         }}
-                                                                                        className="w-full bg-transparent font-mono-tech text-xs text-[#1C1B18] focus:outline-none"
+                                                                                        className="w-full rounded-md border border-[#E3DDD3] bg-white px-2 py-1 font-mono-tech text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
                                                                                     />
-                                                                                </label>
-                                                                                <label className="flex items-center gap-1 rounded-md border border-[#E3DDD3] bg-white px-1.5 py-0.5 text-[10px] text-[#524E46]">
-                                                                                    <span>Yaw</span>
+                                                                                </div>
+                                                                                <div>
+                                                                                    <span className="mb-0.5 block text-[10px] font-semibold text-[#524E46]">
+                                                                                        Arah Horizontal / Yaw (°)
+                                                                                    </span>
                                                                                     <input
                                                                                         type="number"
                                                                                         min={-180}
                                                                                         max={180}
                                                                                         step={0.1}
                                                                                         aria-label="Yaw (°)"
-                                                                                        title="Yaw (°)"
+                                                                                        title="Arah Horizontal / Yaw (°)"
                                                                                         value={hs.yaw}
                                                                                         onChange={(e) => {
                                                                                             const nextYaw = Number(e.target.value);
                                                                                             const safeYaw = Number.isFinite(nextYaw)
                                                                                                 ? nextYaw
                                                                                                 : 0;
-                                                                                            const { x, y } = yawPitchToPercent(
+                                                                                            const base = resolveFlatHotspotPercent(hs);
+                                                                                            const { x } = yawPitchToPercent(
                                                                                                 safeYaw,
                                                                                                 hs.pitch,
                                                                                             );
                                                                                             updateHotspot(room.id, hs.id, {
                                                                                                 yaw: safeYaw,
                                                                                                 x,
-                                                                                                y,
+                                                                                                y: base.y,
                                                                                             });
                                                                                         }}
-                                                                                        className="w-full bg-transparent font-mono-tech text-[11px] text-[#1C1B18] focus:outline-none"
+                                                                                        className="w-full rounded-md border border-[#E3DDD3] bg-white px-2 py-1 font-mono-tech text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
                                                                                     />
-                                                                                </label>
-                                                                                <label className="flex items-center gap-1 rounded-md border border-[#E3DDD3] bg-white px-1.5 py-0.5 text-[10px] text-[#524E46]">
-                                                                                    <span>Pitch</span>
+                                                                                </div>
+                                                                                <div>
+                                                                                    <span className="mb-0.5 block text-[10px] font-semibold text-[#524E46]">
+                                                                                        Sudut Vertikal / Pitch (°)
+                                                                                    </span>
                                                                                     <input
                                                                                         type="number"
                                                                                         min={-90}
                                                                                         max={90}
                                                                                         step={0.1}
                                                                                         aria-label="Pitch (°)"
-                                                                                        title="Pitch (°)"
+                                                                                        title="Sudut Vertikal / Pitch (°)"
                                                                                         value={hs.pitch}
                                                                                         onChange={(e) => {
                                                                                             const nextPitch = Number(e.target.value);
                                                                                             const safePitch = Number.isFinite(nextPitch)
                                                                                                 ? nextPitch
                                                                                                 : 0;
-                                                                                            const { x, y } = yawPitchToPercent(
+                                                                                            const base = resolveFlatHotspotPercent(hs);
+                                                                                            const { y } = yawPitchToPercent(
                                                                                                 hs.yaw,
                                                                                                 safePitch,
                                                                                             );
                                                                                             updateHotspot(room.id, hs.id, {
                                                                                                 pitch: safePitch,
-                                                                                                x,
+                                                                                                x: base.x,
                                                                                                 y,
                                                                                             });
                                                                                         }}
-                                                                                        className="w-full bg-transparent font-mono-tech text-[11px] text-[#1C1B18] focus:outline-none"
+                                                                                        className="w-full rounded-md border border-[#E3DDD3] bg-white px-2 py-1 font-mono-tech text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
                                                                                     />
-                                                                                </label>
+                                                                                </div>
                                                                             </div>
                                                                         ) : (
                                                                             <>
-                                                                                <input
-                                                                                    type="number"
-                                                                                    min={-180}
-                                                                                    max={180}
-                                                                                    step={0.1}
-                                                                                    aria-label="Yaw (°)"
-                                                                                    title="Yaw (°)"
-                                                                                    placeholder="Yaw"
-                                                                                    value={hs.yaw}
-                                                                                    onChange={(e) => {
-                                                                                        const nextYaw = Number(e.target.value);
-                                                                                        const safeYaw = Number.isFinite(nextYaw)
-                                                                                            ? nextYaw
-                                                                                            : 0;
-                                                                                        const { x, y } = yawPitchToPercent(
-                                                                                            safeYaw,
-                                                                                            hs.pitch,
-                                                                                        );
-                                                                                        updateHotspot(room.id, hs.id, {
-                                                                                            yaw: safeYaw,
-                                                                                            x,
-                                                                                            y,
-                                                                                        });
-                                                                                    }}
-                                                                                    className="sm:col-span-2 rounded-md border border-[#E3DDD3] bg-white px-2 py-1 font-mono-tech text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
-                                                                                />
-                                                                                <input
-                                                                                    type="number"
-                                                                                    min={-90}
-                                                                                    max={90}
-                                                                                    step={0.1}
-                                                                                    aria-label="Pitch (°)"
-                                                                                    title="Pitch (°)"
-                                                                                    placeholder="Pitch"
-                                                                                    value={hs.pitch}
-                                                                                    onChange={(e) => {
-                                                                                        const nextPitch = Number(e.target.value);
-                                                                                        const safePitch = Number.isFinite(nextPitch)
-                                                                                            ? nextPitch
-                                                                                            : 0;
-                                                                                        const { x, y } = yawPitchToPercent(
-                                                                                            hs.yaw,
-                                                                                            safePitch,
-                                                                                        );
-                                                                                        updateHotspot(room.id, hs.id, {
-                                                                                            pitch: safePitch,
-                                                                                            x,
-                                                                                            y,
-                                                                                        });
-                                                                                    }}
-                                                                                    className="sm:col-span-1 rounded-md border border-[#E3DDD3] bg-white px-2 py-1 font-mono-tech text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
-                                                                                />
+                                                                                <div className="md:col-span-2">
+                                                                                    <span className="mb-1 block text-[10px] font-semibold text-[#524E46]">
+                                                                                        Arah Horizontal / Yaw (°)
+                                                                                    </span>
+                                                                                    <input
+                                                                                        type="number"
+                                                                                        min={-180}
+                                                                                        max={180}
+                                                                                        step={0.1}
+                                                                                        aria-label="Yaw (°)"
+                                                                                        title="Arah Horizontal / Yaw (°)"
+                                                                                        placeholder="Yaw (°)"
+                                                                                        value={hs.yaw}
+                                                                                        onChange={(e) => {
+                                                                                            const nextYaw = Number(e.target.value);
+                                                                                            const safeYaw = Number.isFinite(nextYaw)
+                                                                                                ? nextYaw
+                                                                                                : 0;
+                                                                                            const base = resolveFlatHotspotPercent(hs);
+                                                                                            const { x } = yawPitchToPercent(
+                                                                                                safeYaw,
+                                                                                                hs.pitch,
+                                                                                            );
+                                                                                            updateHotspot(room.id, hs.id, {
+                                                                                                yaw: safeYaw,
+                                                                                                x,
+                                                                                                y: base.y,
+                                                                                            });
+                                                                                        }}
+                                                                                        className="w-full rounded-md border border-[#E3DDD3] bg-white px-2 py-1 font-mono-tech text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
+                                                                                    />
+                                                                                </div>
+                                                                                <div className="md:col-span-2">
+                                                                                    <span className="mb-1 block text-[10px] font-semibold text-[#524E46]">
+                                                                                        Sudut Vertikal / Pitch (°)
+                                                                                    </span>
+                                                                                    <input
+                                                                                        type="number"
+                                                                                        min={-90}
+                                                                                        max={90}
+                                                                                        step={0.1}
+                                                                                        aria-label="Pitch (°)"
+                                                                                        title="Sudut Vertikal / Pitch (°)"
+                                                                                        placeholder="Pitch (°)"
+                                                                                        value={hs.pitch}
+                                                                                        onChange={(e) => {
+                                                                                            const nextPitch = Number(e.target.value);
+                                                                                            const safePitch = Number.isFinite(nextPitch)
+                                                                                                ? nextPitch
+                                                                                                : 0;
+                                                                                            const base = resolveFlatHotspotPercent(hs);
+                                                                                            const { y } = yawPitchToPercent(
+                                                                                                hs.yaw,
+                                                                                                safePitch,
+                                                                                            );
+                                                                                            updateHotspot(room.id, hs.id, {
+                                                                                                pitch: safePitch,
+                                                                                                x: base.x,
+                                                                                                y,
+                                                                                            });
+                                                                                        }}
+                                                                                        className="w-full rounded-md border border-[#E3DDD3] bg-white px-2 py-1 font-mono-tech text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
+                                                                                    />
+                                                                                </div>
                                                                             </>
                                                                         )}
-                                                                        <div className="sm:col-span-1 text-right">
+                                                                        <div className="md:col-span-1 flex md:flex-col items-center md:items-end justify-between">
+                                                                            <span className="mb-1 block text-[10px] font-semibold text-[#524E46]">
+                                                                                Aksi
+                                                                            </span>
                                                                             <button
                                                                                 type="button"
                                                                                 onClick={(e) => {
@@ -2074,6 +2345,46 @@ export function UnitTypesAdminPage() {
                     </table>
                 </div>
             )}
+
+            {/* Modal Test Putar Langsung (Live Preview 3D / 360° / Foto di Panel Admin) */}
+            {previewRoomId && (() => {
+                const targetRoom = form.tour_rooms.find((r) => r.id === previewRoomId);
+                if (!targetRoom) return null;
+                return (
+                    <div
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1B18]/80 p-4 backdrop-blur-sm"
+                        onClick={() => setPreviewRoomId(null)}
+                    >
+                        <div
+                            className="w-full max-w-5xl rounded-2xl border border-[#E3DDD3] bg-[#FAF8F4] p-4 sm:p-5 space-y-3 shadow-2xl"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <div className="flex items-center justify-between gap-3 border-b border-[#E3DDD3] pb-3">
+                                <div className="min-w-0">
+                                    <div className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#9A6B3F]">
+                                        Test Putar Langsung · Pratinjau UI Publik
+                                    </div>
+                                    <h3 className="font-display text-lg font-bold text-[#1C1B18] truncate">
+                                        {form.name || 'Unit'} — {targetRoom.name}
+                                    </h3>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setPreviewRoomId(null)}
+                                    aria-label="Tutup pratinjau"
+                                    className="rounded-lg border border-[#E3DDD3] bg-white p-1.5 text-[#1C1B18] hover:border-[#9A6B3F] cursor-pointer"
+                                >
+                                    <X className="h-5 w-5" />
+                                </button>
+                            </div>
+                            <VirtualTour360
+                                rooms={[targetRoom, ...form.tour_rooms.filter((r) => r.id !== targetRoom.id)]}
+                                unitLabel={form.name || 'Pratinjau Unit'}
+                            />
+                        </div>
+                    </div>
+                );
+            })()}
         </div>
     );
 }

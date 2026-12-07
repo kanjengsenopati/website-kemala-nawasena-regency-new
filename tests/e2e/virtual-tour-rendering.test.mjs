@@ -1,12 +1,19 @@
 /**
- * Pengujian Acceptance & Regression E2E (Black-Box) — Rendering Tur Virtual (M3 / SPEC.md §6)
+ * Pengujian Acceptance & Regression E2E (Black-Box) — Rendering Tur Virtual (M3 / SPEC.md §4.2)
  *
  * Menjalankan Chromium headless via `playwright-core` terhadap server Laravel lokal (`php artisan serve`)
- * untuk memverifikasi:
- *   - Skenario A: Foto Non-360° `TYPE GHANIA` default pada `/` dan `/hunian/type-ghania` (Desktop & Mobile)
- *   - Skenario B: Unggahan/Pemilihan Foto Non-360° Baru di Admin tanpa set mode manual (16:9, Portrait, 4:3)
- *   - Skenario C: Preservasi Panorama 360° `TYPE TANAKA` pada `/` dan `/hunian/type-tanaka` & perpindahan unit
- *   - Skenario D: Kebersihan runtime (0 pageerror, 0 console.error, 0 HTTP >= 400, 0 warning passive listener)
+ * untuk memverifikasi lintas perangkat Desktop (1440×900) dan Mobile (390×844):
+ *   - Skenario A: TYPE GHANIA 16:9 otomatis mode `curved` (Panorama 3D), canvas WebGL non-blank,
+ *                 toggle `Foto Proporsional` (16:9 eksak + zoom/pan/clamp/denah/fullscreen), hotspot & Lt. 2
+ *   - Skenario B: Sampel nyata 1520×336 (4.52:1) & override legacy `equirectangular` -> auto-route/lock `curved`,
+ *                 Admin picker tanpa crop 2:1, sinkronisasi koordinat hotspot, label kolom & panduan narasi
+ *                 Bahasa Indonesia, serta viewer publik bebas flash 360°, pan horizontal terbatas (tanpa seam),
+ *                 dan proporsi vertikal alami
+ *   - Skenario B2: Variasi rasio Portrait (720×808 -> `flat`, termasuk transisi dari 360° tanpa glide)
+ *                  dan 4:3 (800×600 -> `curved`)
+ *   - Skenario C: Preservasi 360° penuh TYPE TANAKA & TYPE RAFANDRA (4096×2048), kompas 0° U, transisi glide,
+ *                 dan reset antar-unit akurat
+ *   - Skenario D: Kebersihan runtime (0 pageerror, 0 console.error, 0 HTTP >= 400, 0 passive listener warning)
  *
  * Cara menjalankan mandiri:
  *   node --test tests/e2e/virtual-tour-rendering.test.mjs
@@ -23,6 +30,12 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
+
+const REAL_PANORAMIC_STRIP_PATH =
+    'C:/Users/asus/.gemini/antigravity/brain/d2203bb7-8f69-4fb8-953d-1ecc98f377eb/.user_uploaded/media_1796632891257_f30fba18.jpg';
+const SCREENSHOT_DIR = process.env.E2E_SCREENSHOT_DIR
+    ? path.resolve(process.env.E2E_SCREENSHOT_DIR)
+    : null;
 
 let serverProcess = null;
 let browser = null;
@@ -130,6 +143,10 @@ before(async () => {
         `Binary Chrome tidak ditemukan di "${config.CHROME_PATH}". Atur E2E_CHROME_PATH jika perlu.`
     );
 
+    if (SCREENSHOT_DIR) {
+        fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+    }
+
     browser = await browserHelpers.launchBrowser();
 });
 
@@ -142,7 +159,7 @@ after(async () => {
 });
 
 // ---------------------------------------------------------------------------
-// Helper Kolektor Runtime (termasuk warning passive event listener untuk Skenario D)
+// Helper Kolektor Runtime & Screenshot
 // ---------------------------------------------------------------------------
 
 function createExtendedCollector() {
@@ -168,7 +185,7 @@ function attachExtendedCollectors(page, collector) {
 }
 
 const TRANSIENT_GOOGLE_FONTS_ERROR_RE =
-    /ERR_CONNECTION_CLOSED|ERR_CONNECTION_RESET|ERR_NAME_NOT_RESOLVED|ERR_TIMED_OUT/;
+    /ERR_CONNECTION_CLOSED|ERR_CONNECTION_RESET|ERR_NAME_NOT_RESOLVED|ERR_TIMED_OUT|ERR_NETWORK_CHANGED/;
 
 function isTransientGoogleFontsNetworkError(entry) {
     const url = entry?.location?.url || '';
@@ -222,13 +239,17 @@ async function withTourPage(fn, options = {}) {
     }
 }
 
+async function maybeSaveScreenshot(locatorOrPage, filename) {
+    if (!SCREENSHOT_DIR) return;
+    await locatorOrPage.screenshot({ path: path.join(SCREENSHOT_DIR, filename) });
+}
+
 // ---------------------------------------------------------------------------
-// Helper Inspeksi DOM Tur Virtual
+// Helper Inspeksi DOM & Interaksi Tur Virtual
 // ---------------------------------------------------------------------------
 
 /**
- * Mengambil snapshot kondisi mode datar vs mode 360° pada VirtualTour360 yang sedang tampil
- * (terlingkup ketat di dalam kontainer #tur-360 atau #cluster-tour-360).
+ * Mengambil snapshot lengkap kondisi mode datar / curved / 360° pada VirtualTour360.
  */
 async function inspectTourState(page, imgSrcFragment = null) {
     return page.evaluate((srcFrag) => {
@@ -240,6 +261,10 @@ async function inspectTourState(page, imgSrcFragment = null) {
                 hasActiveCanvas: false,
                 has360ToggleButton: false,
                 hasEnabled360ToggleButton: false,
+                hasCurvedToggleButton: false,
+                hasProportionalButton: false,
+                compassText: '',
+                hudMode: null,
             };
         }
 
@@ -248,17 +273,22 @@ async function inspectTourState(page, imgSrcFragment = null) {
             const alt = (img.getAttribute('alt') || '').toLowerCase();
             if (alt.startsWith('denah')) return false;
             if (srcFrag) return src.includes(srcFrag);
-            // Hanya ambil gambar panggung datar VirtualTour360 (punya atribut data-url atau bukan gambar denah/kartu luar)
             const rect = img.getBoundingClientRect();
             return img.hasAttribute('data-url') || (rect.width > 120 && rect.height > 120);
         });
 
-        // Cari gambar datar yang benar-benar aktif terlihat di dalam panggung VirtualTour360
-        const visibleFlatImg = imgs.find((img) => {
-            const cs = window.getComputedStyle(img);
-            const r = img.getBoundingClientRect();
-            return cs.display !== 'none' && cs.visibility !== 'hidden' && cs.opacity !== '0' && r.width > 150 && r.height > 150;
-        }) || null;
+        const visibleFlatImg =
+            imgs.find((img) => {
+                const cs = window.getComputedStyle(img);
+                const r = img.getBoundingClientRect();
+                return (
+                    cs.display !== 'none' &&
+                    cs.visibility !== 'hidden' &&
+                    cs.opacity !== '0' &&
+                    r.width > 150 &&
+                    r.height > 150
+                );
+            }) || null;
 
         let flatMetrics = null;
         if (visibleFlatImg) {
@@ -311,20 +341,50 @@ async function inspectTourState(page, imgSrcFragment = null) {
                 height: c.height,
                 rectWidth: rect.width,
                 rectHeight: rect.height,
+                left: rect.left,
+                top: rect.top,
+                right: rect.right,
+                bottom: rect.bottom,
                 parentOpacity: pcs ? pcs.opacity : '1',
                 parentPointerEvents: pcs ? pcs.pointerEvents : 'auto',
                 canvasOpacity: ccs.opacity,
-                visible: rect.width > 0 && rect.height > 0 && (pcs ? Number(pcs.opacity) > 0 : true) && Number(ccs.opacity) > 0,
+                visible:
+                    rect.width > 0 &&
+                    rect.height > 0 &&
+                    (pcs ? Number(pcs.opacity) > 0 : true) &&
+                    Number(ccs.opacity) > 0,
             };
         });
 
-        const view360Btns = Array.from(root.querySelectorAll('button')).filter((b) =>
-            /360°\s*View/i.test(b.textContent || '')
-        );
+        const buttons = Array.from(root.querySelectorAll('button'));
+        const view360Btns = buttons.filter((b) => /360°\s*View/i.test(b.textContent || ''));
         const activeOrEnabled360Btn = view360Btns.some((b) => {
             const cs = window.getComputedStyle(b);
             return cs.display !== 'none' && cs.visibility !== 'hidden' && !b.disabled;
         });
+        const curvedBtns = buttons.filter((b) => /Panorama\s*3D/i.test(b.textContent || ''));
+        const hasCurvedToggleButton = curvedBtns.some((b) => {
+            const cs = window.getComputedStyle(b);
+            return cs.display !== 'none' && cs.visibility !== 'hidden' && !b.disabled;
+        });
+        const propBtns = buttons.filter((b) => /Foto\s*Proporsional/i.test(b.textContent || ''));
+        const hasProportionalButton = propBtns.some((b) => {
+            const cs = window.getComputedStyle(b);
+            return cs.display !== 'none' && cs.visibility !== 'hidden';
+        });
+
+        // Baca HUD Kompas ("Sudut: ±X° · Panorama Melengkung" atau "X° U/TL/T/...")
+        const spans = Array.from(root.querySelectorAll('span'));
+        const compassSpan = spans.find((s) => {
+            const t = (s.textContent || '').trim();
+            return /^(Sudut:\s*[+-]?\d+°\s*·\s*Panorama\s*Melengkung|Panorama\s*[+-]?\d+°|\d+°\s*[UTBS]{1,2})$/i.test(t);
+        });
+        const compassText = compassSpan ? (compassSpan.textContent || '').trim() : '';
+        const hudMode = /^(Sudut:|Panorama)/i.test(compassText)
+            ? 'curved'
+            : /^\d+°/i.test(compassText)
+              ? '360'
+              : null;
 
         return {
             flatMetrics,
@@ -332,8 +392,17 @@ async function inspectTourState(page, imgSrcFragment = null) {
             hasActiveCanvas: canvasInfo.some((c) => c.visible),
             has360ToggleButton: view360Btns.length > 0,
             hasEnabled360ToggleButton: activeOrEnabled360Btn,
+            hasCurvedToggleButton,
+            hasProportionalButton,
+            compassText,
+            hudMode,
         };
     }, imgSrcFragment);
+}
+
+function parseCurvedDegrees(compassText) {
+    const m = String(compassText || '').match(/(?:Sudut:|Panorama)\s*([+-]?\d+)°/i);
+    return m ? Number(m[1]) : null;
 }
 
 /**
@@ -342,7 +411,6 @@ async function inspectTourState(page, imgSrcFragment = null) {
 async function assertCanvasNonBlank(canvasLocator) {
     const pngBuf = await canvasLocator.screenshot();
     assert.ok(pngBuf.length > 2000, `Screenshot canvas terlalu kecil (${pngBuf.length} byte), indikasi blank.`);
-    // Periksa keragaman byte pada payload IDAT PNG agar dipastikan bukan warna solid seragam
     const sample = new Set();
     const step = Math.max(1, Math.floor(pngBuf.length / 400));
     for (let i = 0; i < pngBuf.length; i += step) {
@@ -351,27 +419,284 @@ async function assertCanvasNonBlank(canvasLocator) {
     assert.ok(sample.size > 40, `Variasi byte screenshot canvas terlalu rendah (${sample.size}), indikasi blank.`);
 }
 
+/**
+ * Regresi Gate 2 (Mobile 390x844): Memastikan seluruh kontrol top bar (termasuk `Layar Penuh`)
+ * berada utuh di dalam bounding box kartu viewer tanpa terpotong di tepi kanan kartu.
+ */
+async function assertTopBarControlsInsideCard(page, rootSelector = '#cluster-tour-360') {
+    const tourSection = page.locator(rootSelector);
+    const fsBtn = tourSection.getByRole('button', { name: /Layar Penuh/i }).first();
+    await fsBtn.waitFor({ state: 'visible', timeout: 10000 });
+
+    const metrics = await page.evaluate((sel) => {
+        const root = document.querySelector(sel);
+        if (!root) return null;
+        const canvas = root.querySelector('canvas');
+        const cardEl =
+            canvas?.closest('.rounded-2xl') ||
+            Array.from(root.querySelectorAll('div')).find((d) => {
+                const cls = d.className || '';
+                return typeof cls === 'string' && cls.includes('rounded-2xl') && d.querySelector('canvas');
+            });
+        if (!cardEl) return null;
+
+        const cardRect = cardEl.getBoundingClientRect();
+        // Top bar adalah child pertama dari kartu viewer (di atas stage canvas)
+        const topBarEl = cardEl.firstElementChild;
+        if (!topBarEl) return null;
+        const topBarRect = topBarEl.getBoundingClientRect();
+
+        const visibleButtons = Array.from(topBarEl.querySelectorAll('button'))
+            .filter((btn) => {
+                const cs = window.getComputedStyle(btn);
+                const r = btn.getBoundingClientRect();
+                return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+            })
+            .map((btn) => {
+                const r = btn.getBoundingClientRect();
+                return {
+                    label: (btn.textContent || '').trim(),
+                    x: r.x,
+                    y: r.y,
+                    width: r.width,
+                    height: r.height,
+                    right: r.x + r.width,
+                };
+            });
+
+        return {
+            viewportWidth: window.innerWidth,
+            card: {
+                x: cardRect.x,
+                width: cardRect.width,
+                right: cardRect.x + cardRect.width,
+            },
+            topBar: {
+                scrollWidth: topBarEl.scrollWidth,
+                clientWidth: topBarEl.clientWidth,
+                right: topBarRect.x + topBarRect.width,
+            },
+            buttons: visibleButtons,
+        };
+    }, rootSelector);
+
+    assert.ok(metrics, `Gagal membaca metrik kartu & top bar di ${rootSelector}`);
+    assert.ok(
+        metrics.topBar.scrollWidth <= metrics.topBar.clientWidth + 1,
+        `Top bar melampaui lebar kartu (scrollWidth=${metrics.topBar.scrollWidth} > clientWidth=${metrics.topBar.clientWidth})`
+    );
+    const fsMetrics = metrics.buttons.find((b) => /Layar\s*Penuh/i.test(b.label));
+    assert.ok(fsMetrics, 'Tombol Layar Penuh harus ditemukan dan terlihat di top bar');
+    for (const btn of metrics.buttons) {
+        assert.ok(
+            btn.x >= metrics.card.x - 0.5 && btn.right <= metrics.card.right + 0.5,
+            `Tombol top bar "${btn.label}" (${btn.x.toFixed(1)}..${btn.right.toFixed(1)}) terpotong/keluar dari batas kartu (${metrics.card.x.toFixed(1)}..${metrics.card.right.toFixed(1)})`
+        );
+        assert.ok(
+            btn.right <= metrics.viewportWidth + 0.5,
+            `Tombol top bar "${btn.label}" (right=${btn.right.toFixed(1)}) melampaui viewport (${metrics.viewportWidth}px)`
+        );
+    }
+}
+
+/**
+ * Menunggu hingga canvas WebGL aktif dalam mode curved (`Sudut: ±...° · Panorama Melengkung`) & non-blank.
+ */
+async function waitForCurvedCanvasReady(page, rootSelector = '#tur-360') {
+    await page.waitForFunction(
+        (sel) => {
+            const sec = document.querySelector(sel);
+            if (!sec) return false;
+            const canvas = sec.querySelector('canvas');
+            if (!canvas || canvas.width <= 0 || canvas.height <= 0) return false;
+            const parentOp = canvas.parentElement
+                ? Number(window.getComputedStyle(canvas.parentElement).opacity)
+                : 0;
+            if (parentOp <= 0.5) return false;
+            const txt = sec.textContent || '';
+            if (/Menyiapkan panorama 4K|Menyiapkan panorama 3D|Memuat sudut pandang/i.test(txt)) return false;
+            return /(?:Sudut:\s*[+-]?\d+°\s*·\s*Panorama\s*Melengkung|Panorama\s*[+-]?\d+°)/i.test(txt);
+        },
+        rootSelector,
+        { timeout: 25000 }
+    );
+    await page.waitForTimeout(350);
+}
+
+/**
+ * Melakukan drag pointer (mouse pada desktop atau touch CDP pada mobile) di atas panggung canvas.
+ */
+async function dragTourStage(page, canvasBox, deltaX, deltaY = 0, { mobile = false, steps = 14 } = {}) {
+    const startX = Math.round(canvasBox.x + canvasBox.width / 2);
+    const startY = Math.round(canvasBox.y + canvasBox.height / 2);
+    const endX = Math.round(
+        Math.max(canvasBox.x + 8, Math.min(canvasBox.x + canvasBox.width - 8, startX + deltaX))
+    );
+    const endY = Math.round(
+        Math.max(canvasBox.y + 8, Math.min(canvasBox.y + canvasBox.height - 8, startY + deltaY))
+    );
+
+    if (mobile) {
+        const mStartX = Math.round(deltaX >= 0 ? canvasBox.x + 24 : canvasBox.x + canvasBox.width - 24);
+        const mEndX = Math.round(
+            Math.max(canvasBox.x + 12, Math.min(canvasBox.x + canvasBox.width - 12, mStartX + deltaX))
+        );
+        const mStartY = Math.round(canvasBox.y + 84);
+        const mEndY = Math.round(
+            Math.max(canvasBox.y + 12, Math.min(canvasBox.y + canvasBox.height - 12, mStartY + deltaY))
+        );
+        await page.evaluate(
+            ({ x1, y1, x2, y2, nSteps }) => {
+                const root = document.querySelector('#cluster-tour-360, #tur-360');
+                const canvas = root?.querySelector('canvas');
+                const stage = canvas?.parentElement?.parentElement;
+                if (!stage) return;
+                const mk = (x, y) =>
+                    new Touch({
+                        identifier: 1,
+                        target: stage,
+                        clientX: x,
+                        clientY: y,
+                        pageX: x,
+                        pageY: y,
+                    });
+                const tStart = mk(x1, y1);
+                stage.dispatchEvent(
+                    new TouchEvent('touchstart', {
+                        bubbles: true,
+                        cancelable: true,
+                        touches: [tStart],
+                        targetTouches: [tStart],
+                        changedTouches: [tStart],
+                    })
+                );
+                for (let i = 1; i <= nSteps; i++) {
+                    const t = i / nSteps;
+                    const tMove = mk(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
+                    stage.dispatchEvent(
+                        new TouchEvent('touchmove', {
+                            bubbles: true,
+                            cancelable: true,
+                            touches: [tMove],
+                            targetTouches: [tMove],
+                            changedTouches: [tMove],
+                        })
+                    );
+                }
+                const tEnd = mk(x2, y2);
+                stage.dispatchEvent(
+                    new TouchEvent('touchend', {
+                        bubbles: true,
+                        cancelable: true,
+                        touches: [],
+                        targetTouches: [],
+                        changedTouches: [tEnd],
+                    })
+                );
+            },
+            { x1: mStartX, y1: mStartY, x2: mEndX, y2: mEndY, nSteps: steps }
+        );
+    } else {
+        await page.mouse.move(startX, startY);
+        await page.mouse.down();
+        await page.mouse.move(endX, endY, { steps });
+        await page.mouse.up();
+    }
+    await page.waitForTimeout(450);
+}
+
+/**
+ * InitScript untuk memastikan tidak ada flash bola 360° penuh (`Street View 360°` / `0° U`)
+ * selama loading/probing ruangan non-2:1.
+ */
+function non360NoFlashInitScript() {
+    window.__e2e360FlashDetected = false;
+    window.__e2eFlashDetails = [];
+    const inspect = () => {
+        const root = document.querySelector('#cluster-tour-360, #tur-360');
+        if (!root) return;
+        const canvases = root.querySelectorAll('canvas');
+        let canvasVisible = false;
+        for (const c of canvases) {
+            const parent = c.parentElement;
+            const op = parent ? Number(window.getComputedStyle(parent).opacity) : 0;
+            const rect = c.getBoundingClientRect();
+            if (rect.width > 50 && rect.height > 50 && op > 0.05) {
+                canvasVisible = true;
+            }
+        }
+        if (!canvasVisible) return;
+        const spans = Array.from(root.querySelectorAll('span'));
+        const has360Compass = spans.some((s) => /^\d+°\s*[UTBS]{1,2}$/i.test((s.textContent || '').trim()));
+        const has360Badge = spans.some((s) => /Street View 360°/i.test((s.textContent || '').trim()));
+        if (has360Compass || has360Badge) {
+            window.__e2e360FlashDetected = true;
+            window.__e2eFlashDetails.push({ has360Compass, has360Badge });
+        }
+    };
+    const obs = new MutationObserver(inspect);
+    window.addEventListener('DOMContentLoaded', () => {
+        obs.observe(document.body, {
+            attributes: true,
+            childList: true,
+            subtree: true,
+            characterData: true,
+            attributeFilter: ['class', 'style'],
+        });
+    });
+}
+
 // ===========================================================================
 // SUITE PENGUJIAN VIRTUAL TOUR RENDERING
 // ===========================================================================
 
-describe('Tur Virtual — Rendering Proporsional Non-360° & Preservasi 360° (SPEC.md §6)', () => {
+describe('Tur Virtual — Panorama Melengkung Non-360°, Admin Labels & Preservasi 360° (SPEC.md §4.2)', () => {
     // -----------------------------------------------------------------------
-    // SKENARIO A: Foto Non-360° TYPE GHANIA Default pada / & /hunian/type-ghania
+    // SKENARIO A: Foto 16:9 TYPE GHANIA Default -> Otomatis Curved + Toggle Foto Proporsional
     // -----------------------------------------------------------------------
-    it('Skenario A1 [Desktop 1440x900]: TYPE GHANIA di Beranda (/) tampil otomatis mode datar proporsional, hotspot akurat, navigasi Lt. 2, dan kontrol zoom/pan/denah/fullscreen', async () => {
+    it('Skenario A1 [Desktop 1440x900]: TYPE GHANIA di Beranda (/) otomatis mode curved (Panorama 3D), canvas non-blank, toggle Foto Proporsional (16:9 eksak + zoom/pan/clamp/denah/fullscreen), & navigasi Lt. 2', async () => {
         await withTourPage(async (page) => {
-            const res = await browserHelpers.gotoAndWait(page, '/', 'networkidle');
+            const res = await browserHelpers.gotoAndWait(page, '/', 'domcontentloaded');
             assert.equal(res.status(), 200, 'Beranda / harus merespons HTTP 200');
 
             const tourSection = page.locator('#tur-360');
+            await tourSection.waitFor({ state: 'visible', timeout: 20000 });
             await tourSection.scrollIntoViewIfNeeded();
 
-            // Klik tab TYPE GHANIA pada pemilih unit tur virtual
             const ghaniaTab = tourSection.getByRole('button', { name: /TYPE GHANIA/i }).first();
             await ghaniaTab.click();
 
-            // Tunggu gambar datar ghania-01-fasad.jpg termuat penuh (tanpa canvas 360° aktif)
+            await waitForCurvedCanvasReady(page, '#tur-360');
+
+            const curvedState = await inspectTourState(page);
+            assert.equal(curvedState.hasActiveCanvas, true, 'TYPE GHANIA default harus merender <canvas> WebGL mode curved');
+            assert.equal(curvedState.hudMode, 'curved', `HUD kompas harus mode curved (Panorama ±°), aktual: "${curvedState.compassText}"`);
+            assert.equal(curvedState.hasEnabled360ToggleButton, false, 'Tombol 360° View TIDAK boleh aktif pada foto 16:9');
+            assert.equal(curvedState.hasCurvedToggleButton, true, 'Tombol Panorama 3D harus tampil pada foto 16:9');
+            assert.equal(curvedState.hasProportionalButton, true, 'Tombol Foto Proporsional harus tampil pada foto 16:9');
+            assert.equal(curvedState.flatMetrics, null, 'Mode datar <img> belum aktif sebelum user klik Foto Proporsional');
+
+            const canvasLocator = tourSection.locator('canvas').first();
+            await assertCanvasNonBlank(canvasLocator);
+            await maybeSaveScreenshot(tourSection, 'public-ghania-desktop-curved.png');
+
+            // Pastikan hotspot terlihat di dalam bounding box canvas curved
+            const hotspotBtn = tourSection.getByRole('button', { name: 'Maju ke Carport & Teras Depan' }).first();
+            await hotspotBtn.waitFor({ state: 'visible', timeout: 10000 });
+            const hsCurvedBox = await hotspotBtn.boundingBox();
+            const canvasBox = await canvasLocator.boundingBox();
+            assert.ok(hsCurvedBox && canvasBox);
+            assert.ok(
+                hsCurvedBox.x + hsCurvedBox.width / 2 >= canvasBox.x &&
+                    hsCurvedBox.x + hsCurvedBox.width / 2 <= canvasBox.x + canvasBox.width &&
+                    hsCurvedBox.y + hsCurvedBox.height / 2 >= canvasBox.y &&
+                    hsCurvedBox.y + hsCurvedBox.height / 2 <= canvasBox.y + canvasBox.height,
+                'Hotspot curved harus berada di dalam bounding box <canvas>'
+            );
+
+            // Toggle ke Foto Proporsional -> verifikasi <img> 16:9 eksak + zoom/pan/clamp/denah/fullscreen
+            await tourSection.getByRole('button', { name: /Foto Proporsional/i }).first().click();
+
             const flatImg = tourSection.locator('img[src*="ghania-01-fasad.jpg"]').first();
             await flatImg.waitFor({ state: 'visible', timeout: 15000 });
             await page.waitForFunction(() => {
@@ -379,59 +704,37 @@ describe('Tur Virtual — Rendering Proporsional Non-360° & Preservasi 360° (S
                 return Boolean(img && img.complete && img.naturalWidth === 1920);
             });
 
-            const state = await inspectTourState(page, 'ghania-01-fasad.jpg');
-            assert.ok(state.flatMetrics, 'Elemen <img> datar ghania-01-fasad.jpg harus aktif terlihat');
-            assert.equal(state.hasActiveCanvas, false, 'Canvas WebGL 360° TIDAK boleh aktif untuk foto non-360°');
-            assert.equal(
-                state.hasEnabled360ToggleButton,
-                false,
-                'Tombol 360° View tidak boleh aktif/enabled pada foto non-2:1'
-            );
+            const flatState = await inspectTourState(page, 'ghania-01-fasad.jpg');
+            assert.ok(flatState.flatMetrics, 'Setelah klik Foto Proporsional, <img> datar harus terlihat');
+            assert.equal(flatState.hasActiveCanvas, false, 'Canvas WebGL harus tersembunyi saat Foto Proporsional aktif');
+            assert.equal(flatState.flatMetrics.naturalWidth, 1920);
+            assert.equal(flatState.flatMetrics.naturalHeight, 1080);
 
-            // Verifikasi dimensi natural, rasio proporsional 16:9 (±0.02), dan scale === 1
-            assert.equal(state.flatMetrics.naturalWidth, 1920, 'naturalWidth harus 1920');
-            assert.equal(state.flatMetrics.naturalHeight, 1080, 'naturalHeight harus 1080');
             const expectedRatio = 1920 / 1080;
             assert.ok(
-                Math.abs(state.flatMetrics.renderedRatio - expectedRatio) <= 0.02,
-                `Rasio ter-render (${state.flatMetrics.renderedRatio.toFixed(4)}) harus cocok dengan 16:9 (${expectedRatio.toFixed(4)} ± 0.02)`
+                Math.abs(flatState.flatMetrics.renderedRatio - expectedRatio) <= 0.02,
+                `Rasio ter-render (${flatState.flatMetrics.renderedRatio.toFixed(4)}) harus cocok 16:9 (${expectedRatio.toFixed(4)} ± 0.02)`
             );
-            assert.ok(
-                Math.abs(state.flatMetrics.scaleX - 1) <= 0.01,
-                `Scale awal harus 1.0, ditemukan ${state.flatMetrics.scaleX}`
-            );
+            assert.ok(Math.abs(flatState.flatMetrics.scaleX - 1) <= 0.01);
 
-            // Verifikasi tombol hotspot berada di dalam bounding rect <img>
-            const hotspotBtn = tourSection.getByRole('button', { name: 'Maju ke Carport & Teras Depan' }).first();
-            await hotspotBtn.waitFor({ state: 'visible' });
-            const hsBox = await hotspotBtn.boundingBox();
-            assert.ok(hsBox, 'Bounding box hotspot harus ada');
-            const hsCenterX = hsBox.x + hsBox.width / 2;
-            const hsCenterY = hsBox.y + hsBox.height / 2;
-            assert.ok(
-                hsCenterX >= state.flatMetrics.left &&
-                    hsCenterX <= state.flatMetrics.right &&
-                    hsCenterY >= state.flatMetrics.top &&
-                    hsCenterY <= state.flatMetrics.bottom,
-                `Hotspot (${hsCenterX.toFixed(1)}, ${hsCenterY.toFixed(1)}) harus berada di dalam bounding rect <img>`
-            );
+            // Verifikasi hotspot di Foto Proporsional cocok dengan koordinat seeded (56%, 66% ± 2%)
+            const hsFlatBox = await tourSection
+                .getByRole('button', { name: 'Maju ke Carport & Teras Depan' })
+                .first()
+                .boundingBox();
+            assert.ok(hsFlatBox);
+            const flatPctX =
+                ((hsFlatBox.x + hsFlatBox.width / 2 - flatState.flatMetrics.left) /
+                    flatState.flatMetrics.renderedWidth) *
+                100;
+            const flatPctY =
+                ((hsFlatBox.y + hsFlatBox.height / 2 - flatState.flatMetrics.top) /
+                    flatState.flatMetrics.renderedHeight) *
+                100;
+            assert.ok(Math.abs(flatPctX - 56) <= 2, `Hotspot X flat (${flatPctX.toFixed(1)}%) harus ~56%`);
+            assert.ok(Math.abs(flatPctY - 66) <= 2, `Hotspot Y flat (${flatPctY.toFixed(1)}%) harus ~66%`);
 
-            // Klik hotspot -> pindah ke ruangan ke-2 (Carport & Teras Depan)
-            await hotspotBtn.click();
-            const room2Img = tourSection.locator('img[src*="ghania-02-carport.jpg"]').first();
-            await room2Img.waitFor({ state: 'visible', timeout: 10000 });
-            const sectionTextRoom2 = await tourSection.innerText();
-            assert.match(sectionTextRoom2, /Carport\s*&\s*Teras\s*Depan/i, 'Judul ruangan harus berpindah ke Carport & Teras Depan');
-
-            // Navigasi ke Lantai 2 via tombol Lt. 2
-            const lt2Btn = tourSection.getByRole('button', { name: /^Lt\.\s*2$/i }).first();
-            await lt2Btn.click();
-            await page.waitForFunction(() => {
-                const txt = document.querySelector('#tur-360')?.textContent || '';
-                return /Lantai\s*2/i.test(txt) && /ghania-08|ghania-09|View Lantai 1|Selasar Lantai 2/i.test(document.querySelector('#tur-360')?.innerHTML || '');
-            });
-
-            // Kembali ke ruangan 1 atau uji Zoom In, Pan, Zoom Out, Reset pada mode datar
+            // Uji Zoom In, Wheel Zoom, Drag Clamp, Zoom Out, Reset pada Foto Proporsional
             const zoomInBtn = tourSection.locator('button[aria-label="Perbesar pandangan"]').first();
             const zoomOutBtn = tourSection.locator('button[aria-label="Perkecil pandangan"]').first();
             const resetBtn = tourSection.locator('button[aria-label="Atur ulang sudut pandang"]').first();
@@ -440,177 +743,195 @@ describe('Tur Virtual — Rendering Proporsional Non-360° & Preservasi 360° (S
             await zoomInBtn.click();
             await page.waitForTimeout(300);
 
-            const zoomedState = await inspectTourState(page);
-            assert.ok(zoomedState.flatMetrics.scaleX > 1.05, `Zoom In harus menaikkan scale > 1, aktual: ${zoomedState.flatMetrics.scaleX}`);
+            const zoomedState = await inspectTourState(page, 'ghania-01-fasad.jpg');
+            assert.ok(zoomedState.flatMetrics.scaleX > 1.05, `Zoom In harus menaikkan scale > 1`);
 
-            // Uji wheel zoom pada mode datar (untuk memastikan tidak ada passive event listener warning di Skenario D)
-            const curBox = await tourSection.locator('img[src*="ghania-"]').first().boundingBox();
+            const curBox = await flatImg.boundingBox();
             assert.ok(curBox);
             await page.mouse.move(curBox.x + curBox.width / 2, curBox.y + curBox.height / 2);
             await page.mouse.wheel(0, -120);
             await page.waitForTimeout(200);
 
-            // Uji drag/pan saat zoomed dan pastikan tidak keluar frame (ter-clamp)
-            const centerX = curBox.x + curBox.width / 2;
-            const centerY = curBox.y + curBox.height / 2;
-            await page.mouse.move(centerX, centerY);
+            const cx = curBox.x + curBox.width / 2;
+            const cy = curBox.y + curBox.height / 2;
+            await page.mouse.move(cx, cy);
             await page.mouse.down();
-            await page.mouse.move(centerX + 500, centerY + 500, { steps: 6 });
+            await page.mouse.move(cx + 500, cy + 500, { steps: 6 });
             await page.mouse.up();
             await page.waitForTimeout(150);
 
-            const pannedState = await inspectTourState(page);
+            const pannedState = await inspectTourState(page, 'ghania-01-fasad.jpg');
             const maxX = Math.max(0, (pannedState.flatMetrics.renderedWidth - pannedState.flatMetrics.stageWidth) / 2);
             const maxY = Math.max(0, (pannedState.flatMetrics.renderedHeight - pannedState.flatMetrics.stageHeight) / 2);
-            assert.ok(
-                Math.abs(pannedState.flatMetrics.tx) <= maxX + 3,
-                `Pan X (${pannedState.flatMetrics.tx}) melebihi batas clamp (${maxX})`
-            );
-            assert.ok(
-                Math.abs(pannedState.flatMetrics.ty) <= maxY + 3,
-                `Pan Y (${pannedState.flatMetrics.ty}) melebihi batas clamp (${maxY})`
-            );
+            assert.ok(Math.abs(pannedState.flatMetrics.tx) <= maxX + 3, 'Pan X melebihi batas clamp');
+            assert.ok(Math.abs(pannedState.flatMetrics.ty) <= maxY + 3, 'Pan Y melebihi batas clamp');
 
-            // Uji Zoom Out & Reset
             await zoomOutBtn.click();
             await page.waitForTimeout(250);
-            const afterZoomOut = await inspectTourState(page);
-            assert.ok(afterZoomOut.flatMetrics.scaleX < zoomedState.flatMetrics.scaleX + 0.3);
-
             await resetBtn.click();
-            await page.waitForTimeout(300);
-            const resetState = await inspectTourState(page);
-            assert.ok(Math.abs(resetState.flatMetrics.scaleX - 1) <= 0.01, `Reset harus mengembalikan scale ke 1, aktual: ${resetState.flatMetrics.scaleX}`);
-            assert.ok(Math.abs(resetState.flatMetrics.tx) <= 1 && Math.abs(resetState.flatMetrics.ty) <= 1, 'Reset harus mengembalikan posisi pan ke (0, 0)');
+            await page.waitForFunction(() => {
+                const img = document.querySelector('#tur-360 img[src*="ghania-01-fasad.jpg"]');
+                const wrapper = img?.parentElement;
+                if (!wrapper) return false;
+                const tr = window.getComputedStyle(wrapper).transform;
+                if (!tr || tr === 'none') return true;
+                const m = new DOMMatrix(tr);
+                return Math.abs(m.a - 1) <= 0.01 && Math.abs(m.e) <= 1 && Math.abs(m.f) <= 1;
+            }, null, { timeout: 5000 });
 
-            // Uji Denah toggle
+            const resetState = await inspectTourState(page, 'ghania-01-fasad.jpg');
+            assert.ok(Math.abs(resetState.flatMetrics.scaleX - 1) <= 0.01);
+            assert.ok(Math.abs(resetState.flatMetrics.tx) <= 1 && Math.abs(resetState.flatMetrics.ty) <= 1);
+
+            // Denah toggle
             const denahBtn = tourSection.getByRole('button', { name: /^Denah$/i }).first();
             const denahHeading = tourSection.getByText(/DENAH LANTAI/i).first();
-            assert.equal(await denahHeading.isVisible(), true, 'Overlay Denah awalnya terlihat di desktop');
+            assert.equal(await denahHeading.isVisible(), true);
             await denahBtn.click();
-            assert.equal(await denahHeading.isVisible(), false, 'Klik Denah harus menyembunyikan overlay Denah');
+            assert.equal(await denahHeading.isVisible(), false);
             await denahBtn.click();
-            assert.equal(await denahHeading.isVisible(), true, 'Klik Denah lagi harus menampilkan overlay Denah');
+            assert.equal(await denahHeading.isVisible(), true);
 
-            // Uji Layar Penuh + ResizeObserver re-clamp
+            // Layar Penuh + ResizeObserver re-clamp
             await zoomInBtn.click();
             await zoomInBtn.click();
             await page.waitForTimeout(250);
-            const fsBtn = tourSection.getByRole('button', { name: /Layar Penuh/i }).first();
-            await fsBtn.click();
+            await tourSection.getByRole('button', { name: /Layar Penuh/i }).first().click();
             await page.waitForTimeout(350);
-
-            // Simulasikan resize viewport saat fullscreen / zoomed untuk memicu ResizeObserver re-clamp
             await page.setViewportSize({ width: 1100, height: 760 });
             await page.waitForTimeout(300);
-            const fsState = await inspectTourState(page);
-            assert.ok(
-                Math.abs(fsState.flatMetrics.renderedRatio - expectedRatio) <= 0.02,
-                'Rasio gambar saat Layar Penuh / resize harus tetap proporsional 16:9'
-            );
 
-            const closeFsBtn = page.getByRole('button', { name: /^Tutup$/i }).first();
-            await closeFsBtn.click();
+            const fsState = await inspectTourState(page, 'ghania-01-fasad.jpg');
+            assert.ok(Math.abs(fsState.flatMetrics.renderedRatio - expectedRatio) <= 0.02);
+
+            await page.getByRole('button', { name: /^Tutup$/i }).first().click();
             await page.setViewportSize(config.VIEWPORTS.desktop);
             await page.waitForTimeout(250);
+
+            // Kembali ke Panorama 3D, klik hotspot -> Ruangan ke-2 (Carport & Teras Depan), lalu Lt. 2
+            await tourSection.getByRole('button', { name: /Panorama 3D/i }).first().click();
+            await waitForCurvedCanvasReady(page, '#tur-360');
+
+            await tourSection.getByRole('button', { name: 'Maju ke Carport & Teras Depan' }).first().click();
+            await page.waitForFunction(() => {
+                const txt = document.querySelector('#tur-360')?.textContent || '';
+                return /Carport\s*&\s*Teras\s*Depan/i.test(txt);
+            });
+
+            await tourSection.getByRole('button', { name: /^Lt\.\s*2$/i }).first().click();
+            await page.waitForFunction(() => {
+                const txt = document.querySelector('#tur-360')?.textContent || '';
+                return /Lantai\s*2/i.test(txt) && /View Lantai 1|Selasar Lantai 2/i.test(txt);
+            });
         });
     });
 
-    it('Skenario A2 [Mobile 390x844]: /hunian/type-ghania merender mode datar proporsional tanpa pemotongan dan hotspot tetap di dalam frame', async () => {
+    it('Skenario A2 [Mobile 390x844]: /hunian/type-ghania otomatis mode curved, canvas non-blank, hotspot & Lt. 2 berfungsi, dan Foto Proporsional muat penuh <= 390px', async () => {
         await withTourPage(
             async (page) => {
-                const res = await browserHelpers.gotoAndWait(page, '/hunian/type-ghania', 'networkidle');
+                const res = await browserHelpers.gotoAndWait(page, '/hunian/type-ghania', 'domcontentloaded');
                 assert.equal(res.status(), 200, '/hunian/type-ghania harus merespons HTTP 200');
 
                 const tourSection = page.locator('#cluster-tour-360');
-                await tourSection.waitFor({ state: 'visible' });
+                await tourSection.waitFor({ state: 'visible', timeout: 20000 });
                 await tourSection.scrollIntoViewIfNeeded();
 
-                const flatImg = tourSection.locator('img[src*="ghania-01-fasad.jpg"]').first();
-                await flatImg.waitFor({ state: 'visible', timeout: 15000 });
+                await waitForCurvedCanvasReady(page, '#cluster-tour-360');
+                const curvedState = await inspectTourState(page);
+                assert.equal(curvedState.hasActiveCanvas, true);
+                assert.equal(curvedState.hudMode, 'curved');
+                assert.equal(curvedState.hasEnabled360ToggleButton, false);
+
+                await assertCanvasNonBlank(tourSection.locator('canvas').first());
+                await assertTopBarControlsInsideCard(page, '#cluster-tour-360');
+
+                // Pastikan kontainer stage terlihat utuh di tengah viewport mobile (bebas sticky header & fixed bottom nav)
+                await tourSection.locator('canvas').first().evaluate((el) => el.scrollIntoView({ block: 'center' }));
+                await page.waitForTimeout(200);
+
+                // Klik hotspot di mode curved mobile -> berpindah ke Carport & Teras Depan
+                const hotspotBtn = tourSection.getByRole('button', { name: 'Maju ke Carport & Teras Depan' }).first();
+                await hotspotBtn.waitFor({ state: 'visible', timeout: 10000 });
+                await hotspotBtn.click();
                 await page.waitForFunction(() => {
-                    const img = document.querySelector('#cluster-tour-360 img[src*="ghania-01-fasad.jpg"]');
-                    return Boolean(img && img.complete && img.naturalWidth === 1920);
+                    const txt = document.querySelector('#cluster-tour-360')?.textContent || '';
+                    return /Carport\s*&\s*Teras\s*Depan/i.test(txt);
                 });
 
-                const state = await inspectTourState(page, 'ghania-01-fasad.jpg');
-                assert.equal(state.hasActiveCanvas, false, 'Canvas WebGL tidak boleh aktif di mobile untuk TYPE GHANIA');
-                assert.equal(state.flatMetrics.naturalWidth, 1920);
-                assert.equal(state.flatMetrics.naturalHeight, 1080);
+                // Uji toggle Foto Proporsional di mobile
+                const propBtn = tourSection.getByRole('button', { name: /Foto Proporsional/i }).first();
+                await propBtn.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+                await propBtn.click();
+                const flatImg = tourSection.locator('img[src*="ghania-02-carport.jpg"]').first();
+                await flatImg.waitFor({ state: 'visible', timeout: 20000 });
+                await page.waitForFunction(() => {
+                    const img = document.querySelector('#cluster-tour-360 img[src*="ghania-02-carport.jpg"]');
+                    return Boolean(img && img.complete && img.naturalWidth === 1920);
+                });
+                const flatState = await inspectTourState(page, 'ghania-02-carport.jpg');
+                assert.equal(flatState.hasActiveCanvas, false);
+                assert.ok(Math.abs(flatState.flatMetrics.renderedRatio - 1920 / 1080) <= 0.02);
+                assert.ok(flatState.flatMetrics.renderedWidth <= 390);
 
-                const expectedRatio = 1920 / 1080;
-                assert.ok(
-                    Math.abs(state.flatMetrics.renderedRatio - expectedRatio) <= 0.02,
-                    `Rasio mobile (${state.flatMetrics.renderedRatio.toFixed(4)}) harus cocok 16:9 (${expectedRatio.toFixed(4)} ± 0.02)`
-                );
-                assert.ok(Math.abs(state.flatMetrics.scaleX - 1) <= 0.01, 'Scale awal mobile harus 1.0');
-                assert.ok(
-                    state.flatMetrics.renderedWidth <= 390,
-                    `Lebar ter-render (${state.flatMetrics.renderedWidth}) tidak boleh melampaui viewport 390px`
-                );
-
-                // Klik hotspot di mobile -> berpindah ke ruangan ke-2
-                const hotspotBtn = tourSection.getByRole('button', { name: 'Maju ke Carport & Teras Depan' }).first();
-                await hotspotBtn.waitFor({ state: 'visible' });
-                const hsBox = await hotspotBtn.boundingBox();
-                assert.ok(hsBox);
-                const cx = hsBox.x + hsBox.width / 2;
-                const cy = hsBox.y + hsBox.height / 2;
-                assert.ok(
-                    cx >= state.flatMetrics.left &&
-                        cx <= state.flatMetrics.right &&
-                        cy >= state.flatMetrics.top &&
-                        cy <= state.flatMetrics.bottom,
-                    'Hotspot di mobile harus berada di dalam bounding rect <img>'
-                );
-
-                await hotspotBtn.click();
-                await tourSection.locator('img[src*="ghania-02-carport.jpg"]').first().waitFor({ state: 'visible' });
+                // Navigasi ke Lt. 2 di mobile
+                await tourSection.getByRole('button', { name: /^Lt\.\s*2$/i }).first().click();
+                await page.waitForFunction(() => {
+                    const txt = document.querySelector('#cluster-tour-360')?.textContent || '';
+                    return /Lantai\s*2/i.test(txt);
+                });
             },
             { mobile: true }
         );
     });
 
     // -----------------------------------------------------------------------
-    // SKENARIO B: Unggahan/Pemilihan Foto Non-360° Baru di Admin Tanpa Set Mode Manual
+    // SKENARIO B: Sampel Nyata 1520×336 (4.52:1) & Override Legacy equirectangular
     // -----------------------------------------------------------------------
-    it('Skenario B1: Unggah foto 16:9 baru di Admin dengan Mode Tampilan Otomatis (null), klik PanoramaHotspotPicker, tidak tertimpa saat edit ulang, dan UI publik otomatis mode datar tanpa flash 360°', async () => {
+    it('Skenario B1: Upload sampel 1520×336 (4.52:1) di Admin, lock Putar 360° Penuh, TourVisualPicker bebas crop & sinkron, label Yaw/Pitch & panduan narasi, serta viewer publik Desktop & Mobile bebas flash/seam dan pan terbatas', async () => {
+        assert.ok(
+            fs.existsSync(REAL_PANORAMIC_STRIP_PATH),
+            `Sampel panoramic 1520x336 tidak ditemukan di ${REAL_PANORAMIC_STRIP_PATH}`
+        );
+        const stripBuffer = fs.readFileSync(REAL_PANORAMIC_STRIP_PATH);
+
         const runId = isolationHelpers.createRunId();
         const cleanup = new isolationHelpers.CleanupStack();
         const { token } = await apiHelpers.loginAdmin();
 
-        const testClusterSlug = `klaster-uji-tour-${runId}`;
-        const testUnitName = `UNIT UJI NON360 ${runId}`;
+        const testClusterSlug = `klaster-strip-${runId}`;
+        const testUnitName = `UNIT STRIP 452 ${runId}`;
 
         try {
-            // 1. Buat klaster + unit sementara via API untuk isolasi total dari data seeded
+            // 1. Buat klaster + unit sementara.
+            //    - Room 1 dimulai sebagai legacy equirectangular agar kita uji upload baru mereset ke Otomatis & mengunci 360°.
+            //    - Room 2 kita siapkan nanti dengan foto 1520x336 + legacy view_mode='equirectangular' untuk verifikasi override otomatis.
             const clusterRes = await apiHelpers.createResource('/api/v1/admin/clusters', token, {
-                name: `Klaster Uji Tour ${runId}`,
+                name: `Klaster Strip ${runId}`,
                 slug: testClusterSlug,
-                tagline: 'Klaster uji sementara E2E',
-                description: 'Pengujian black-box deteksi otomatis tur virtual.',
+                tagline: 'Klaster uji strip 1520x336',
+                description: 'Pengujian black-box panorama melengkung non-2:1.',
                 architectural_style: 'Kontemporer Tropis 2 Lantai',
                 location_zone: 'Mangunsari, Sidomukti — Salatiga',
-                starting_price: 950000000,
+                starting_price: 980000000,
                 total_units: 1,
                 available_units: 1,
                 status: 'available',
                 cover_image: '/assets/production/type-ghania.jpg',
-                siteplan_zone_code: `ZONA-UJI-${runId}`,
+                siteplan_zone_code: `ZONA-STRIP-${runId}`,
                 is_featured: false,
                 is_published: true,
             });
             assert.equal(clusterRes.status, 201, `Gagal buat klaster uji: ${clusterRes.text}`);
             const clusterId = clusterRes.json?.data?.id;
-            cleanup.push(() => apiHelpers.deleteResource(`/api/v1/admin/clusters/${clusterId}`, token), 'hapus klaster uji');
+            cleanup.push(() => apiHelpers.deleteResource(`/api/v1/admin/clusters/${clusterId}`, token), 'hapus klaster strip');
 
             const unitRes = await apiHelpers.createResource('/api/v1/admin/unit-types', token, {
                 cluster_id: clusterId,
                 name: testUnitName,
-                type_label: 'Tipe Uji 16:9',
-                price: 950000000,
+                type_label: 'Tipe Strip 4.52:1',
+                price: 980000000,
                 land_area_sqm: 72,
-                building_area_sqm: 90,
+                building_area_sqm: 95,
                 floors: 2,
                 bedrooms: 3,
                 bathrooms: 2,
@@ -620,12 +941,12 @@ describe('Tur Virtual — Rendering Proporsional Non-360° & Preservasi 360° (S
                 is_published: true,
                 tour_rooms: [
                     {
-                        id: `room-uji-1-${runId}`,
-                        name: 'Ruang Fasad Uji',
-                        description: 'Pengujian unggah gambar datar otomatis',
+                        id: `room-strip-1-${runId}`,
+                        name: 'Halaman Strip Wide',
+                        description: 'Ruangan uji panorama melengkung 1520x336',
                         initial_yaw: 0,
                         panorama_image: '/assets/panoramas/real/pano-real-teras.jpg',
-                        view_mode: null,
+                        view_mode: 'equirectangular',
                         floor_level: 1,
                         floor_label: 'Lantai 1',
                         zone: 'outdoor',
@@ -633,227 +954,447 @@ describe('Tur Virtual — Rendering Proporsional Non-360° & Preservasi 360° (S
                         floorplan_y: 70,
                         hotspots: [
                             {
-                                id: `hs-uji-1-${runId}`,
-                                label: 'Target Titik Uji',
-                                target_room_id: `room-uji-2-${runId}`,
-                                yaw: 0,
-                                pitch: 0,
+                                id: `hs-strip-1-${runId}`,
+                                label: 'Masuk Ruang Tujuan',
+                                target_room_id: `room-strip-2-${runId}`,
+                                yaw: 8,
+                                pitch: -12,
                                 kind: 'walk',
                             },
                         ],
                     },
                     {
-                        id: `room-uji-2-${runId}`,
-                        name: 'Ruang Kedua Uji',
-                        description: 'Tujuan hotspot uji',
+                        id: `room-strip-2-${runId}`,
+                        name: 'Ruang Tujuan Legacy',
+                        description: 'Tujuan klik hotspot dari strip 1520x336',
                         initial_yaw: 0,
                         panorama_image: '/assets/production/ghania-tour/ghania-02-carport.jpg',
                         view_mode: null,
                         floor_level: 1,
                         floor_label: 'Lantai 1',
                         zone: 'indoor',
-                        floorplan_x: 60,
-                        floorplan_y: 45,
+                        floorplan_x: 62,
+                        floorplan_y: 44,
                         hotspots: [],
                     },
                 ],
             });
-            assert.equal(unitRes.status, 201, `Gagal buat unit uji: ${unitRes.text}`);
+            assert.equal(unitRes.status, 201, `Gagal buat unit strip: ${unitRes.text}`);
             const unitId = unitRes.json?.data?.id;
-            cleanup.push(() => apiHelpers.deleteResource(`/api/v1/admin/unit-types/${unitId}`, token), 'hapus unit uji');
+            cleanup.push(() => apiHelpers.deleteResource(`/api/v1/admin/unit-types/${unitId}`, token), 'hapus unit strip');
 
-            let uploadedUrl = '';
-            const targetClickX = 68;
-            const targetClickY = 62;
+            let uploadedStripUrl = '';
+            const targetClickX = 64;
+            const targetClickY = 58;
 
-            // 2. Login Admin UI -> Edit unit -> Tab Tur Virtual 360° -> Unggah foto 16:9 (1280x720) tanpa set mode manual
+            // 2. Admin UI: Upload sampel nyata 1520x336, verifikasi auto-route/lock 360°, picker tanpa crop 2:1, label & panduan
             await withTourPage(async (page) => {
                 await browserHelpers.loginAdminUi(page);
-                await browserHelpers.gotoAndWait(page, '/admin/units', 'networkidle');
+                await browserHelpers.gotoAndWait(page, '/admin/units', 'domcontentloaded');
 
+                // Verifikasi terlebih dahulu sinkronisasi picker Ghania (x=56%, y=66%) di Admin
+                const ghaniaRow = page.locator('tr').filter({ hasText: /TYPE GHANIA/i }).first();
+                await ghaniaRow.waitFor({ state: 'visible' });
+                await ghaniaRow.getByRole('button', { name: /^Edit$/i }).click();
+                await page.getByRole('button', { name: /Tur Virtual 360°/i }).click();
+
+                const ghaniaPicker = page.locator('[data-picker-mode="curved"]').first();
+                await ghaniaPicker.waitFor({ state: 'visible', timeout: 10000 });
+                const ghaniaPin = ghaniaPicker.getByRole('button', { name: /Maju ke Carport & Teras Depan/i }).first();
+                await ghaniaPin.waitFor({ state: 'visible' });
+                const [gpBox, gPinBox] = await Promise.all([ghaniaPicker.boundingBox(), ghaniaPin.boundingBox()]);
+                assert.ok(gpBox && gPinBox);
+                const gPinPctX = ((gPinBox.x + gPinBox.width / 2 - gpBox.x) / gpBox.width) * 100;
+                const gPinPctY = ((gPinBox.y + gPinBox.height / 2 - gpBox.y) / gpBox.height) * 100;
+                assert.ok(
+                    Math.abs(gPinPctX - 56) <= 2 && Math.abs(gPinPctY - 66) <= 2,
+                    `Pin Ghania di Admin picker (${gPinPctX.toFixed(1)}%, ${gPinPctY.toFixed(1)}%) harus sinkron dengan viewer publik (56%, 66% ± 2%)`
+                );
+                await page.getByRole('button', { name: /^Batal$/i }).first().click();
+
+                // Edit unit uji strip
                 const unitRow = page.locator('tr').filter({ hasText: testUnitName }).first();
                 await unitRow.waitFor({ state: 'visible' });
                 await unitRow.getByRole('button', { name: /^Edit$/i }).click();
-
                 await page.getByRole('button', { name: /Tur Virtual 360°/i }).click();
 
-                // Pastikan ruangan pertama terbuka (expand jika perlu)
                 const uploadInput = page.locator('input[type="file"]').first();
                 if ((await uploadInput.count()) === 0) {
-                    await page.getByText('Ruang Fasad Uji').first().click();
+                    await page.getByText('Halaman Strip Wide').first().click();
                 }
 
-                // Verifikasi dropdown Mode Tampilan awal berada pada Otomatis ("")
-                const modeSelect = page.locator('select').filter({
-                    has: page.locator('option', { hasText: /Otomatis/i }),
-                }).first();
-                await modeSelect.waitFor({ state: 'visible' });
-                assert.equal(await modeSelect.inputValue(), '', 'Dropdown Mode Tampilan awal harus Otomatis (nilai kosong/null)');
-
-                // Unggah PNG 16:9 (1280x720)
-                const png16x9 = fixtureHelpers.createValidPngBuffer(1280, 720);
+                // Upload sampel nyata 1520x336
                 const uploadPromise = page.waitForResponse(
                     (r) => r.url().includes('/api/v1/admin/media/upload') && r.request().method() === 'POST'
                 );
                 await page.locator('input[type="file"]').first().setInputFiles({
-                    name: `fasad-uji-16x9-${runId}.png`,
-                    mimeType: 'image/png',
-                    buffer: png16x9,
+                    name: `sample-strip-1520x336-${runId}.jpg`,
+                    mimeType: 'image/jpeg',
+                    buffer: stripBuffer,
                 });
                 const upRes = await uploadPromise;
-                assert.equal(upRes.status(), 201, 'Upload foto 16:9 harus mengembalikan HTTP 201');
+                assert.equal(upRes.status(), 201, 'Upload sampel 1520x336 harus mengembalikan HTTP 201');
                 const upJson = await upRes.json();
-                uploadedUrl = upJson.url;
+                uploadedStripUrl = upJson.url;
                 if (upJson.path) {
                     const diskPath = path.join(ROOT_DIR, 'storage', 'app', 'public', upJson.path);
-                    cleanup.push(() => fs.rmSync(diskPath, { force: true }), 'hapus file upload uji 16:9');
+                    cleanup.push(() => fs.rmSync(diskPath, { force: true }), 'hapus file upload strip 1520x336');
                 }
 
-                // Tunggu PanoramaHotspotPicker memuat gambar baru & ukur rasio proporsionalnya
-                const pickerImg = page.locator(`[data-picker-mode] img[src*="${uploadedUrl}"]`).first();
+                // Tunggu TourVisualPicker memuat foto sampel wide (~4.52:1) dalam mode 'curved' tanpa crop 2:1
+                const pickerContainer = page.locator('[data-picker-mode="curved"]').first();
+                await pickerContainer.waitFor({ state: 'visible', timeout: 10000 });
+                const pickerImg = pickerContainer.locator(`img[src*="${uploadedStripUrl}"]`).first();
                 await pickerImg.waitFor({ state: 'visible', timeout: 10000 });
                 await page.waitForFunction((u) => {
-                    const el = document.querySelector(`[data-picker-mode] img[src*="${u}"]`);
-                    return Boolean(el && el.complete && el.naturalWidth === 1280 && el.naturalHeight === 720);
-                }, uploadedUrl);
+                    const el = document.querySelector(`[data-picker-mode="curved"] img[src*="${u}"]`);
+                    return Boolean(el && el.complete && el.naturalWidth >= 1000 && el.naturalHeight >= 200);
+                }, uploadedStripUrl);
+
+                const naturalDims = await pickerImg.evaluate((el) => ({
+                    w: el.naturalWidth,
+                    h: el.naturalHeight,
+                }));
+                const expectedStripRatio = naturalDims.w / naturalDims.h;
+                assert.ok(
+                    expectedStripRatio >= 4.4 && expectedStripRatio <= 4.65,
+                    `Sampel strip harus berasio ~4.52:1, aktual: ${naturalDims.w}x${naturalDims.h} (${expectedStripRatio.toFixed(4)})`
+                );
 
                 const pickerBox = await pickerImg.boundingBox();
                 assert.ok(pickerBox && pickerBox.height > 0);
                 const pickerRatio = pickerBox.width / pickerBox.height;
                 assert.ok(
-                    Math.abs(pickerRatio - 16 / 9) <= 0.02,
-                    `PanoramaHotspotPicker harus menampilkan rasio proporsional 16:9 (~1.7778), bukan 2:1. Aktual: ${pickerRatio.toFixed(4)}`
+                    Math.abs(pickerRatio - expectedStripRatio) <= 0.05,
+                    `TourVisualPicker [data-picker-mode="curved"] harus menampilkan seluruh strip 4.52:1 (${expectedStripRatio.toFixed(4)}) tanpa crop 2:1. Aktual: ${pickerRatio.toFixed(4)}`
                 );
 
-                // Klik baris hotspot agar aktif lalu scroll picker ke viewport dan ukur ulang boundingBox sebelum klik
-                await page.locator('input[value="Target Titik Uji"]').first().click();
+                // Verifikasi kartu Putar 360° Penuh terkunci (disabled) dan label Terkunci tampil
+                const card360 = page.locator('button').filter({ hasText: /Putar 360° Penuh/i }).first();
+                await card360.waitFor({ state: 'visible' });
+                assert.equal(
+                    await card360.isDisabled(),
+                    true,
+                    'Kartu Putar 360° Penuh wajib disabled/terkunci untuk foto non-2:1 (1520x336)'
+                );
+                assert.match(
+                    await card360.innerText(),
+                    /Terkunci|Butuh\s*2:1/i,
+                    'Kartu Putar 360° Penuh harus menampilkan badge terkunci'
+                );
+
+                // Verifikasi label kolom eksplisit & panduan narasi Bahasa Indonesia di Panel Admin
+                const formText = await page.locator('form').first().innerText();
+                assert.match(formText, /Arah Horizontal\s*\/\s*Yaw/i, 'Harus ada label kolom eksplisit Arah Horizontal / Yaw (°)');
+                assert.match(formText, /Sudut Vertikal\s*\/\s*Pitch/i, 'Harus ada label kolom eksplisit Sudut Vertikal / Pitch (°)');
+                assert.match(formText, /Arah Awal Kamera|Initial Yaw/i, 'Harus ada label/panduan Arah Awal Kamera / Initial Yaw');
+                assert.match(formText, /Visual Hotspot Picker/i, 'Harus ada header Visual Hotspot Picker');
+                assert.match(formText, /Visual Pin Denah/i, 'Harus ada header Visual Pin Denah');
+                assert.match(formText, /-180°[\s\S]{0,40}180°|kiri.*kanan/i, 'Panduan narasi Yaw harus menjelaskan kiri-kanan / rentang sudut');
+                assert.match(formText, /-90°[\s\S]{0,40}90°|atas.*bawah|lantai/i, 'Panduan narasi Pitch harus menjelaskan atas-bawah / lantai-atap');
+
+                const uploadDoneBtn = page.getByRole('button', { name: /^Selesai$/i }).first();
+                if ((await uploadDoneBtn.count()) > 0 && (await uploadDoneBtn.isVisible())) {
+                    await uploadDoneBtn.click();
+                    await page.waitForTimeout(200);
+                }
+
+                await maybeSaveScreenshot(page.locator('form').first(), 'admin-1520x336-tour-tab.png');
+
+                // Klik baris hotspot agar aktif lalu klik picker pada posisi target
+                await page.locator('input[value="Masuk Ruang Tujuan"]').first().click();
                 await pickerImg.scrollIntoViewIfNeeded();
                 const activePickerBox = await pickerImg.boundingBox();
-                assert.ok(activePickerBox && activePickerBox.height > 0);
-                const clickX = activePickerBox.x + (activePickerBox.width * targetClickX) / 100;
-                const clickY = activePickerBox.y + (activePickerBox.height * targetClickY) / 100;
-                await page.mouse.click(clickX, clickY);
+                assert.ok(activePickerBox);
+                await page.mouse.click(
+                    activePickerBox.x + (activePickerBox.width * targetClickX) / 100,
+                    activePickerBox.y + (activePickerBox.height * targetClickY) / 100
+                );
 
-                // Verifikasi koordinat yaw, pitch, x, y diperbarui di UI / payload simpan
+                // Simpan dan verifikasi payload PUT menyimpan view_mode: null (otomatis) & koordinat ter-update
                 const putPromise = page.waitForResponse(
                     (r) => r.url().includes(`/api/v1/admin/unit-types/${unitId}`) && r.request().method() === 'PUT'
                 );
                 await page.getByRole('button', { name: /Simpan Unit/i }).click();
                 const putRes = await putPromise;
-                assert.equal(putRes.status(), 200, 'Simpan unit uji harus mengembalikan HTTP 200');
+                assert.equal(putRes.status(), 200);
                 const savedUnit = (await putRes.json())?.data;
                 const savedRoom1 = savedUnit?.tour_rooms?.[0];
+                assert.equal(
+                    savedRoom1?.view_mode ?? null,
+                    null,
+                    'Upload foto non-2:1 pada ruangan yang sebelumnya equirectangular wajib mereset view_mode ke Otomatis (null)'
+                );
                 const savedHs = savedRoom1?.hotspots?.[0];
-                assert.ok(savedHs, 'Hotspot harus tersimpan pada ruangan pertama');
-                assert.ok(
-                    savedHs.x != null && Math.abs(Number(savedHs.x) - targetClickX) <= 2,
-                    `Koordinat x tersimpan (${savedHs.x}) harus mendekati ${targetClickX}%`
-                );
-                assert.ok(
-                    savedHs.y != null && Math.abs(Number(savedHs.y) - targetClickY) <= 2,
-                    `Koordinat y tersimpan (${savedHs.y}) harus mendekati ${targetClickY}%`
-                );
+                assert.ok(savedHs && Math.abs(Number(savedHs.x) - targetClickX) <= 2);
+                assert.ok(savedHs && Math.abs(Number(savedHs.y) - targetClickY) <= 2);
 
-                // Buka ulang modal edit dan pastikan onImageMetaDetected TIDAK menimpa view_mode tersimpan
-                await page.reload({ waitUntil: 'networkidle' });
-                const unitRow2 = page.locator('tr').filter({ hasText: testUnitName }).first();
-                await unitRow2.waitFor({ state: 'visible' });
-                await unitRow2.getByRole('button', { name: /^Edit$/i }).click();
+                // Cek juga VirtualToursAdminPage (/admin/virtual-tours) bebas teks usang "equirectangular 2:1" / "URL panorama 2:1"
+                await browserHelpers.gotoAndWait(page, '/admin/virtual-tours', 'domcontentloaded');
+                const addSceneBtn = page.getByRole('button', { name: /Tambah Ruangan 360°/i }).first();
+                await addSceneBtn.waitFor({ state: 'visible', timeout: 15000 });
+                await addSceneBtn.click();
+                const toursText = await page.locator('main').innerText();
+                assert.equal(
+                    /URL panorama 2:1/i.test(toursText),
+                    false,
+                    'VirtualToursAdminPage tidak boleh memakai teks usang "URL panorama 2:1"'
+                );
+                assert.match(toursText, /Yaw/i, 'VirtualToursAdminPage harus menampilkan label input Yaw');
+                assert.match(toursText, /Pitch/i, 'VirtualToursAdminPage harus menampilkan label input Pitch');
+            });
+
+            // 3. Simulasikan juga kondisi legacy database: paksa view_mode='equirectangular' via API pada foto 1520x336!
+            //    Pastikan Admin & Public viewer tetap mengarahkannya/menguncinya otomatis ke 'curved' tanpa 360° flash / seam!
+            const legacyRooms = [
+                {
+                    id: `room-strip-1-${runId}`,
+                    name: 'Halaman Strip Wide',
+                    description: 'Data legacy view_mode equirectangular pada foto 1520x336',
+                    initial_yaw: 0,
+                    panorama_image: uploadedStripUrl,
+                    view_mode: 'equirectangular',
+                    floor_level: 1,
+                    floor_label: 'Lantai 1',
+                    zone: 'outdoor',
+                    floorplan_x: 30,
+                    floorplan_y: 70,
+                    hotspots: [
+                        {
+                            id: `hs-strip-1-${runId}`,
+                            label: 'Masuk Ruang Tujuan',
+                            target_room_id: `room-strip-2-${runId}`,
+                            yaw: 8,
+                            pitch: -12,
+                            x: targetClickX,
+                            y: targetClickY,
+                            kind: 'walk',
+                        },
+                    ],
+                },
+                {
+                    id: `room-strip-2-${runId}`,
+                    name: 'Ruang Tujuan Legacy',
+                    description: 'Tujuan klik hotspot dari strip 1520x336',
+                    initial_yaw: 0,
+                    panorama_image: '/assets/production/ghania-tour/ghania-02-carport.jpg',
+                    view_mode: null,
+                    floor_level: 1,
+                    floor_label: 'Lantai 1',
+                    zone: 'indoor',
+                    floorplan_x: 62,
+                    floorplan_y: 44,
+                    hotspots: [],
+                },
+            ];
+            const legacyPatch = await apiHelpers.updateResource(`/api/v1/admin/unit-types/${unitId}`, token, {
+                cluster_id: clusterId,
+                name: testUnitName,
+                type_label: 'Tipe Strip 4.52:1',
+                price: 980000000,
+                land_area_sqm: 72,
+                building_area_sqm: 95,
+                floors: 2,
+                bedrooms: 3,
+                bathrooms: 2,
+                carports: 1,
+                status: 'available',
+                is_featured: false,
+                is_published: true,
+                tour_rooms: legacyRooms,
+            });
+            assert.equal(legacyPatch.status, 200);
+
+            // Verifikasi di Admin bahwa legacy equirectangular pada foto strip wide tetap terkunci ke Panorama Interaktif
+            await withTourPage(async (page) => {
+                await browserHelpers.loginAdminUi(page);
+                await browserHelpers.gotoAndWait(page, '/admin/units', 'domcontentloaded');
+                const row = page.locator('tr').filter({ hasText: testUnitName }).first();
+                await row.waitFor({ state: 'visible' });
+                await row.getByRole('button', { name: /^Edit$/i }).click();
                 await page.getByRole('button', { name: /Tur Virtual 360°/i }).click();
 
-                const modeSelectReload = page.locator('select').filter({
-                    has: page.locator('option', { hasText: /Otomatis/i }),
-                }).first();
-                if ((await modeSelectReload.count()) === 0) {
-                    await page.getByText('Ruang Fasad Uji').first().click();
-                }
-                await modeSelectReload.waitFor({ state: 'visible' });
-                // Tunggu sejenak agar onImageMetaDetected selesai dijalankan
-                await page.waitForTimeout(350);
+                await page.locator('[data-picker-mode="curved"]').first().waitFor({ state: 'visible', timeout: 10000 });
+                const card360 = page.locator('button').filter({ hasText: /Putar 360° Penuh/i }).first();
                 assert.equal(
-                    await modeSelectReload.inputValue(),
-                    '',
-                    'Membuka ulang modal edit TIDAK boleh menimpa dropdown view_mode tersimpan (harus tetap Otomatis)'
+                    await card360.isDisabled(),
+                    true,
+                    'Ruangan legacy view_mode=equirectangular dengan foto 1520x336 wajib mengunci kartu Putar 360° Penuh'
                 );
             });
 
-            // 3. Buka halaman publik unit uji -> verifikasi otomatis mode datar TANPA flash bola 360° + hotspot posisi sama (±2%)
+            // 4. Public Viewer Desktop (1440x900): bebas 360° flash, mode curved non-blank, bounded horizontal pan, proporsi alami, hotspot clickable
             await withTourPage(
                 async (page) => {
-                    const res = await browserHelpers.gotoAndWait(page, `/hunian/${testClusterSlug}`, 'networkidle');
-                    assert.equal(res.status(), 200, `Halaman publik /hunian/${testClusterSlug} harus 200`);
+                    const res = await browserHelpers.gotoAndWait(page, `/hunian/${testClusterSlug}`, 'domcontentloaded');
+                    assert.equal(res.status(), 200);
 
                     const tourSection = page.locator('#cluster-tour-360');
-                    await tourSection.waitFor({ state: 'visible' });
+                    await tourSection.waitFor({ state: 'visible', timeout: 20000 });
                     await tourSection.scrollIntoViewIfNeeded();
 
-                    const pubImg = tourSection.locator(`img[src*="${uploadedUrl}"]`).first();
-                    await pubImg.waitFor({ state: 'visible', timeout: 15000 });
+                    await waitForCurvedCanvasReady(page, '#cluster-tour-360');
+
+                    const flashed = await page.evaluate(() => Boolean(window.__e2e360FlashDetected));
+                    assert.equal(
+                        flashed,
+                        false,
+                        'Viewer publik TIDAK boleh menampilkan flash bola 360° pada foto 1520x336 (termasuk data legacy equirectangular)'
+                    );
+
+                    const stateCenter = await inspectTourState(page);
+                    assert.equal(stateCenter.hasActiveCanvas, true);
+                    assert.equal(stateCenter.hudMode, 'curved');
+                    assert.equal(stateCenter.hasEnabled360ToggleButton, false);
+
+                    const canvasLoc = tourSection.locator('canvas').first();
+                    await assertCanvasNonBlank(canvasLoc);
+                    await maybeSaveScreenshot(tourSection, 'public-1520x336-desktop-center.png');
+
+                    // Uji pan mentok kiri (drag mouse ke kanan) -> harus bergerak lalu ter-clamp (< 125°) dan bebas seam 360°
+                    const cBox = await canvasLoc.boundingBox();
+                    assert.ok(cBox);
+                    await dragTourStage(page, cBox, 700, 0, { mobile: false });
+                    const left1 = parseCurvedDegrees((await inspectTourState(page)).compassText);
+                    assert.ok(left1 !== null && left1 < -15 && left1 > -125, `Pan kiri harus terbatas & tidak 360°, aktual: ${left1}°`);
+                    await dragTourStage(page, cBox, 700, 0, { mobile: false });
+                    const left2 = parseCurvedDegrees((await inspectTourState(page)).compassText);
+                    assert.ok(Math.abs(left2 - left1) <= 2, `Pan kiri ke-2 harus ter-clamp di batas kiri (${left1}° vs ${left2}°)`);
+                    await assertCanvasNonBlank(canvasLoc);
+                    await maybeSaveScreenshot(tourSection, 'public-1520x336-desktop-left.png');
+
+                    // Uji pan mentok kanan (drag mouse ke kiri) -> harus bergerak ke positif lalu ter-clamp (< 125°)
+                    await dragTourStage(page, cBox, -800, 0, { mobile: false });
+                    await dragTourStage(page, cBox, -800, 0, { mobile: false });
+                    const right1 = parseCurvedDegrees((await inspectTourState(page)).compassText);
+                    assert.ok(right1 !== null && right1 > 15 && right1 < 125, `Pan kanan harus terbatas & tidak 360°, aktual: ${right1}°`);
+                    await dragTourStage(page, cBox, -700, 0, { mobile: false });
+                    const right2 = parseCurvedDegrees((await inspectTourState(page)).compassText);
+                    assert.ok(Math.abs(right2 - right1) <= 2, `Pan kanan ke-2 harus ter-clamp di batas kanan (${right1}° vs ${right2}°)`);
+                    await assertCanvasNonBlank(canvasLoc);
+                    await maybeSaveScreenshot(tourSection, 'public-1520x336-desktop-right.png');
+
+                    // Reset pandangan kembali ke 0°
+                    await tourSection.locator('button[aria-label="Atur ulang sudut pandang"]').first().click();
+                    await page.waitForTimeout(450);
+
+                    // Verifikasi proporsi alami pada Foto Proporsional (~4.52:1) & sinkronisasi posisi hotspot (±2%)
+                    await tourSection.getByRole('button', { name: /Foto Proporsional/i }).first().click();
+                    const propImg = tourSection.locator(`img[src*="${uploadedStripUrl}"]`).first();
+                    await propImg.waitFor({ state: 'visible', timeout: 10000 });
                     await page.waitForFunction((u) => {
                         const el = document.querySelector(`#cluster-tour-360 img[src*="${u}"]`);
-                        return Boolean(el && el.complete && el.naturalWidth === 1280);
-                    }, uploadedUrl);
+                        return Boolean(el && el.complete && el.naturalWidth >= 1000 && el.naturalHeight >= 200);
+                    }, uploadedStripUrl);
 
-                    // Pastikan tidak ada flash bola 360° selama probing/loading
-                    const canvasFlashed = await page.evaluate(() => Boolean(window.__e2eCanvasFlashed));
-                    assert.equal(canvasFlashed, false, 'Canvas WebGL 360° TIDAK boleh berkedip/flash saat memuat foto non-360° berstatus view_mode=null');
+                    const propState = await inspectTourState(page, uploadedStripUrl);
+                    const natStripRatio = propState.flatMetrics.naturalWidth / propState.flatMetrics.naturalHeight;
+                    assert.ok(
+                        Math.abs(propState.flatMetrics.renderedRatio - natStripRatio) <= 0.05,
+                        `Rasio proporsional strip harus ~${natStripRatio.toFixed(4)}, aktual: ${propState.flatMetrics.renderedRatio.toFixed(4)}`
+                    );
 
-                    const pubState = await inspectTourState(page, uploadedUrl);
-                    assert.equal(pubState.hasActiveCanvas, false, 'Canvas 360° harus tersembunyi pada UI publik foto non-360°');
-                    assert.ok(
-                        Math.abs(pubState.flatMetrics.renderedRatio - 16 / 9) <= 0.02,
-                        `Rasio publik (${pubState.flatMetrics.renderedRatio.toFixed(4)}) harus proporsional 16:9`
-                    );
-                    assert.ok(Math.abs(pubState.flatMetrics.scaleX - 1) <= 0.01, 'Scale publik harus 1.0');
+                    const hsPropBox = await tourSection.getByRole('button', { name: 'Masuk Ruang Tujuan' }).first().boundingBox();
+                    assert.ok(hsPropBox);
+                    const pctX =
+                        ((hsPropBox.x + hsPropBox.width / 2 - propState.flatMetrics.left) /
+                            propState.flatMetrics.renderedWidth) *
+                        100;
+                    const pctY =
+                        ((hsPropBox.y + hsPropBox.height / 2 - propState.flatMetrics.top) /
+                            propState.flatMetrics.renderedHeight) *
+                        100;
+                    assert.ok(Math.abs(pctX - targetClickX) <= 2, `X publik (${pctX.toFixed(1)}%) harus cocok Admin (${targetClickX}% ± 2%)`);
+                    assert.ok(Math.abs(pctY - targetClickY) <= 2, `Y publik (${pctY.toFixed(1)}%) harus cocok Admin (${targetClickY}% ± 2%)`);
 
-                    // Cek koordinat persentase hotspot relatif terhadap frame <img> publik (±2% dari Admin)
-                    const hsBtn = tourSection.getByRole('button', { name: 'Target Titik Uji' }).first();
-                    await hsBtn.waitFor({ state: 'visible' });
-                    const hsBox = await hsBtn.boundingBox();
-                    assert.ok(hsBox);
-                    const actualPctX = ((hsBox.x + hsBox.width / 2 - pubState.flatMetrics.left) / pubState.flatMetrics.renderedWidth) * 100;
-                    const actualPctY = ((hsBox.y + hsBox.height / 2 - pubState.flatMetrics.top) / pubState.flatMetrics.renderedHeight) * 100;
-                    assert.ok(
-                        Math.abs(actualPctX - targetClickX) <= 2,
-                        `Posisi X hotspot publik (${actualPctX.toFixed(2)}%) harus cocok dengan Admin (${targetClickX}% ± 2%)`
-                    );
-                    assert.ok(
-                        Math.abs(actualPctY - targetClickY) <= 2,
-                        `Posisi Y hotspot publik (${actualPctY.toFixed(2)}%) harus cocok dengan Admin (${targetClickY}% ± 2%)`
-                    );
+                    // Kembali ke Panorama 3D & klik hotspot -> berpindah ke Ruang Tujuan Legacy
+                    await tourSection.getByRole('button', { name: /Panorama 3D/i }).first().click();
+                    await waitForCurvedCanvasReady(page, '#cluster-tour-360');
+                    const hsBtn = tourSection.getByRole('button', { name: 'Masuk Ruang Tujuan' }).first();
+                    await hsBtn.waitFor({ state: 'visible', timeout: 10000 });
+                    await hsBtn.click();
+                    await page.waitForFunction(() => {
+                        const txt = document.querySelector('#cluster-tour-360')?.textContent || '';
+                        return /Ruang Tujuan Legacy/i.test(txt);
+                    });
                 },
-                {
-                    initScript: () => {
-                        window.__e2eCanvasFlashed = false;
-                        const checkCanvas = () => {
-                            const canvases = document.querySelectorAll('#cluster-tour-360 canvas');
-                            for (const c of canvases) {
-                                const parent = c.parentElement;
-                                const op = parent ? Number(window.getComputedStyle(parent).opacity) : 0;
-                                const rect = c.getBoundingClientRect();
-                                if (rect.width > 50 && rect.height > 50 && op > 0.05) {
-                                    window.__e2eCanvasFlashed = true;
-                                }
-                            }
-                        };
-                        const obs = new MutationObserver(checkCanvas);
-                        window.addEventListener('DOMContentLoaded', () => {
-                            obs.observe(document.body, {
-                                attributes: true,
-                                childList: true,
-                                subtree: true,
-                                attributeFilter: ['class', 'style'],
-                            });
-                        });
-                    },
-                }
+                { initScript: non360NoFlashInitScript }
+            );
+
+            // 5. Public Viewer Mobile (390x844): bebas 360° flash, mode curved non-blank, touch pan terbatas, hotspot clickable
+            await withTourPage(
+                async (page) => {
+                    const res = await browserHelpers.gotoAndWait(page, `/hunian/${testClusterSlug}`, 'domcontentloaded');
+                    assert.equal(res.status(), 200);
+
+                    const tourSection = page.locator('#cluster-tour-360');
+                    await tourSection.waitFor({ state: 'visible', timeout: 20000 });
+                    await tourSection.scrollIntoViewIfNeeded();
+
+                    await waitForCurvedCanvasReady(page, '#cluster-tour-360');
+                    const flashed = await page.evaluate(() => Boolean(window.__e2e360FlashDetected));
+                    assert.equal(flashed, false, 'Mobile viewer tidak boleh menampilkan flash bola 360°');
+
+                    const canvasLoc = tourSection.locator('canvas').first();
+                    await assertCanvasNonBlank(canvasLoc);
+                    await assertTopBarControlsInsideCard(page, '#cluster-tour-360');
+                    await maybeSaveScreenshot(tourSection, 'public-1520x336-mobile-center.png');
+
+                    const cBox = await canvasLoc.boundingBox();
+                    assert.ok(cBox);
+                    await dragTourStage(page, cBox, 300, 0, { mobile: true });
+                    await dragTourStage(page, cBox, 300, 0, { mobile: true });
+                    const mLeft1 = parseCurvedDegrees((await inspectTourState(page)).compassText);
+                    assert.ok(mLeft1 !== null && mLeft1 < -15 && mLeft1 > -125, `Mobile pan kiri harus terbatas, aktual: ${mLeft1}°`);
+                    await dragTourStage(page, cBox, 300, 0, { mobile: true });
+                    const mLeft2 = parseCurvedDegrees((await inspectTourState(page)).compassText);
+                    assert.ok(Math.abs(mLeft2 - mLeft1) <= 2, `Mobile pan kiri harus ter-clamp (${mLeft1}° vs ${mLeft2}°)`);
+                    await maybeSaveScreenshot(tourSection, 'public-1520x336-mobile-left.png');
+
+                    await dragTourStage(page, cBox, -300, 0, { mobile: true });
+                    await dragTourStage(page, cBox, -300, 0, { mobile: true });
+                    await dragTourStage(page, cBox, -300, 0, { mobile: true });
+                    await dragTourStage(page, cBox, -300, 0, { mobile: true });
+                    await dragTourStage(page, cBox, -300, 0, { mobile: true });
+                    const mRight1 = parseCurvedDegrees((await inspectTourState(page)).compassText);
+                    assert.ok(mRight1 !== null && mRight1 > 15 && mRight1 < 125, `Mobile pan kanan harus terbatas, aktual: ${mRight1}°`);
+                    await dragTourStage(page, cBox, -300, 0, { mobile: true });
+                    const mRight2 = parseCurvedDegrees((await inspectTourState(page)).compassText);
+                    assert.ok(Math.abs(mRight2 - mRight1) <= 2, `Mobile pan kanan harus ter-clamp (${mRight1}° vs ${mRight2}°)`);
+                    await maybeSaveScreenshot(tourSection, 'public-1520x336-mobile-right.png');
+
+                    // Reset ke 0°, geser ke arah hotspot (+30° karena FOV horizontal mobile ~39°), & klik hotspot
+                    await tourSection.locator('button[aria-label="Atur ulang sudut pandang"]').first().click();
+                    await page.waitForFunction(() => {
+                        const txt = document.querySelector('#cluster-tour-360')?.textContent || '';
+                        return /Sudut:\s*0°/i.test(txt);
+                    }, null, { timeout: 10000 });
+                    await dragTourStage(page, cBox, -170, 0, { mobile: true });
+                    await canvasLoc.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+                    await page.waitForFunction(() => {
+                        const btn = document.querySelector('#cluster-tour-360 button[aria-label="Masuk Ruang Tujuan"]');
+                        if (!btn) return false;
+                        const cs = window.getComputedStyle(btn);
+                        return Number(cs.opacity) > 0.9 && cs.pointerEvents === 'auto';
+                    }, null, { timeout: 10000 });
+                    const hsBtn = tourSection.getByRole('button', { name: 'Masuk Ruang Tujuan' }).first();
+                    await hsBtn.click();
+                    await page.waitForFunction(() => {
+                        const txt = document.querySelector('#cluster-tour-360')?.textContent || '';
+                        return /Ruang Tujuan Legacy/i.test(txt);
+                    });
+                },
+                { mobile: true, initScript: non360NoFlashInitScript }
             );
         } finally {
             await cleanup.runAll();
         }
     });
 
-    it('Skenario B2: Variasi rasio Portrait (720x808) dan 4:3 (800x600) dengan view_mode otomatis (null) tampil proporsional di Admin Picker & UI Publik', async () => {
+    // -----------------------------------------------------------------------
+    // SKENARIO B2: Portrait (720×808) & 4:3 (800×600) + Transisi 360° -> Portrait Flat
+    // -----------------------------------------------------------------------
+    it('Skenario B2: Portrait (720×808) otomatis flat (termasuk transisi dari 360° tanpa sphere glide) dan 4:3 (800×600) otomatis curved', async () => {
         const runId = isolationHelpers.createRunId();
         const cleanup = new isolationHelpers.CleanupStack();
         const { token } = await apiHelpers.loginAdmin();
@@ -862,7 +1403,6 @@ describe('Tur Virtual — Rendering Proporsional Non-360° & Preservasi 360° (S
         const testUnitName = `UNIT RASIO VARIASI ${runId}`;
 
         try {
-            // Unggah PNG 4:3 (800x600) via API untuk variasi rasio 4:3
             const png4x3 = fixtureHelpers.createValidPngBuffer(800, 600);
             const up4x3 = await apiHelpers.uploadMedia(token, png4x3, `uji-4x3-${runId}.png`, 'image/png');
             assert.equal(up4x3.status, 201);
@@ -875,8 +1415,8 @@ describe('Tur Virtual — Rendering Proporsional Non-360° & Preservasi 360° (S
             const clusterRes = await apiHelpers.createResource('/api/v1/admin/clusters', token, {
                 name: `Klaster Rasio ${runId}`,
                 slug: testClusterSlug,
-                tagline: 'Klaster uji rasio portrait dan 4:3',
-                description: 'Klaster pengujian rasio portrait dan 4:3.',
+                tagline: 'Klaster uji rasio portrait, 360, dan 4:3',
+                description: 'Klaster pengujian transisi 360° -> portrait flat -> 4:3 curved.',
                 architectural_style: 'Kontemporer Tropis 1 Lantai',
                 location_zone: 'Mangunsari, Sidomukti — Salatiga',
                 starting_price: 900000000,
@@ -893,6 +1433,7 @@ describe('Tur Virtual — Rendering Proporsional Non-360° & Preservasi 360° (S
             cleanup.push(() => apiHelpers.deleteResource(`/api/v1/admin/clusters/${clusterId}`, token), 'hapus klaster rasio');
 
             const portraitUrl = '/assets/production/type-ghania.jpg'; // 720x808
+            const pano360Url = '/assets/panoramas/real/pano-real-teras.jpg'; // 4096x2048
             const unitRes = await apiHelpers.createResource('/api/v1/admin/unit-types', token, {
                 cluster_id: clusterId,
                 name: testUnitName,
@@ -909,6 +1450,29 @@ describe('Tur Virtual — Rendering Proporsional Non-360° & Preservasi 360° (S
                 is_published: true,
                 tour_rooms: [
                     {
+                        id: `room-360-start-${runId}`,
+                        name: 'Ruang 360 Awal',
+                        description: 'Panorama 360 penuh sebelum transisi ke portrait flat',
+                        initial_yaw: 0,
+                        panorama_image: pano360Url,
+                        view_mode: null,
+                        floor_level: 1,
+                        floor_label: 'Lantai 1',
+                        zone: 'outdoor',
+                        floorplan_x: 20,
+                        floorplan_y: 75,
+                        hotspots: [
+                            {
+                                id: `hs-360-to-port-${runId}`,
+                                label: 'Ke Ruang Portrait',
+                                target_room_id: `room-portrait-${runId}`,
+                                yaw: 0,
+                                pitch: -6,
+                                kind: 'walk',
+                            },
+                        ],
+                    },
+                    {
                         id: `room-portrait-${runId}`,
                         name: 'Ruang Portrait',
                         description: 'Foto portrait 720x808',
@@ -918,8 +1482,8 @@ describe('Tur Virtual — Rendering Proporsional Non-360° & Preservasi 360° (S
                         floor_level: 1,
                         floor_label: 'Lantai 1',
                         zone: 'outdoor',
-                        floorplan_x: 35,
-                        floorplan_y: 65,
+                        floorplan_x: 45,
+                        floorplan_y: 60,
                         hotspots: [
                             {
                                 id: `hs-port-to-43-${runId}`,
@@ -943,7 +1507,7 @@ describe('Tur Virtual — Rendering Proporsional Non-360° & Preservasi 360° (S
                         floor_level: 1,
                         floor_label: 'Lantai 1',
                         zone: 'indoor',
-                        floorplan_x: 65,
+                        floorplan_x: 72,
                         floorplan_y: 40,
                         hotspots: [],
                     },
@@ -953,113 +1517,156 @@ describe('Tur Virtual — Rendering Proporsional Non-360° & Preservasi 360° (S
             const unitId = unitRes.json.data.id;
             cleanup.push(() => apiHelpers.deleteResource(`/api/v1/admin/unit-types/${unitId}`, token), 'hapus unit rasio');
 
-            // 1. Cek Admin PanoramaHotspotPicker untuk gambar portrait (720/808 = 0.8911)
+            // 1. Cek Admin PanoramaHotspotPicker untuk Portrait (flat 720/808) dan 4:3 (curved 800/600)
             await withTourPage(async (page) => {
                 await browserHelpers.loginAdminUi(page);
-                await browserHelpers.gotoAndWait(page, '/admin/units', 'networkidle');
+                await browserHelpers.gotoAndWait(page, '/admin/units', 'domcontentloaded');
 
                 const row = page.locator('tr').filter({ hasText: testUnitName }).first();
                 await row.waitFor({ state: 'visible' });
                 await row.getByRole('button', { name: /^Edit$/i }).click();
                 await page.getByRole('button', { name: /Tur Virtual 360°/i }).click();
 
-                const pickerImg = page.locator(`[data-picker-mode] img[src*="${portraitUrl}"]`).first();
-                if ((await pickerImg.count()) === 0) {
-                    await page.getByText('Ruang Portrait').first().click();
-                }
-                await pickerImg.waitFor({ state: 'visible', timeout: 10000 });
+                // Pilih Ruang Portrait (targetkan header akordeon [role="button"] agar tidak mengenai <option> select!)
+                await page.locator('[role="button"]').filter({ hasText: 'Ruang Portrait' }).first().click();
+                const portraitPickerImg = page.locator(`[data-picker-mode="flat"] img[src*="${portraitUrl}"]`).first();
+                await portraitPickerImg.waitFor({ state: 'visible', timeout: 10000 });
                 await page.waitForFunction((u) => {
-                    const el = document.querySelector(`[data-picker-mode] img[src*="${u}"]`);
+                    const el = document.querySelector(`[data-picker-mode="flat"] img[src*="${u}"]`);
                     return Boolean(el && el.complete && el.naturalWidth === 720);
                 }, portraitUrl);
 
-                const box = await pickerImg.boundingBox();
-                assert.ok(box && box.height > 0);
-                const actualRatio = box.width / box.height;
-                const expectedPortraitRatio = 720 / 808;
+                const pBox = await portraitPickerImg.boundingBox();
+                assert.ok(pBox && pBox.height > 0);
                 assert.ok(
-                    Math.abs(actualRatio - expectedPortraitRatio) <= 0.02,
-                    `Picker portrait harus berasio ${expectedPortraitRatio.toFixed(4)} ± 0.02, aktual: ${actualRatio.toFixed(4)}`
+                    Math.abs(pBox.width / pBox.height - 720 / 808) <= 0.02,
+                    `Picker portrait harus berasio ${(720 / 808).toFixed(4)} ± 0.02`
                 );
-            });
 
-            // 2. Cek UI Publik untuk Portrait (720x808) lalu pindah ke Ruang 4:3 (800x600)
-            await withTourPage(async (page) => {
-                await browserHelpers.gotoAndWait(page, `/hunian/${testClusterSlug}`, 'networkidle');
-                const tourSection = page.locator('#cluster-tour-360');
-                await tourSection.waitFor({ state: 'visible' });
-
-                const portraitImg = tourSection.locator(`img[src*="${portraitUrl}"]`).first();
-                await portraitImg.waitFor({ state: 'visible', timeout: 15000 });
+                // Pilih Ruang 4:3 -> harus mode curved & berasio 4:3
+                await page.locator('[role="button"]').filter({ hasText: 'Ruang 4:3' }).first().click();
+                const picker4x3Img = page.locator(`[data-picker-mode="curved"] img[src*="${url4x3}"]`).first();
+                await picker4x3Img.waitFor({ state: 'visible', timeout: 10000 });
                 await page.waitForFunction((u) => {
-                    const el = document.querySelector(`#cluster-tour-360 img[src*="${u}"]`);
-                    return Boolean(el && el.complete && el.naturalWidth === 720);
-                }, portraitUrl);
-
-                const portState = await inspectTourState(page, portraitUrl);
-                assert.equal(portState.hasActiveCanvas, false);
-                assert.ok(
-                    Math.abs(portState.flatMetrics.renderedRatio - 720 / 808) <= 0.02,
-                    `Rasio portrait publik (${portState.flatMetrics.renderedRatio.toFixed(4)}) harus cocok 720/808 (${(720 / 808).toFixed(4)})`
-                );
-                assert.ok(Math.abs(portState.flatMetrics.scaleX - 1) <= 0.01);
-
-                // Klik hotspot menuju Ruang 4:3
-                await tourSection.getByRole('button', { name: 'Ke Ruang 4:3' }).first().click();
-                const img4x3 = tourSection.locator(`img[src*="${url4x3}"]`).first();
-                await img4x3.waitFor({ state: 'visible', timeout: 15000 });
-                await page.waitForFunction((u) => {
-                    const el = document.querySelector(`#cluster-tour-360 img[src*="${u}"]`);
+                    const el = document.querySelector(`[data-picker-mode="curved"] img[src*="${u}"]`);
                     return Boolean(el && el.complete && el.naturalWidth === 800);
                 }, url4x3);
 
-                const state4x3 = await inspectTourState(page, url4x3);
-                assert.equal(state4x3.hasActiveCanvas, false);
+                const box43 = await picker4x3Img.boundingBox();
+                assert.ok(box43 && box43.height > 0);
                 assert.ok(
-                    Math.abs(state4x3.flatMetrics.renderedRatio - 4 / 3) <= 0.02,
-                    `Rasio 4:3 publik (${state4x3.flatMetrics.renderedRatio.toFixed(4)}) harus cocok 1.3333`
+                    Math.abs(box43.width / box43.height - 4 / 3) <= 0.02,
+                    `Picker 4:3 harus berasio 1.3333 ± 0.02, aktual: ${(box43.width / box43.height).toFixed(4)}`
                 );
-                assert.ok(Math.abs(state4x3.flatMetrics.scaleX - 1) <= 0.01);
             });
+
+            // 2. Cek UI Publik: 360° -> Portrait Flat (tanpa sphere glide!) -> 4:3 Curved
+            await withTourPage(
+                async (page) => {
+                    await browserHelpers.gotoAndWait(page, `/hunian/${testClusterSlug}`, 'domcontentloaded');
+                    const tourSection = page.locator('#cluster-tour-360');
+                    await tourSection.waitFor({ state: 'visible', timeout: 20000 });
+
+                    // Pastikan Room 1 aktif di mode 360°
+                    await page.waitForFunction(() => {
+                        const sec = document.querySelector('#cluster-tour-360');
+                        const canvas = sec?.querySelector('canvas');
+                        const txt = sec?.textContent || '';
+                        return Boolean(canvas && canvas.width > 0 && /0°\s*U/i.test(txt) && !/Menyiapkan panorama 4K/i.test(txt));
+                    }, null, { timeout: 20000 });
+
+                    // Pasang observer untuk memastikan badge glide "· Melangkah" TIDAK muncul saat transisi ke Portrait flat
+                    await page.evaluate(() => {
+                        window.__e2eSawGlideBadge = false;
+                        const target = document.querySelector('#cluster-tour-360');
+                        const obs = new MutationObserver(() => {
+                            if (/·\s*Melangkah/.test(target?.textContent || '')) {
+                                window.__e2eSawGlideBadge = true;
+                            }
+                        });
+                        if (target) {
+                            obs.observe(target, { childList: true, subtree: true, characterData: true });
+                        }
+                    });
+
+                    // Klik hotspot menuju Ruang Portrait
+                    const toPortBtn = tourSection.getByRole('button', { name: 'Ke Ruang Portrait' }).first();
+                    await toPortBtn.waitFor({ state: 'visible', timeout: 10000 });
+                    await toPortBtn.click();
+
+                    const portraitImg = tourSection.locator(`img[src*="${portraitUrl}"]`).first();
+                    await portraitImg.waitFor({ state: 'visible', timeout: 15000 });
+                    await page.waitForFunction((u) => {
+                        const el = document.querySelector(`#cluster-tour-360 img[src*="${u}"]`);
+                        return Boolean(el && el.complete && el.naturalWidth === 720);
+                    }, portraitUrl);
+
+                    const sawGlide = await page.evaluate(() => Boolean(window.__e2eSawGlideBadge));
+                    assert.equal(sawGlide, false, 'Transisi dari ruangan 360° menuju Portrait flat TIDAK boleh memicu sphere glide');
+
+                    const portState = await inspectTourState(page, portraitUrl);
+                    assert.equal(portState.hasActiveCanvas, false, 'Portrait 720x808 harus merender mode flat tanpa canvas WebGL');
+                    assert.ok(Math.abs(portState.flatMetrics.renderedRatio - 720 / 808) <= 0.02);
+                    assert.ok(Math.abs(portState.flatMetrics.scaleX - 1) <= 0.01);
+
+                    // Klik hotspot menuju Ruang 4:3 -> otomatis curved!
+                    await tourSection.getByRole('button', { name: 'Ke Ruang 4:3' }).first().click();
+                    await waitForCurvedCanvasReady(page, '#cluster-tour-360');
+
+                    const state4x3Curved = await inspectTourState(page);
+                    assert.equal(state4x3Curved.hasActiveCanvas, true, 'Foto 4:3 (800x600) harus otomatis mode curved (WebGL canvas aktif)');
+                    assert.equal(state4x3Curved.hudMode, 'curved');
+                    assert.equal(state4x3Curved.hasEnabled360ToggleButton, false);
+
+                    // Cek toggle Foto Proporsional pada 4:3 -> 1.3333 ± 0.02
+                    await tourSection.getByRole('button', { name: /Foto Proporsional/i }).first().click();
+                    const img4x3 = tourSection.locator(`img[src*="${url4x3}"]`).first();
+                    await img4x3.waitFor({ state: 'visible', timeout: 15000 });
+                    const state4x3Flat = await inspectTourState(page, url4x3);
+                    assert.equal(state4x3Flat.hasActiveCanvas, false);
+                    assert.ok(
+                        Math.abs(state4x3Flat.flatMetrics.renderedRatio - 4 / 3) <= 0.02,
+                        `Rasio 4:3 Foto Proporsional (${state4x3Flat.flatMetrics.renderedRatio.toFixed(4)}) harus cocok 1.3333`
+                    );
+                }
+            );
         } finally {
             await cleanup.runAll();
         }
     });
 
     // -----------------------------------------------------------------------
-    // SKENARIO C: Preservasi Panorama 360° TYPE TANAKA & Perpindahan Unit
+    // SKENARIO C: Preservasi Panorama 360° TYPE RAFANDRA + Live Strip TYPE TANAKA & Perpindahan Unit
     // -----------------------------------------------------------------------
-    it('Skenario C1: TYPE TANAKA di / dan /hunian/type-tanaka terbuka otomatis mode 360° View, canvas WebGL non-blank, Kompas & Putar tampil, dan hotspot lantai berfungsi', async () => {
-        // 1. Cek di Beranda /
+    it('Skenario C1: TYPE RAFANDRA (4096×2048 360°) di / dan /hunian/type-rafandra terbuka otomatis mode 360° View, canvas WebGL non-blank, Kompas 0° U & Putar tampil, dan hotspot lantai glide mulus', async () => {
         await withTourPage(async (page) => {
-            await browserHelpers.gotoAndWait(page, '/', 'networkidle');
+            await browserHelpers.gotoAndWait(page, '/', 'domcontentloaded');
             const tourSection = page.locator('#tur-360');
+            await tourSection.waitFor({ state: 'visible', timeout: 20000 });
             await tourSection.scrollIntoViewIfNeeded();
 
-            const tanakaTab = tourSection.getByRole('button', { name: /TYPE TANAKA/i }).first();
-            await tanakaTab.click();
+            const rafTab = tourSection.getByRole('button', { name: /TYPE RAFANDRA/i }).first();
+            await rafTab.click();
 
-            // Pastikan tekstur panorama 360° selesai dimuat & canvas aktif
             await page.waitForFunction(() => {
                 const sec = document.querySelector('#tur-360');
                 const canvas = sec?.querySelector('canvas');
                 const txt = sec?.textContent || '';
-                return Boolean(canvas && canvas.width > 0 && !/Menyiapkan panorama 4K/i.test(txt));
-            }, null, { timeout: 20000 });
+                return Boolean(canvas && canvas.width > 0 && /0°\s*U/i.test(txt) && !/Menyiapkan panorama 4K/i.test(txt));
+            }, null, { timeout: 25000 });
             await page.waitForTimeout(300);
 
             const state = await inspectTourState(page);
-            assert.equal(state.hasActiveCanvas, true, 'TYPE TANAKA harus mengaktifkan <canvas> WebGL 360°');
-            assert.equal(state.flatMetrics, null, 'Mode datar <img> tidak boleh tampil untuk TYPE TANAKA 360°');
+            assert.equal(state.hasActiveCanvas, true, 'TYPE RAFANDRA harus mengaktifkan <canvas> WebGL 360°');
+            assert.equal(state.hudMode, '360', `TYPE RAFANDRA harus memakai kompas 360°, aktual: "${state.compassText}"`);
+            assert.equal(state.hasEnabled360ToggleButton, true, 'Tombol 360° View harus aktif pada TYPE RAFANDRA');
+            assert.equal(state.flatMetrics, null, 'Mode datar <img> tidak boleh tampil untuk TYPE RAFANDRA 360°');
 
-            const canvasLocator = tourSection.locator('canvas').first();
-            await assertCanvasNonBlank(canvasLocator);
+            await assertCanvasNonBlank(tourSection.locator('canvas').first());
 
-            // Kompas & tombol Putar tampil
-            await tourSection.getByText(/0°\s*[UTBS]/i).first().waitFor({ state: 'visible' });
+            await tourSection.getByText(/0°\s*U/i).first().waitFor({ state: 'visible' });
             await tourSection.getByRole('button', { name: /Putar/i }).first().waitFor({ state: 'visible' });
 
-            // Klik hotspot lantai -> transisi ke ruangan berikutnya (Depan Pintu Utama)
             const hsBtn = tourSection.locator('button[aria-label="Maju ke Depan Pintu Utama"]').first();
             await hsBtn.waitFor({ state: 'visible', timeout: 10000 });
             await hsBtn.click();
@@ -1070,76 +1677,70 @@ describe('Tur Virtual — Rendering Proporsional Non-360° & Preservasi 360° (S
             }, null, { timeout: 15000 });
         });
 
-        // 2. Cek di /hunian/type-tanaka
         await withTourPage(async (page) => {
-            const res = await browserHelpers.gotoAndWait(page, '/hunian/type-tanaka', 'networkidle');
+            const res = await browserHelpers.gotoAndWait(page, '/hunian/type-rafandra', 'domcontentloaded');
             assert.equal(res.status(), 200);
 
             const tourSection = page.locator('#cluster-tour-360');
-            await tourSection.waitFor({ state: 'visible' });
+            await tourSection.waitFor({ state: 'visible', timeout: 20000 });
             await tourSection.scrollIntoViewIfNeeded();
 
             await page.waitForFunction(() => {
                 const sec = document.querySelector('#cluster-tour-360');
                 const canvas = sec?.querySelector('canvas');
                 const txt = sec?.textContent || '';
-                return Boolean(canvas && canvas.width > 0 && !/Menyiapkan panorama 4K/i.test(txt));
-            }, null, { timeout: 20000 });
+                return Boolean(canvas && canvas.width > 0 && /0°\s*U/i.test(txt) && !/Menyiapkan panorama 4K/i.test(txt));
+            }, null, { timeout: 25000 });
             await page.waitForTimeout(300);
 
             const state = await inspectTourState(page);
-            assert.equal(state.hasActiveCanvas, true, '/hunian/type-tanaka harus aktif di mode 360° WebGL');
+            assert.equal(state.hasActiveCanvas, true, '/hunian/type-rafandra harus aktif di mode 360° WebGL');
+            assert.equal(state.hudMode, '360');
             await assertCanvasNonBlank(tourSection.locator('canvas').first());
         });
     });
 
-    it('Skenario C2: Perpindahan antar-unit (TYPE TANAKA -> TYPE GHANIA -> TYPE RAFANDRA dan langsung TYPE TANAKA -> TYPE RAFANDRA) mereset activeRoomId ke ruangan ke-1 & initial_yaw', async () => {
+    it('Skenario C2: Perpindahan antar-unit (TYPE RAFANDRA -> TYPE GHANIA -> TYPE TANAKA -> TYPE RAFANDRA) mereset activeRoomId ke 01 & initial_yaw akurat', async () => {
         await withTourPage(async (page) => {
-            await browserHelpers.gotoAndWait(page, '/', 'networkidle');
+            await browserHelpers.gotoAndWait(page, '/', 'domcontentloaded');
             const tourSection = page.locator('#tur-360');
+            await tourSection.waitFor({ state: 'visible', timeout: 20000 });
             await tourSection.scrollIntoViewIfNeeded();
 
-            // Mulai dari TYPE TANAKA, pindah ke ruangan ke-3 (Ruang Tamu & Area Tangga, initial_yaw = 10)
-            await tourSection.getByRole('button', { name: /TYPE TANAKA/i }).first().click();
+            // Mulai dari TYPE RAFANDRA (360°), pindah ke ruangan ke-3 (Ruang Tamu & Area Tangga, initial_yaw = 10)
+            await tourSection.getByRole('button', { name: /TYPE RAFANDRA/i }).first().click();
             await page.waitForTimeout(350);
-            const room3Pill = tourSection.getByRole('button', { name: /03\.\s*Ruang Tamu/i }).first();
-            await room3Pill.click();
+            await tourSection.getByRole('button', { name: /03\.\s*Ruang Tamu/i }).first().click();
             await page.waitForFunction(() => /03/.test(document.querySelector('#tur-360')?.textContent || ''));
 
-            // Pindah ke TYPE GHANIA -> harus reset ke ruangan ke-1 Ghania (Fasad Depan Unit Ghania No. 26) dalam mode datar
+            // Pindah ke TYPE GHANIA -> harus reset ke ruangan 01 (Fasad Depan Unit Ghania) dalam mode curved
             await tourSection.getByRole('button', { name: /TYPE GHANIA/i }).first().click();
-            await tourSection.locator('img[src*="ghania-01-fasad.jpg"]').first().waitFor({ state: 'visible', timeout: 15000 });
+            await waitForCurvedCanvasReady(page, '#tur-360');
             const ghaniaText = await tourSection.innerText();
             assert.match(ghaniaText, /Lantai 1\s*·\s*01/i, 'Pindah ke TYPE GHANIA harus reset ke ruangan 01');
             assert.match(ghaniaText, /Fasad Depan Unit Ghania/i);
+            assert.match(ghaniaText, /Sudut:\s*0°\s*·\s*Panorama\s*Melengkung/i, 'Kompas TYPE GHANIA harus reset ke 0° Panorama Melengkung');
 
-            // Pindah ke TYPE RAFANDRA -> harus reset ke ruangan ke-1 (01. Teras & Carport Depan), mode 360° aktif, kompas 0°
-            await tourSection.getByRole('button', { name: /TYPE RAFANDRA/i }).first().click();
+            // Pindah ke TYPE TANAKA -> harus reset ke ruangan ke-1 (01. Teras & Carport Depan)
+            await tourSection.getByRole('button', { name: /TYPE TANAKA/i }).first().click();
             await page.waitForFunction(() => {
                 const sec = document.querySelector('#tur-360');
                 const txt = sec?.textContent || '';
                 const canvas = sec?.querySelector('canvas');
                 const parentOp = canvas?.parentElement ? Number(window.getComputedStyle(canvas.parentElement).opacity) : 0;
                 return /Lantai 1\s*·\s*01/.test(txt) && /Teras\s*&\s*Carport\s*Depan/i.test(txt) && parentOp > 0.5;
-            }, null, { timeout: 15000 });
+            }, null, { timeout: 20000 });
 
-            const rafText = await tourSection.innerText();
-            assert.match(rafText, /0°\s*U/i, 'Kompas harus reset ke initial_yaw 0° saat berpindah ke TYPE RAFANDRA');
-
-            // Sekarang di TYPE RAFANDRA pindah ke ruangan ke-2 (room-pintu yang ID-nya sama dengan TYPE TANAKA)
-            const rafRoom2 = tourSection.getByRole('button', { name: /02\.\s*Depan Pintu Utama/i }).first();
-            await rafRoom2.click();
+            // Pindah ke ruangan ke-2 (room-pintu yang ID-nya sama dengan TYPE RAFANDRA)
+            await tourSection.getByRole('button', { name: /02\.\s*Depan Pintu Utama/i }).first().click();
             await page.waitForFunction(() => /Lantai 1\s*·\s*02/.test(document.querySelector('#tur-360')?.textContent || ''));
 
-            // Pindah langsung dari TYPE RAFANDRA (room-pintu) ke TYPE TANAKA (juga punya room-pintu!) -> wajib reset ke 01!
-            await tourSection.getByRole('button', { name: /TYPE TANAKA/i }).first().click();
+            // Pindah langsung dari TYPE TANAKA (room-pintu) ke TYPE RAFANDRA -> wajib reset ke 01 & 0° U!
+            await tourSection.getByRole('button', { name: /TYPE RAFANDRA/i }).first().click();
             await page.waitForFunction(() => {
                 const txt = document.querySelector('#tur-360')?.textContent || '';
-                return /Lantai 1\s*·\s*01/.test(txt) && /Teras\s*&\s*Carport\s*Depan/i.test(txt);
-            }, null, { timeout: 15000 });
-
-            const tanakaResetText = await tourSection.innerText();
-            assert.match(tanakaResetText, /0°\s*U/i, 'Kompas TYPE TANAKA harus reset ke initial_yaw 0° saat pindah dari unit dengan room ID identik');
+                return /Lantai 1\s*·\s*01/.test(txt) && /Teras\s*&\s*Carport\s*Depan/i.test(txt) && /0°\s*U/i.test(txt);
+            }, null, { timeout: 20000 });
         });
     });
 });
