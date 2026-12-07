@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Bath, BedDouble, Car, Layers, MapPin, Ruler } from 'lucide-react';
+import { ArrowLeft, Bath, BedDouble, Car, ChevronLeft, ChevronRight, Layers, MapPin, Ruler, X } from 'lucide-react';
 import { formatRupiah, formatThousands, publicApi, resolveAssetUrl } from '../../lib/api';
 import type { Cluster, UnitType } from '../../types/domain';
 import { InquiryForm } from '../../components/public/InquiryForm';
@@ -10,6 +10,7 @@ export function ClusterDetailPage() {
     const { slug } = useParams<{ slug: string }>();
     const [cluster, setCluster] = useState<Cluster | null>(null);
     const [selectedUnit, setSelectedUnit] = useState<UnitType | null>(null);
+    const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -44,6 +45,7 @@ export function ClusterDetailPage() {
     }
 
     const units = cluster.unit_types ?? [];
+    const unitGallery = (selectedUnit?.gallery_images ?? []).filter(Boolean);
 
     return (
         <div className="mx-auto max-w-7xl px-5 py-12 lg:px-10 lg:py-16 space-y-16">
@@ -262,6 +264,98 @@ export function ClusterDetailPage() {
                         }
                     />
                 </section>
+            )}
+
+            {/* Unit Photo Gallery Section */}
+            {selectedUnit && unitGallery.length > 0 && (
+                <section id="cluster-unit-gallery" className="space-y-6">
+                    <div className="flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <div className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#9A7B4F]">
+                                Galeri Dokumentasi Unit
+                            </div>
+                            <h2 className="mt-1 font-editorial text-3xl font-normal text-[#1C1B19]">
+                                Galeri Foto {selectedUnit.name} ({unitGallery.length} Foto)
+                            </h2>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                        {unitGallery.map((imgPath, idx) => (
+                            <button
+                                key={`${selectedUnit.id}-${idx}-${imgPath}`}
+                                type="button"
+                                onClick={() => setLightboxIdx(idx)}
+                                className="group overflow-hidden rounded-xl border border-[#DDD5C7] bg-[#EFEAE0] text-left transition hover:border-[#9A7B4F] cursor-pointer"
+                            >
+                                <img
+                                    src={resolveAssetUrl(imgPath)}
+                                    alt={`${selectedUnit.name} — Foto ${idx + 1}`}
+                                    loading="lazy"
+                                    className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+                                />
+                            </button>
+                        ))}
+                    </div>
+                </section>
+            )}
+
+            {/* Unit Gallery Lightbox */}
+            {lightboxIdx !== null && unitGallery[lightboxIdx] && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1B19]/85 p-5 backdrop-blur-sm"
+                    onClick={() => setLightboxIdx(null)}
+                >
+                    <div
+                        className="relative max-w-4xl w-full rounded-2xl border border-[#DDD5C7] bg-[#F6F3EC] p-4 sm:p-6 space-y-3"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="flex items-center justify-between gap-4">
+                            <div className="min-w-0">
+                                <div className="text-[11px] font-bold uppercase tracking-[-0.015em] text-[#9A7B4F]">
+                                    Galeri {selectedUnit?.name} · {lightboxIdx + 1} / {unitGallery.length}
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setLightboxIdx(null)}
+                                className="rounded-lg border border-[#DDD5C7] p-1.5 text-[#1C1B19] hover:border-[#9A7B4F] cursor-pointer"
+                                aria-label="Tutup lightbox"
+                            >
+                                <X className="h-5 w-5" />
+                            </button>
+                        </div>
+                        <div className="relative overflow-hidden rounded-xl bg-[#EFEAE0]">
+                            <img
+                                src={resolveAssetUrl(unitGallery[lightboxIdx])}
+                                alt={`${selectedUnit?.name} — Foto ${lightboxIdx + 1}`}
+                                className="max-h-[70vh] w-full object-contain"
+                            />
+                            {unitGallery.length > 1 && (
+                                <>
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setLightboxIdx((lightboxIdx - 1 + unitGallery.length) % unitGallery.length)
+                                        }
+                                        aria-label="Foto sebelumnya"
+                                        className="absolute left-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-[#1C1B19]/75 text-[#FAF8F4] hover:bg-[#9A7B4F] transition cursor-pointer"
+                                    >
+                                        <ChevronLeft className="h-5 w-5" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setLightboxIdx((lightboxIdx + 1) % unitGallery.length)}
+                                        aria-label="Foto berikutnya"
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-[#1C1B19]/75 text-[#FAF8F4] hover:bg-[#9A7B4F] transition cursor-pointer"
+                                    >
+                                        <ChevronRight className="h-5 w-5" />
+                                    </button>
+                                </>
+                            )}
+                        </div>
+                    </div>
+                </div>
             )}
 
             {/* Inquiry Form Pre-linked to Cluster & Selected Unit */}

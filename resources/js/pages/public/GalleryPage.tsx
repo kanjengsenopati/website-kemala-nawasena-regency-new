@@ -17,7 +17,15 @@ export function GalleryPage() {
             .finally(() => setLoading(false));
     }, [category]);
 
-    const categories = ['all', 'architecture', 'interior', 'landscape', 'facilities', 'progress'];
+    const categories = [
+        { value: 'all', label: 'Semua' },
+        { value: 'exterior', label: 'Eksterior' },
+        { value: 'interior', label: 'Interior' },
+        { value: 'landscape', label: 'Lanskap' },
+        { value: 'journal', label: 'Jurnal' },
+        { value: 'facilities', label: 'Fasilitas' },
+        { value: 'progress', label: 'Progres' },
+    ];
 
     return (
         <div className="mx-auto max-w-7xl px-5 py-14 lg:px-10 lg:py-20 space-y-10">
@@ -34,16 +42,16 @@ export function GalleryPage() {
                 <div className="flex w-full sm:w-auto flex-nowrap sm:flex-wrap gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
                     {categories.map((cat) => (
                         <button
-                            key={cat}
+                            key={cat.value}
                             type="button"
-                            onClick={() => setCategory(cat)}
-                            className={`shrink-0 whitespace-nowrap px-3.5 py-1.5 text-[12px] font-medium capitalize border transition cursor-pointer ${
-                                category === cat
+                            onClick={() => setCategory(cat.value)}
+                            className={`shrink-0 whitespace-nowrap px-3.5 py-1.5 text-[12px] font-medium border transition cursor-pointer ${
+                                category === cat.value
                                     ? 'border-[#1C1B19] bg-[#1C1B19] text-[#F6F3EC]'
                                     : 'border-[#DDD5C7] bg-[#F6F3EC] text-[#554F47] hover:border-[#9A7B4F]'
                             }`}
                         >
-                            {cat === 'all' ? 'Semua' : cat}
+                            {cat.label}
                         </button>
                     ))}
                 </div>

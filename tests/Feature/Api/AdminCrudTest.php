@@ -176,6 +176,64 @@ class AdminCrudTest extends TestCase
         $this->assertNull($inquiry->fresh()->unit_type_id);
     }
 
+    public function test_updating_unit_type_with_empty_optional_fields_normalizes_not_null_columns(): void
+    {
+        $cluster = Cluster::firstOrFail();
+
+        $createUnit = $this->withHeader('Authorization', 'Bearer '.$this->token)
+            ->postJson('/api/v1/admin/unit-types', [
+                'cluster_id' => $cluster->id,
+                'name' => 'Unit Regresi Empty String',
+                'price' => 1250000000,
+                'land_area_sqm' => 90,
+                'building_area_sqm' => 110,
+                'floors' => 2,
+                'bedrooms' => 3,
+                'bathrooms' => 2,
+                'carports' => 1,
+                'electricity_va' => 3500,
+                'water_source' => 'PDAM Kawasan',
+                'orientation' => 'Timur',
+                'specifications_summary' => 'Ringkasan awal sebelum dikosongkan.',
+                'finishing_materials' => ['Granit', 'Aluminium'],
+                'floorplan_image' => '/assets/arch/floorplan-lantai-1.svg',
+                'cover_image' => '/assets/production/type-ghania.jpg',
+                'status' => 'available',
+            ]);
+
+        $createUnit->assertStatus(201);
+        $unitId = $createUnit->json('data.id');
+
+        $updateResponse = $this->withHeader('Authorization', 'Bearer '.$this->token)
+            ->putJson('/api/v1/admin/unit-types/'.$unitId, [
+                'specifications_summary' => '',
+                'water_source' => '',
+                'orientation' => '',
+                'floorplan_image' => '',
+                'cover_image' => '',
+                'finishing_materials' => null,
+                'electricity_va' => null,
+            ]);
+
+        $updateResponse->assertStatus(200)
+            ->assertJsonPath('data.specifications_summary', '')
+            ->assertJsonPath('data.water_source', '')
+            ->assertJsonPath('data.orientation', '')
+            ->assertJsonPath('data.floorplan_image', '')
+            ->assertJsonPath('data.cover_image', '')
+            ->assertJsonPath('data.finishing_materials', [])
+            ->assertJsonPath('data.electricity_va', 3500);
+
+        $updated = UnitType::findOrFail($unitId);
+        $this->assertSame('', $updated->specifications_summary);
+        $this->assertSame('', $updated->water_source);
+        $this->assertSame('', $updated->orientation);
+        $this->assertSame('', $updated->floorplan_image);
+        $this->assertSame('', $updated->cover_image);
+        $this->assertSame([], $updated->finishing_materials);
+        $this->assertSame(3500, $updated->electricity_va);
+    }
+
     public function test_admin_crud_for_facilities_gallery_and_track_record(): void
     {
         // Facilities

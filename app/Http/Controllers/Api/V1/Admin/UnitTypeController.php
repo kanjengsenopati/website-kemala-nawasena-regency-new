@@ -73,6 +73,20 @@ class UnitTypeController extends Controller
             unset($data['slug']);
         }
 
+        foreach (['specifications_summary', 'water_source', 'orientation', 'floorplan_image', 'cover_image'] as $stringField) {
+            if (array_key_exists($stringField, $data)) {
+                $data[$stringField] = $data[$stringField] ?? '';
+            }
+        }
+
+        if (array_key_exists('finishing_materials', $data)) {
+            $data['finishing_materials'] = $data['finishing_materials'] ?? [];
+        }
+
+        if (array_key_exists('electricity_va', $data) && $data['electricity_va'] === null) {
+            unset($data['electricity_va']);
+        }
+
         $unitType->update($data);
 
         return response()->json([

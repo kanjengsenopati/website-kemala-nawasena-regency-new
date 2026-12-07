@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bath, BedDouble, Car, Compass, MessageCircle, Ruler, X } from 'lucide-react';
+import { Bath, BedDouble, Car, ChevronLeft, ChevronRight, Compass, MessageCircle, Ruler, X } from 'lucide-react';
 import { formatRupiah, resolveAssetUrl } from '../../lib/api';
 import { DEFAULT_LANDING_CONTENT, interpolateTemplate, resolveLandingContent } from '../../lib/landingContent';
 import type { CompanyProfile, LandingContent, MarketingContact, UnitType } from '../../types/domain';
@@ -72,7 +72,17 @@ export function KprSimulatorModal({
                 .filter(Boolean)
                 .map((p) => resolveAssetUrl(p as string, '/assets/production/type-tanaka.jpg')),
         ),
-    ).slice(0, 8);
+    ).slice(0, 13);
+
+    const activeIdx = Math.max(0, thumbs.indexOf(activeImg || thumbs[0]));
+    const goPrevImg = () => {
+        if (thumbs.length <= 1) return;
+        setActiveImg(thumbs[(activeIdx - 1 + thumbs.length) % thumbs.length]);
+    };
+    const goNextImg = () => {
+        if (thumbs.length <= 1) return;
+        setActiveImg(thumbs[(activeIdx + 1) % thumbs.length]);
+    };
 
     const showAvailability = profile?.show_unit_availability ?? true;
 
@@ -140,23 +150,46 @@ export function KprSimulatorModal({
                 </div>
 
                 <div className="flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6 space-y-6">
-                    {/* 16:9 Main Photo + 4 Clickable Thumbnails */}
+                    {/* 16:9 Main Photo + Arrow Nav + Clickable Thumbnails */}
                     <div className="space-y-3">
-                        <div className="overflow-hidden rounded-2xl border border-[#E3DDD3] bg-[#EFECE6]">
+                        <div className="relative overflow-hidden rounded-2xl border border-[#E3DDD3] bg-[#EFECE6]">
                             <img
                                 src={activeImg || thumbs[0]}
                                 alt={unit.name}
                                 className="aspect-[16/9] w-full object-cover"
                             />
+                            {thumbs.length > 1 && (
+                                <>
+                                    <button
+                                        type="button"
+                                        onClick={goPrevImg}
+                                        aria-label="Foto sebelumnya"
+                                        className="absolute left-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-[#1C1B18]/75 text-[#FAF8F4] hover:bg-[#9A6B3F] transition cursor-pointer backdrop-blur-sm"
+                                    >
+                                        <ChevronLeft className="h-5 w-5" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={goNextImg}
+                                        aria-label="Foto berikutnya"
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-[#1C1B18]/75 text-[#FAF8F4] hover:bg-[#9A6B3F] transition cursor-pointer backdrop-blur-sm"
+                                    >
+                                        <ChevronRight className="h-5 w-5" />
+                                    </button>
+                                    <span className="pointer-events-none absolute right-3 bottom-3 rounded-full bg-[#1C1B18]/75 px-2.5 py-0.5 font-mono-tech text-[11px] font-semibold text-[#FAF8F4] backdrop-blur-sm">
+                                        {activeIdx + 1} / {thumbs.length}
+                                    </span>
+                                </>
+                            )}
                         </div>
-                        <div className="grid grid-cols-4 gap-2.5">
+                        <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
                             {thumbs.map((src, i) => (
                                 <button
                                     key={src}
                                     type="button"
                                     onClick={() => setActiveImg(src)}
                                     className={`overflow-hidden rounded-lg border transition cursor-pointer ${
-                                        activeImg === src
+                                        (activeImg || thumbs[0]) === src
                                             ? 'border-[#9A6B3F] ring-2 ring-[#9A6B3F]/30'
                                             : 'border-[#E3DDD3] opacity-80 hover:opacity-100'
                                     }`}

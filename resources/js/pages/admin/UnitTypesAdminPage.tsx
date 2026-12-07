@@ -19,6 +19,13 @@ import type { Cluster, CompanyProfile, TourHotspotKind, UnitTourHotspot, UnitTou
 import { Text } from '../../components/ui/Typography';
 import { CurrencyInput } from '../../components/ui/CurrencyInput';
 import { FloorplanPinPicker, PanoramaHotspotPicker } from '../../components/admin/TourVisualPicker';
+import {
+    percentToYawPitch,
+    resolveEffectiveViewMode,
+    resolveFlatHotspotPercent,
+    yawPitchToPercent,
+    type TourViewMode,
+} from '../../lib/tourMedia';
 
 type EditorTab = 'info' | 'gallery' | 'specs' | 'tour';
 
@@ -343,6 +350,9 @@ export function UnitTypesAdminPage() {
     const [editorTab, setEditorTab] = useState<EditorTab>('info');
     const [openRoomId, setOpenRoomId] = useState<string | null>(null);
     const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
+    const [roomImageMeta, setRoomImageMeta] = useState<
+        Record<string, { url: string; width: number; height: number; detectedMode: TourViewMode }>
+    >({});
     const [editingId, setEditingId] = useState<number | null>(null);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -423,6 +433,7 @@ export function UnitTypesAdminPage() {
         setEditingId(null);
         setError(null);
         setEditorTab('info');
+        setRoomImageMeta({});
         setOpenRoomId(rooms[0]?.id ?? null);
         setForm({
             cluster_id: clusters[0]?.id ?? 0,
@@ -473,6 +484,7 @@ export function UnitTypesAdminPage() {
         setEditingId(u.id);
         setError(null);
         setEditorTab('info');
+        setRoomImageMeta({});
         setOpenRoomId(rooms[0]?.id ?? null);
         setForm({
             cluster_id: u.cluster_id,
@@ -1348,6 +1360,21 @@ export function UnitTypesAdminPage() {
                                             (floorLevel === 2
                                                 ? '/assets/arch/floorplan-lantai-2.svg'
                                                 : '/assets/arch/floorplan-lantai-1.svg');
+                                        const resolvedRoomUrl = resolveAssetUrl(
+                                            room.panorama_image,
+                                            '/assets/panoramas/pano-living.svg',
+                                        );
+                                        const activeMeta =
+                                            roomImageMeta[room.id]?.url === resolvedRoomUrl
+                                                ? roomImageMeta[room.id]
+                                                : undefined;
+                                        const effectiveRoomMode = resolveEffectiveViewMode(
+                                            resolvedRoomUrl,
+                                            room.view_mode ?? null,
+                                            activeMeta
+                                                ? { width: activeMeta.width, height: activeMeta.height }
+                                                : null,
+                                        );
 
                                         return (
                                             <div
@@ -1411,7 +1438,7 @@ export function UnitTypesAdminPage() {
                                                 {isOpen && (
                                                     <div className="border-t border-[#E3DDD3] bg-white p-4 space-y-4">
                                                         <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-                                                            <div className="md:col-span-4">
+                                                            <div className="md:col-span-6">
                                                                 <label className="mb-1 block text-[11px] font-medium text-[#524E46]">
                                                                     Nama Ruangan / Titik
                                                                 </label>
@@ -1482,7 +1509,7 @@ export function UnitTypesAdminPage() {
                                                                     className="w-full rounded-lg border border-[#E3DDD3] bg-white px-3 py-1.5 font-mono-tech text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
                                                                 />
                                                             </div>
-                                                            <div className="md:col-span-12">
+                                                            <div className="md:col-span-8">
                                                                 <label className="mb-1 block text-[11px] font-medium text-[#524E46]">
                                                                     Deskripsi Sudut Pandang
                                                                 </label>
@@ -1497,18 +1524,43 @@ export function UnitTypesAdminPage() {
                                                                     className="w-full rounded-lg border border-[#E3DDD3] bg-white px-3 py-1.5 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
                                                                 />
                                                             </div>
+                                                            <div className="md:col-span-4">
+                                                                <label className="mb-1 block text-[11px] font-medium text-[#524E46]">
+                                                                    Mode Tampilan
+                                                                </label>
+                                                                <select
+                                                                    aria-label="Mode Tampilan"
+                                                                    value={room.view_mode ?? ''}
+                                                                    onChange={(e) => {
+                                                                        const val = e.target.value;
+                                                                        updateTourRoom(room.id, {
+                                                                            view_mode:
+                                                                                val === 'flat' || val === 'equirectangular'
+                                                                                    ? val
+                                                                                    : null,
+                                                                        });
+                                                                    }}
+                                                                    className="w-full rounded-lg border border-[#E3DDD3] bg-white px-2.5 py-1.5 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
+                                                                >
+                                                                    <option value="">Otomatis (Sesuai Rasio)</option>
+                                                                    <option value="flat">Foto Datar (Proporsional)</option>
+                                                                    <option value="equirectangular">Panorama 360° (2:1)</option>
+                                                                </select>
+                                                            </div>
                                                         </div>
 
-                                                        {/* Panorama 360° Texture Uploader (Support up to 15MB 4K/8K) */}
+                                                        {/* Unggah Foto Ruangan / Tekstur Panorama (Support 360° 2:1 & Foto Datar) */}
                                                         <div className="space-y-1.5">
-                                                            <div className="text-[11px] font-medium text-[#524E46]">
-                                                                Tekstur Panorama 360° — {room.name} (Maks. 15 MB, rasio 2:1 equirectangular)
+                                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                                <span className="text-[11px] font-medium text-[#524E46]">
+                                                                    Foto / Tekstur Ruangan — {room.name} (Maks. 15 MB · Panorama 360° 2:1 atau Foto Datar)
+                                                                </span>
                                                             </div>
-                                                            <div className="rounded-xl border border-[#E3DDD3] bg-[#FAF8F4] p-3 flex flex-col sm:flex-row sm:items-center gap-3">
+                                                            <div className="rounded-xl border border-[#E3DDD3] bg-[#FAF8F4] p-3 flex flex-col gap-2.5">
                                                                 <div className="flex-1 space-y-2 min-w-0">
                                                                     <div className="flex flex-wrap items-center gap-2">
                                                                         <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#9A6B3F] hover:bg-[#7D5530] px-2.5 py-1.5 text-[11px] font-semibold text-white transition">
-                                                                            <Upload className="h-3.5 w-3.5" /> Unggah Foto 360° (Maks 15 MB)
+                                                                            <Upload className="h-3.5 w-3.5" /> Unggah Foto Ruangan (Maks 15 MB)
                                                                             <input
                                                                                 type="file"
                                                                                 accept="image/*"
@@ -1522,13 +1574,13 @@ export function UnitTypesAdminPage() {
                                                                                             updateTourRoom(room.id, {
                                                                                                 panorama_image: url,
                                                                                             }),
-                                                                                        `Panorama ${room.name}`,
+                                                                                        `Foto ${room.name}`,
                                                                                     );
                                                                                 }}
                                                                             />
                                                                         </label>
                                                                         <span className="text-[11px] text-[#524E46]">
-                                                                            JPG / WebP / PNG / SVG equirectangular 2:1
+                                                                            JPG / WebP / PNG / SVG · Otomatis mendeteksi 360° (2:1) vs Foto Datar
                                                                         </span>
                                                                     </div>
                                                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1549,7 +1601,7 @@ export function UnitTypesAdminPage() {
                                                                             }}
                                                                             className="rounded-lg border border-[#E3DDD3] bg-white px-2.5 py-1.5 text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
                                                                         >
-                                                                            <option value="">Panorama Kustom / Diunggah</option>
+                                                                            <option value="">Foto / Panorama Kustom / Diunggah</option>
                                                                             {BUILTIN_PANO_PRESETS.map((opt) => (
                                                                                 <option key={opt.url} value={opt.url}>
                                                                                     {opt.label}
@@ -1564,25 +1616,67 @@ export function UnitTypesAdminPage() {
                                                                                     panorama_image: e.target.value,
                                                                                 })
                                                                             }
-                                                                            placeholder="Atau tempel URL panorama..."
+                                                                            placeholder="Atau tempel URL foto/panorama..."
                                                                             className="rounded-lg border border-[#E3DDD3] bg-white px-2.5 py-1.5 font-mono-tech text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
                                                                         />
                                                                     </div>
                                                                 </div>
+                                                                {activeMeta && (
+                                                                    <div
+                                                                        data-testid="room-media-meta-badge"
+                                                                        className={`inline-flex flex-wrap items-center gap-1.5 self-start rounded-lg border px-2.5 py-1 text-[11px] font-medium ${
+                                                                            effectiveRoomMode === 'flat'
+                                                                                ? 'border-[#9A6B3F]/30 bg-[#9A6B3F]/10 text-[#6F4B2A]'
+                                                                                : 'border-[#2E6F40]/30 bg-[#2E6F40]/10 text-[#2E6F40]'
+                                                                        }`}
+                                                                    >
+                                                                        <span>
+                                                                            {activeMeta.detectedMode === 'flat'
+                                                                                ? `Terdeteksi Foto Non-360° (${activeMeta.width}×${activeMeta.height} · ${(activeMeta.width / activeMeta.height).toFixed(2)}:1) → Mode Datar Proporsional`
+                                                                                : `Terdeteksi Panorama 360° (${activeMeta.width}×${activeMeta.height} · ${(activeMeta.width / activeMeta.height).toFixed(2)}:1) → Mode Panorama 360°`}
+                                                                        </span>
+                                                                        {room.view_mode &&
+                                                                            room.view_mode !== activeMeta.detectedMode && (
+                                                                                <span className="font-mono-tech text-[10px] opacity-85">
+                                                                                    · Override Manual:{' '}
+                                                                                    {room.view_mode === 'flat'
+                                                                                        ? 'Foto Datar'
+                                                                                        : 'Panorama 360°'}
+                                                                                </span>
+                                                                            )}
+                                                                    </div>
+                                                                )}
                                                             </div>
                                                         </div>
 
-                                                        {/* Visual Pickers: 360 Hotspot Picker + Denah Pin Picker */}
+                                                        {/* Visual Pickers: 360 / Flat Hotspot Picker + Denah Pin Picker */}
                                                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                                                             <div className="lg:col-span-8">
                                                                 <PanoramaHotspotPicker
                                                                     panoramaUrl={room.panorama_image}
+                                                                    viewMode={room.view_mode ?? null}
                                                                     hotspots={room.hotspots ?? []}
                                                                     activeHotspotId={selectedHsId}
                                                                     onSelectHotspot={(id) => setActiveHotspotId(id)}
-                                                                    onPickCoords={(yaw, pitch) => {
+                                                                    onPickCoords={(yaw, pitch, x, y) => {
                                                                         if (!selectedHsId) return;
-                                                                        updateHotspot(room.id, selectedHsId, { yaw, pitch });
+                                                                        updateHotspot(room.id, selectedHsId, {
+                                                                            yaw,
+                                                                            pitch,
+                                                                            x: x ?? null,
+                                                                            y: y ?? null,
+                                                                        });
+                                                                    }}
+                                                                    onImageMetaDetected={(meta) => {
+                                                                        setRoomImageMeta((prev) => ({
+                                                                            ...prev,
+                                                                            [room.id]: {
+                                                                                url: resolvedRoomUrl,
+                                                                                width: meta.width,
+                                                                                height: meta.height,
+                                                                                detectedMode: meta.detectedMode,
+                                                                            },
+                                                                        }));
                                                                     }}
                                                                 />
                                                             </div>
@@ -1619,6 +1713,7 @@ export function UnitTypesAdminPage() {
 
                                                             {(room.hotspots ?? []).map((hs) => {
                                                                 const isSelected = hs.id === selectedHsId;
+                                                                const flatPos = resolveFlatHotspotPercent(hs);
                                                                 return (
                                                                     <div
                                                                         key={hs.id}
@@ -1672,34 +1767,181 @@ export function UnitTypesAdminPage() {
                                                                                 </option>
                                                                             ))}
                                                                         </select>
-                                                                        <input
-                                                                            type="number"
-                                                                            min={-180}
-                                                                            max={180}
-                                                                            title="Yaw (°)"
-                                                                            placeholder="Yaw"
-                                                                            value={hs.yaw}
-                                                                            onChange={(e) =>
-                                                                                updateHotspot(room.id, hs.id, {
-                                                                                    yaw: Number(e.target.value),
-                                                                                })
-                                                                            }
-                                                                            className="sm:col-span-2 rounded-md border border-[#E3DDD3] bg-white px-2 py-1 font-mono-tech text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
-                                                                        />
-                                                                        <input
-                                                                            type="number"
-                                                                            min={-90}
-                                                                            max={90}
-                                                                            title="Pitch (°)"
-                                                                            placeholder="Pitch"
-                                                                            value={hs.pitch}
-                                                                            onChange={(e) =>
-                                                                                updateHotspot(room.id, hs.id, {
-                                                                                    pitch: Number(e.target.value),
-                                                                                })
-                                                                            }
-                                                                            className="sm:col-span-1 rounded-md border border-[#E3DDD3] bg-white px-2 py-1 font-mono-tech text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
-                                                                        />
+                                                                        {effectiveRoomMode === 'flat' ? (
+                                                                            <div className="sm:col-span-3 grid grid-cols-2 gap-1.5">
+                                                                                <label className="flex items-center gap-1 rounded-md border border-[#E3DDD3] bg-white px-1.5 py-0.5 text-[10px] text-[#524E46]">
+                                                                                    <span className="font-semibold">X%</span>
+                                                                                    <input
+                                                                                        type="number"
+                                                                                        min={0}
+                                                                                        max={100}
+                                                                                        step={0.1}
+                                                                                        aria-label="X (%)"
+                                                                                        title="X (%)"
+                                                                                        value={Number(flatPos.x.toFixed(1))}
+                                                                                        onChange={(e) => {
+                                                                                            const raw = Number(e.target.value);
+                                                                                            const nextX = Number.isFinite(raw)
+                                                                                                ? Math.max(0, Math.min(100, raw))
+                                                                                                : 0;
+                                                                                            const nextY = flatPos.y;
+                                                                                            const { yaw, pitch } = percentToYawPitch(
+                                                                                                nextX,
+                                                                                                nextY,
+                                                                                            );
+                                                                                            updateHotspot(room.id, hs.id, {
+                                                                                                x: nextX,
+                                                                                                y: nextY,
+                                                                                                yaw,
+                                                                                                pitch,
+                                                                                            });
+                                                                                        }}
+                                                                                        className="w-full bg-transparent font-mono-tech text-xs text-[#1C1B18] focus:outline-none"
+                                                                                    />
+                                                                                </label>
+                                                                                <label className="flex items-center gap-1 rounded-md border border-[#E3DDD3] bg-white px-1.5 py-0.5 text-[10px] text-[#524E46]">
+                                                                                    <span className="font-semibold">Y%</span>
+                                                                                    <input
+                                                                                        type="number"
+                                                                                        min={0}
+                                                                                        max={100}
+                                                                                        step={0.1}
+                                                                                        aria-label="Y (%)"
+                                                                                        title="Y (%)"
+                                                                                        value={Number(flatPos.y.toFixed(1))}
+                                                                                        onChange={(e) => {
+                                                                                            const raw = Number(e.target.value);
+                                                                                            const nextY = Number.isFinite(raw)
+                                                                                                ? Math.max(0, Math.min(100, raw))
+                                                                                                : 0;
+                                                                                            const nextX = flatPos.x;
+                                                                                            const { yaw, pitch } = percentToYawPitch(
+                                                                                                nextX,
+                                                                                                nextY,
+                                                                                            );
+                                                                                            updateHotspot(room.id, hs.id, {
+                                                                                                x: nextX,
+                                                                                                y: nextY,
+                                                                                                yaw,
+                                                                                                pitch,
+                                                                                            });
+                                                                                        }}
+                                                                                        className="w-full bg-transparent font-mono-tech text-xs text-[#1C1B18] focus:outline-none"
+                                                                                    />
+                                                                                </label>
+                                                                                <label className="flex items-center gap-1 rounded-md border border-[#E3DDD3] bg-white px-1.5 py-0.5 text-[10px] text-[#524E46]">
+                                                                                    <span>Yaw</span>
+                                                                                    <input
+                                                                                        type="number"
+                                                                                        min={-180}
+                                                                                        max={180}
+                                                                                        step={0.1}
+                                                                                        aria-label="Yaw (°)"
+                                                                                        title="Yaw (°)"
+                                                                                        value={hs.yaw}
+                                                                                        onChange={(e) => {
+                                                                                            const nextYaw = Number(e.target.value);
+                                                                                            const safeYaw = Number.isFinite(nextYaw)
+                                                                                                ? nextYaw
+                                                                                                : 0;
+                                                                                            const { x, y } = yawPitchToPercent(
+                                                                                                safeYaw,
+                                                                                                hs.pitch,
+                                                                                            );
+                                                                                            updateHotspot(room.id, hs.id, {
+                                                                                                yaw: safeYaw,
+                                                                                                x,
+                                                                                                y,
+                                                                                            });
+                                                                                        }}
+                                                                                        className="w-full bg-transparent font-mono-tech text-[11px] text-[#1C1B18] focus:outline-none"
+                                                                                    />
+                                                                                </label>
+                                                                                <label className="flex items-center gap-1 rounded-md border border-[#E3DDD3] bg-white px-1.5 py-0.5 text-[10px] text-[#524E46]">
+                                                                                    <span>Pitch</span>
+                                                                                    <input
+                                                                                        type="number"
+                                                                                        min={-90}
+                                                                                        max={90}
+                                                                                        step={0.1}
+                                                                                        aria-label="Pitch (°)"
+                                                                                        title="Pitch (°)"
+                                                                                        value={hs.pitch}
+                                                                                        onChange={(e) => {
+                                                                                            const nextPitch = Number(e.target.value);
+                                                                                            const safePitch = Number.isFinite(nextPitch)
+                                                                                                ? nextPitch
+                                                                                                : 0;
+                                                                                            const { x, y } = yawPitchToPercent(
+                                                                                                hs.yaw,
+                                                                                                safePitch,
+                                                                                            );
+                                                                                            updateHotspot(room.id, hs.id, {
+                                                                                                pitch: safePitch,
+                                                                                                x,
+                                                                                                y,
+                                                                                            });
+                                                                                        }}
+                                                                                        className="w-full bg-transparent font-mono-tech text-[11px] text-[#1C1B18] focus:outline-none"
+                                                                                    />
+                                                                                </label>
+                                                                            </div>
+                                                                        ) : (
+                                                                            <>
+                                                                                <input
+                                                                                    type="number"
+                                                                                    min={-180}
+                                                                                    max={180}
+                                                                                    step={0.1}
+                                                                                    aria-label="Yaw (°)"
+                                                                                    title="Yaw (°)"
+                                                                                    placeholder="Yaw"
+                                                                                    value={hs.yaw}
+                                                                                    onChange={(e) => {
+                                                                                        const nextYaw = Number(e.target.value);
+                                                                                        const safeYaw = Number.isFinite(nextYaw)
+                                                                                            ? nextYaw
+                                                                                            : 0;
+                                                                                        const { x, y } = yawPitchToPercent(
+                                                                                            safeYaw,
+                                                                                            hs.pitch,
+                                                                                        );
+                                                                                        updateHotspot(room.id, hs.id, {
+                                                                                            yaw: safeYaw,
+                                                                                            x,
+                                                                                            y,
+                                                                                        });
+                                                                                    }}
+                                                                                    className="sm:col-span-2 rounded-md border border-[#E3DDD3] bg-white px-2 py-1 font-mono-tech text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
+                                                                                />
+                                                                                <input
+                                                                                    type="number"
+                                                                                    min={-90}
+                                                                                    max={90}
+                                                                                    step={0.1}
+                                                                                    aria-label="Pitch (°)"
+                                                                                    title="Pitch (°)"
+                                                                                    placeholder="Pitch"
+                                                                                    value={hs.pitch}
+                                                                                    onChange={(e) => {
+                                                                                        const nextPitch = Number(e.target.value);
+                                                                                        const safePitch = Number.isFinite(nextPitch)
+                                                                                            ? nextPitch
+                                                                                            : 0;
+                                                                                        const { x, y } = yawPitchToPercent(
+                                                                                            hs.yaw,
+                                                                                            safePitch,
+                                                                                        );
+                                                                                        updateHotspot(room.id, hs.id, {
+                                                                                            pitch: safePitch,
+                                                                                            x,
+                                                                                            y,
+                                                                                        });
+                                                                                    }}
+                                                                                    className="sm:col-span-1 rounded-md border border-[#E3DDD3] bg-white px-2 py-1 font-mono-tech text-xs text-[#1C1B18] focus:border-[#9A6B3F] focus:outline-none"
+                                                                                />
+                                                                            </>
+                                                                        )}
                                                                         <div className="sm:col-span-1 text-right">
                                                                             <button
                                                                                 type="button"

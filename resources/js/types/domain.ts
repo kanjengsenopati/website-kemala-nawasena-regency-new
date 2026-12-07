@@ -185,6 +185,8 @@ export interface UnitTourHotspot {
     target_room_id: string;
     yaw: number;
     pitch: number;
+    x?: number | null;
+    y?: number | null;
     kind?: TourHotspotKind;
     target_yaw?: number | null;
 }
@@ -195,6 +197,7 @@ export interface UnitTourRoom {
     description: string;
     initial_yaw: number;
     panorama_image: string;
+    view_mode?: 'equirectangular' | 'flat' | null;
     floor_level?: number;
     floor_label?: string;
     zone?: 'outdoor' | 'indoor';

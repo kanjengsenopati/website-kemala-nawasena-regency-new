@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import {
     ArrowDownRight,
@@ -19,6 +19,15 @@ import {
     ZoomOut,
 } from 'lucide-react';
 import { resolveAssetUrl } from '../../lib/api';
+import {
+    computeContainedFrame,
+    getCachedImageDimensions,
+    isEquirectangularDimensions,
+    probeImageDimensions,
+    resolveEffectiveViewMode,
+    resolveFlatHotspotPercent,
+    type ImageDimensions,
+} from '../../lib/tourMedia';
 import type { TourHotspotKind, UnitTourHotspot, UnitTourRoom, VirtualTourScene } from '../../types/domain';
 
 interface VirtualTour360Props {
@@ -35,6 +44,8 @@ interface NormalizedHotspot {
     target_room_id: string;
     yaw: number;
     pitch: number;
+    x: number | null;
+    y: number | null;
     kind: TourHotspotKind;
     target_yaw: number | null;
 }
@@ -45,6 +56,7 @@ interface NormalizedRoom {
     name: string;
     description: string;
     panorama_image: string;
+    view_mode: 'equirectangular' | 'flat' | null;
     initial_yaw: number;
     floor_level: number;
     floor_label: string;
@@ -89,6 +101,26 @@ function normalizeLegacyImage(url: string): string {
     return url;
 }
 
+function clampFlatPanForFrame(
+    x: number,
+    y: number,
+    scale: number,
+    stageW: number,
+    stageH: number,
+    frameW: number,
+    frameH: number,
+): { x: number; y: number } {
+    if (scale <= 1.001 || stageW <= 0 || stageH <= 0 || frameW <= 0 || frameH <= 0) {
+        return { x: 0, y: 0 };
+    }
+    const maxX = Math.max(0, (scale * frameW - stageW) / 2);
+    const maxY = Math.max(0, (scale * frameH - stageH) / 2);
+    return {
+        x: Math.max(-maxX, Math.min(maxX, x)),
+        y: Math.max(-maxY, Math.min(maxY, y)),
+    };
+}
+
 export function VirtualTour360({
     rooms,
     scenes = [],
@@ -108,6 +140,12 @@ export function VirtualTour360({
                     panorama_image: normalizeLegacyImage(
                         room.panorama_image || '/assets/panoramas/real/pano-real-tamu.jpg'
                     ),
+                    view_mode:
+                        room.view_mode === 'flat'
+                            ? 'flat'
+                            : room.view_mode === 'equirectangular'
+                              ? 'equirectangular'
+                              : null,
                     initial_yaw: Number(room.initial_yaw ?? 0),
                     floor_level: floorLevel,
                     floor_label: room.floor_label || `Lantai ${floorLevel}`,
@@ -121,6 +159,8 @@ export function VirtualTour360({
                         target_room_id: hs.target_room_id,
                         yaw: Number(hs.yaw ?? 0),
                         pitch: Number(hs.pitch ?? -12),
+                        x: hs.x != null ? Number(hs.x) : null,
+                        y: hs.y != null ? Number(hs.y) : null,
                         kind: (hs.kind ?? 'walk') as TourHotspotKind,
                         target_yaw: hs.target_yaw != null ? Number(hs.target_yaw) : null,
                     })),
@@ -138,6 +178,7 @@ export function VirtualTour360({
                 panorama_image: normalizeLegacyImage(
                     sc.panorama_image || '/assets/panoramas/real/pano-real-tamu.jpg'
                 ),
+                view_mode: null,
                 initial_yaw: 0,
                 floor_level: 1,
                 floor_label: 'Lantai 1',
@@ -154,6 +195,8 @@ export function VirtualTour360({
                                   target_room_id: `scene-${targetScene.id}`,
                                   yaw: sc.hotspot_yaw ?? 35,
                                   pitch: sc.hotspot_pitch ?? -12,
+                                  x: null,
+                                  y: null,
                                   kind: 'walk',
                                   target_yaw: null,
                               },
@@ -163,25 +206,106 @@ export function VirtualTour360({
         });
     }, [rooms, scenes, floorplanImage]);
 
-    const [activeRoomId, setActiveRoomId] = useState<string>(() => normalizedRooms[0]?.id ?? '');
+    const unitSignature = useMemo(() => {
+        const roomSig = normalizedRooms
+            .map((r) => `${r.id}:${r.panorama_image}:${r.view_mode ?? 'auto'}`)
+            .join('|');
+        return `${unitLabel}::${roomSig}`;
+    }, [unitLabel, normalizedRooms]);
+
+    const [roomSelection, setRoomSelection] = useState<{ unitSig: string; roomId: string }>(() => ({
+        unitSig: unitSignature,
+        roomId: normalizedRooms[0]?.id ?? '',
+    }));
+
+    const activeRoomId =
+        roomSelection.unitSig === unitSignature
+            ? roomSelection.roomId
+            : (normalizedRooms[0]?.id ?? '');
+
+    const unitSignatureRef = useRef(unitSignature);
+    unitSignatureRef.current = unitSignature;
+    const unitLabelRef = useRef(unitLabel);
+    unitLabelRef.current = unitLabel;
+
+    const setActiveRoomId = (nextRoomId: string) => {
+        setRoomSelection({ unitSig: unitSignatureRef.current, roomId: nextRoomId });
+    };
+
     const [autoRotate, setAutoRotate] = useState(false);
     const [showControls, setShowControls] = useState(true);
     const [showDenah, setShowDenah] = useState(true);
     const [isFullscreen, setIsFullscreen] = useState(false);
     const [isGliding, setIsGliding] = useState(false);
     const [isTextureLoading, setIsTextureLoading] = useState(false);
+    const [flatView, setFlatView] = useState({ x: 0, y: 0, scale: 1 });
+    const [isFlatDragging, setIsFlatDragging] = useState(false);
+    const [flatPrevImage, setFlatPrevImage] = useState<string | null>(null);
+    const [stageSize, setStageSize] = useState<{ width: number; height: number }>({ width: 0, height: 0 });
+    const [probedDims, setProbedDims] = useState<{ url: string; dims: ImageDimensions | null } | null>(null);
 
-    // Sync activeRoomId when unit changes
-    useEffect(() => {
-        if (normalizedRooms.length > 0 && !normalizedRooms.some((r) => r.id === activeRoomId)) {
-            setActiveRoomId(normalizedRooms[0].id);
-        }
-    }, [normalizedRooms, activeRoomId]);
+    const flatDragRef = useRef({ active: false, startX: 0, startY: 0, origX: 0, origY: 0 });
+    const flatPinchRef = useRef({ dist: 0 });
+    const flatViewRef = useRef(flatView);
+    flatViewRef.current = flatView;
 
     const activeRoom = useMemo(
         () => normalizedRooms.find((r) => r.id === activeRoomId) ?? normalizedRooms[0],
         [normalizedRooms, activeRoomId]
     );
+
+    const currentRoomKey = `${unitSignature}::${activeRoom?.id ?? ''}`;
+    const [manualOverrideState, setManualOverrideState] = useState<{
+        roomKey: string;
+        mode: '360' | 'flat' | null;
+    }>({ roomKey: currentRoomKey, mode: null });
+
+    const manualViewModeOverride =
+        manualOverrideState.roomKey === currentRoomKey ? manualOverrideState.mode : null;
+
+    const setManualViewModeOverride = (mode: '360' | 'flat' | null) => {
+        setManualOverrideState({ roomKey: currentRoomKey, mode });
+    };
+
+    const resolvedRoomUrl = useMemo(() => {
+        if (!activeRoom) return '';
+        return resolveAssetUrl(activeRoom.panorama_image, '/assets/panoramas/real/pano-real-tamu.jpg');
+    }, [activeRoom]);
+
+    const resolvedRoomUrlRef = useRef(resolvedRoomUrl);
+    resolvedRoomUrlRef.current = resolvedRoomUrl;
+
+    const cachedDims = resolvedRoomUrl ? getCachedImageDimensions(resolvedRoomUrl) : undefined;
+    const hasCachedEntry = cachedDims !== undefined || probedDims?.url === resolvedRoomUrl;
+    const imgDims: ImageDimensions | null =
+        cachedDims !== undefined
+            ? cachedDims
+            : probedDims?.url === resolvedRoomUrl
+              ? probedDims.dims
+              : null;
+
+    const isPanoramaAssetUrl = resolvedRoomUrl.includes('/assets/panoramas/');
+    const isProbingMode = Boolean(
+        activeRoom && activeRoom.view_mode === null && !isPanoramaAssetUrl && !hasCachedEntry
+    );
+
+    const isPanorama2to1 = imgDims
+        ? isEquirectangularDimensions(imgDims.width, imgDims.height)
+        : isPanoramaAssetUrl;
+
+    const detectedMode = activeRoom
+        ? resolveEffectiveViewMode(resolvedRoomUrl, activeRoom.view_mode, imgDims)
+        : 'flat';
+
+    const canToggle360 =
+        detectedMode === 'equirectangular' &&
+        (activeRoom?.view_mode === 'equirectangular' || isPanorama2to1);
+
+    const effectiveViewMode: '360' | 'flat' =
+        detectedMode === 'flat' ? 'flat' : manualViewModeOverride ?? '360';
+
+    const isFlatMode = !isProbingMode && effectiveViewMode === 'flat';
+    const is360Active = !isFlatMode && !isProbingMode;
 
     const floorLevels = useMemo(() => {
         const map = new Map<number, string>();
@@ -232,10 +356,195 @@ export function VirtualTour360({
     const hoveringHotspotRef = useRef(false);
     const activeRoomRef = useRef<NormalizedRoom | undefined>(activeRoom);
     const initialTextureLoadedRef = useRef(false);
+    const lastSyncedRoomKeyRef = useRef<string>('');
+    const justCompletedGlideRoomKeyRef = useRef<string | null>(null);
+    const prevUnitSignatureRef = useRef<string>(unitSignature);
+
+    const flatFrame = useMemo(() => {
+        const sw = stageSize.width || stageRef.current?.clientWidth || 0;
+        const sh = stageSize.height || stageRef.current?.clientHeight || 0;
+        return computeContainedFrame(
+            sw,
+            sh,
+            imgDims?.width ?? 1920,
+            imgDims?.height ?? 1080
+        );
+    }, [stageSize.width, stageSize.height, imgDims?.width, imgDims?.height]);
+
+    const isFlatModeRef = useRef(isFlatMode);
+    isFlatModeRef.current = isFlatMode;
+    const isProbingModeRef = useRef(isProbingMode);
+    isProbingModeRef.current = isProbingMode;
+    const flatLayoutRef = useRef({
+        stageW: stageSize.width,
+        stageH: stageSize.height,
+        frameW: flatFrame.width,
+        frameH: flatFrame.height,
+    });
+    flatLayoutRef.current = {
+        stageW: stageSize.width || stageRef.current?.clientWidth || 0,
+        stageH: stageSize.height || stageRef.current?.clientHeight || 0,
+        frameW: flatFrame.width,
+        frameH: flatFrame.height,
+    };
+
+    const cancelActiveGlide = () => {
+        if (transitionRef.current.active) {
+            transitionRef.current.active = false;
+        }
+        setIsGliding((prev) => (prev ? false : prev));
+        const sp = spheresRef.current;
+        if (sp) {
+            const activeSlot = sp.activeSlot === 'a' ? sp.a : sp.b;
+            const inactiveSlot = sp.activeSlot === 'a' ? sp.b : sp.a;
+            activeSlot.mat.opacity = 1;
+            activeSlot.mesh.scale.setScalar(1);
+            activeSlot.mesh.rotation.y = 0;
+            activeSlot.mesh.renderOrder = 1;
+
+            inactiveSlot.mat.opacity = 0;
+            inactiveSlot.mesh.scale.setScalar(1);
+            inactiveSlot.mesh.rotation.y = 0;
+            inactiveSlot.mesh.renderOrder = 2;
+        }
+    };
 
     useEffect(() => {
         activeRoomRef.current = activeRoom;
     }, [activeRoom]);
+
+    // Reset state & batalkan glide saat berpindah unit (meski ID ruangan identik)
+    useEffect(() => {
+        if (prevUnitSignatureRef.current !== unitSignature) {
+            prevUnitSignatureRef.current = unitSignature;
+            cancelActiveGlide();
+            justCompletedGlideRoomKeyRef.current = null;
+            lastSyncedRoomKeyRef.current = '';
+            setFlatPrevImage(null);
+            setFlatView({ x: 0, y: 0, scale: 1 });
+            setManualOverrideState({
+                roomKey: `${unitSignature}::${normalizedRooms[0]?.id ?? ''}`,
+                mode: null,
+            });
+            setRoomSelection({
+                unitSig: unitSignature,
+                roomId: normalizedRooms[0]?.id ?? '',
+            });
+        }
+    }, [unitSignature, normalizedRooms]);
+
+    // Pantau ukuran panggung dengan ResizeObserver (termasuk Layar Penuh)
+    useLayoutEffect(() => {
+        const stageEl = stageRef.current;
+        if (!stageEl) return;
+
+        const updateSize = () => {
+            const w = stageEl.clientWidth;
+            const h = stageEl.clientHeight;
+            setStageSize((prev) => (prev.width === w && prev.height === h ? prev : { width: w, height: h }));
+        };
+
+        updateSize();
+        const observer = new ResizeObserver(() => {
+            updateSize();
+        });
+        observer.observe(stageEl);
+
+        return () => {
+            observer.disconnect();
+        };
+    }, []);
+
+    // Re-clamp posisi pan mode datar otomatis saat ukuran panggung/bingkai berubah
+    useEffect(() => {
+        if (!isFlatMode) return;
+        setFlatView((prev) => {
+            const clamped = clampFlatPanForFrame(
+                prev.x,
+                prev.y,
+                prev.scale,
+                flatLayoutRef.current.stageW,
+                flatLayoutRef.current.stageH,
+                flatFrame.width,
+                flatFrame.height,
+            );
+            if (clamped.x === prev.x && clamped.y === prev.y) return prev;
+            return { ...prev, ...clamped };
+        });
+    }, [isFlatMode, stageSize.width, stageSize.height, flatFrame.width, flatFrame.height]);
+
+    // Ukur dimensi alami gambar untuk semua ruangan flat / otomatis (view_mode === null)
+    useEffect(() => {
+        if (!activeRoom || !resolvedRoomUrl) return;
+        const shouldProbe =
+            activeRoom.view_mode === 'flat' ||
+            activeRoom.view_mode === null ||
+            manualViewModeOverride === 'flat';
+        if (!shouldProbe) return;
+
+        const existing = getCachedImageDimensions(resolvedRoomUrl);
+        if (existing !== undefined) {
+            setProbedDims((prev) =>
+                prev?.url === resolvedRoomUrl &&
+                prev.dims?.width === existing?.width &&
+                prev.dims?.height === existing?.height
+                    ? prev
+                    : { url: resolvedRoomUrl, dims: existing }
+            );
+            return;
+        }
+
+        let cancelled = false;
+        void probeImageDimensions(resolvedRoomUrl).then((dims) => {
+            if (cancelled) return;
+            setProbedDims({ url: resolvedRoomUrl, dims });
+        });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [activeRoom, resolvedRoomUrl, manualViewModeOverride]);
+
+    // Listener wheel native non-passive agar bebas warning & stale closure
+    useEffect(() => {
+        const stageEl = stageRef.current;
+        if (!stageEl) return;
+
+        const onNativeWheel = (e: WheelEvent) => {
+            e.preventDefault();
+            if (isProbingModeRef.current) return;
+            if (isFlatModeRef.current) {
+                const layout = flatLayoutRef.current;
+                setFlatView((prev) => {
+                    const nextScale = Math.max(
+                        1.0,
+                        Math.min(2.5, +(prev.scale - e.deltaY * 0.0015).toFixed(3)),
+                    );
+                    return {
+                        scale: nextScale,
+                        ...clampFlatPanForFrame(
+                            prev.x,
+                            prev.y,
+                            nextScale,
+                            layout.stageW,
+                            layout.stageH,
+                            layout.frameW,
+                            layout.frameH,
+                        ),
+                    };
+                });
+                return;
+            }
+            if (transitionRef.current.active) return;
+            const st = camStateRef.current;
+            st.targetFov = Math.max(40, Math.min(95, st.targetFov + e.deltaY * 0.04));
+        };
+
+        stageEl.addEventListener('wheel', onNativeWheel, { passive: false });
+        return () => {
+            stageEl.removeEventListener('wheel', onNativeWheel);
+        };
+    }, []);
 
     const camStateRef = useRef({
         lon: 0,
@@ -395,6 +704,7 @@ export function VirtualTour360({
                     st.targetFov = 75;
 
                     tr.active = false;
+                    justCompletedGlideRoomKeyRef.current = `${unitLabelRef.current}:${tr.nextRoomId}`;
                     setActiveRoomId(tr.nextRoomId);
                     setIsGliding(false);
                 }
@@ -528,7 +838,50 @@ export function VirtualTour360({
 
     // Initial load & unit-switch texture sync + neighbor preloading
     useEffect(() => {
-        if (!activeRoom || !spheresRef.current) return;
+        if (!activeRoom) return;
+        if (isProbingMode) {
+            cancelActiveGlide();
+            setIsTextureLoading(false);
+            return;
+        }
+        if (isFlatMode) {
+            cancelActiveGlide();
+            setIsTextureLoading(false);
+            setFlatView({ x: 0, y: 0, scale: 1 });
+            for (const hs of activeRoom.hotspots) {
+                const neighbor = normalizedRooms.find((r) => r.id === hs.target_room_id);
+                if (neighbor) {
+                    void probeImageDimensions(
+                        resolveAssetUrl(neighbor.panorama_image, '/assets/panoramas/real/pano-real-tamu.jpg'),
+                    );
+                }
+            }
+            return;
+        }
+        if (!spheresRef.current) return;
+        if (rendererRef.current && cameraRef.current && mountRef.current) {
+            const w = mountRef.current.clientWidth || stageSize.width || 800;
+            const h = mountRef.current.clientHeight || stageSize.height || 520;
+            rendererRef.current.setSize(w, h);
+            cameraRef.current.aspect = w / h;
+            cameraRef.current.updateProjectionMatrix();
+        }
+
+        // Sinkronkan orientasi kamera ke initial_yaw saat ruangan aktif berubah bukan lewat glide
+        const roomKey = `${unitLabel}:${activeRoom.id}`;
+        if (lastSyncedRoomKeyRef.current !== roomKey) {
+            lastSyncedRoomKeyRef.current = roomKey;
+            if (justCompletedGlideRoomKeyRef.current === roomKey) {
+                justCompletedGlideRoomKeyRef.current = null;
+            } else {
+                camStateRef.current.lon = activeRoom.initial_yaw;
+                camStateRef.current.targetLon = activeRoom.initial_yaw;
+                camStateRef.current.lat = 0;
+                camStateRef.current.targetLat = 0;
+                camStateRef.current.fov = 75;
+                camStateRef.current.targetFov = 75;
+            }
+        }
 
         // If a glide transition just completed for this room, its texture is already applied!
         const sp = spheresRef.current;
@@ -536,10 +889,18 @@ export function VirtualTour360({
         const resolvedUrl = resolveAssetUrl(activeRoom.panorama_image, '/assets/panoramas/real/pano-real-tamu.jpg');
         const cached = textureCacheRef.current.get(resolvedUrl);
 
+        let cancelled = false;
         if (!initialTextureLoadedRef.current || currentSlot.mat.map !== cached) {
             setIsTextureLoading(!cached);
             void loadTextureAsync(activeRoom.panorama_image).then((tex) => {
-                if (!tex || !spheresRef.current || activeRoomRef.current?.id !== activeRoom.id) {
+                if (
+                    cancelled ||
+                    isFlatModeRef.current ||
+                    isProbingModeRef.current ||
+                    !tex ||
+                    !spheresRef.current ||
+                    activeRoomRef.current?.id !== activeRoom.id
+                ) {
                     setIsTextureLoading(false);
                     return;
                 }
@@ -547,11 +908,7 @@ export function VirtualTour360({
                 slot.mat.map = tex;
                 slot.mat.opacity = 1;
                 slot.mat.needsUpdate = true;
-                if (!initialTextureLoadedRef.current) {
-                    camStateRef.current.lon = activeRoom.initial_yaw;
-                    camStateRef.current.targetLon = activeRoom.initial_yaw;
-                    initialTextureLoadedRef.current = true;
-                }
+                initialTextureLoadedRef.current = true;
                 setIsTextureLoading(false);
             });
         }
@@ -563,15 +920,62 @@ export function VirtualTour360({
                 void loadTextureAsync(neighbor.panorama_image);
             }
         }
-    }, [activeRoom, normalizedRooms]);
 
-    // True Google Street View 650ms Dual-Sphere Forward Glide
+        return () => {
+            cancelled = true;
+        };
+    }, [activeRoom, normalizedRooms, isFlatMode, isProbingMode, unitLabel, stageSize.width, stageSize.height]);
+
+    const clampFlatPan = (x: number, y: number, scale: number) => {
+        const layout = flatLayoutRef.current;
+        return clampFlatPanForFrame(
+            x,
+            y,
+            scale,
+            layout.stageW,
+            layout.stageH,
+            layout.frameW,
+            layout.frameH,
+        );
+    };
+
+    // True Google Street View 650ms Dual-Sphere Forward Glide (or Smooth Crossfade for Flat Mode)
     const navigateToRoom = async (
         targetRoomId: string,
         opts?: { fromYaw?: number; arrivalYaw?: number | null }
     ) => {
         const nextRoom = normalizedRooms.find((r) => r.id === targetRoomId);
-        if (!nextRoom || nextRoom.id === activeRoom?.id || transitionRef.current.active || !spheresRef.current) {
+        if (!nextRoom || nextRoom.id === activeRoom?.id) {
+            return;
+        }
+        const startUnitSig = unitSignatureRef.current;
+
+        if (isFlatMode) {
+            const currentUrl = activeRoom
+                ? resolveAssetUrl(activeRoom.panorama_image, '/assets/panoramas/real/pano-real-tamu.jpg')
+                : null;
+            const nextUrl = resolveAssetUrl(
+                nextRoom.panorama_image,
+                '/assets/panoramas/real/pano-real-tamu.jpg',
+            );
+            setIsTextureLoading(true);
+            const nextDims = await probeImageDimensions(nextUrl);
+            if (unitSignatureRef.current !== startUnitSig) {
+                setIsTextureLoading(false);
+                return;
+            }
+            setProbedDims({ url: nextUrl, dims: nextDims });
+            setIsTextureLoading(false);
+            if (currentUrl && currentUrl !== nextUrl) {
+                setFlatPrevImage(currentUrl);
+                window.setTimeout(() => setFlatPrevImage(null), 320);
+            }
+            setFlatView({ x: 0, y: 0, scale: 1 });
+            setActiveRoomId(nextRoom.id);
+            return;
+        }
+
+        if (transitionRef.current.active || !spheresRef.current) {
             return;
         }
 
@@ -582,6 +986,9 @@ export function VirtualTour360({
 
         const nextTex = await loadTextureAsync(nextRoom.panorama_image);
         setIsTextureLoading(false);
+        if (unitSignatureRef.current !== startUnitSig || isFlatModeRef.current || isProbingModeRef.current) {
+            return;
+        }
         if (!nextTex || !spheresRef.current) {
             setActiveRoomId(nextRoom.id);
             return;
@@ -632,7 +1039,13 @@ export function VirtualTour360({
         const stage = stageRef.current;
         if (!puck || !stage) return;
 
-        if (camStateRef.current.isPointerDown || hoveringHotspotRef.current || transitionRef.current.active) {
+        if (
+            isFlatModeRef.current ||
+            isProbingModeRef.current ||
+            camStateRef.current.isPointerDown ||
+            hoveringHotspotRef.current ||
+            transitionRef.current.active
+        ) {
             puck.style.opacity = '0';
             return;
         }
@@ -657,6 +1070,19 @@ export function VirtualTour360({
     };
 
     const handlePointerDown = (clientX: number, clientY: number) => {
+        if (isProbingMode) return;
+        if (isFlatMode) {
+            if (flatView.scale <= 1.001) return;
+            flatDragRef.current = {
+                active: true,
+                startX: clientX,
+                startY: clientY,
+                origX: flatView.x,
+                origY: flatView.y,
+            };
+            setIsFlatDragging(true);
+            return;
+        }
         if (transitionRef.current.active) return;
         const st = camStateRef.current;
         st.isPointerDown = true;
@@ -668,6 +1094,17 @@ export function VirtualTour360({
     };
 
     const handlePointerMove = (clientX: number, clientY: number) => {
+        if (isProbingMode) return;
+        if (isFlatMode) {
+            if (!flatDragRef.current.active) return;
+            const rawX = flatDragRef.current.origX + (clientX - flatDragRef.current.startX);
+            const rawY = flatDragRef.current.origY + (clientY - flatDragRef.current.startY);
+            setFlatView((prev) => ({
+                ...prev,
+                ...clampFlatPan(rawX, rawY, prev.scale),
+            }));
+            return;
+        }
         updateFloorPuck(clientX, clientY);
         const st = camStateRef.current;
         if (!st.isPointerDown) return;
@@ -676,26 +1113,42 @@ export function VirtualTour360({
     };
 
     const handlePointerUp = () => {
+        flatDragRef.current.active = false;
+        setIsFlatDragging(false);
         camStateRef.current.isPointerDown = false;
         camStateRef.current.pinchDist = 0;
     };
 
-    const handleWheel = (e: React.WheelEvent) => {
-        e.preventDefault();
-        if (transitionRef.current.active) return;
-        const st = camStateRef.current;
-        st.targetFov = Math.max(40, Math.min(95, st.targetFov + e.deltaY * 0.04));
-    };
-
     const zoomIn = () => {
+        if (isProbingMode) return;
+        if (isFlatMode) {
+            setFlatView((prev) => {
+                const nextScale = Math.min(2.5, +(prev.scale + 0.25).toFixed(2));
+                return { scale: nextScale, ...clampFlatPan(prev.x, prev.y, nextScale) };
+            });
+            return;
+        }
         camStateRef.current.targetFov = Math.max(40, camStateRef.current.targetFov - 10);
     };
 
     const zoomOut = () => {
+        if (isProbingMode) return;
+        if (isFlatMode) {
+            setFlatView((prev) => {
+                const nextScale = Math.max(1.0, +(prev.scale - 0.25).toFixed(2));
+                return { scale: nextScale, ...clampFlatPan(prev.x, prev.y, nextScale) };
+            });
+            return;
+        }
         camStateRef.current.targetFov = Math.min(95, camStateRef.current.targetFov + 10);
     };
 
     const resetView = () => {
+        if (isProbingMode) return;
+        if (isFlatMode) {
+            setFlatView({ x: 0, y: 0, scale: 1 });
+            return;
+        }
         const yaw = activeRoom?.initial_yaw ?? 0;
         camStateRef.current.targetLon = shortestAngleTarget(camStateRef.current.lon, yaw);
         camStateRef.current.targetLat = 0;
@@ -723,24 +1176,71 @@ export function VirtualTour360({
                         </span>
                         <span
                             className={`hidden sm:inline-flex shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
-                                activeRoom.zone === 'outdoor'
-                                    ? 'bg-emerald-500/20 text-emerald-300'
-                                    : 'bg-white/10 text-[#E3DDD3]'
+                                isProbingMode
+                                    ? 'bg-white/10 text-[#E3DDD3]'
+                                    : isFlatMode
+                                      ? 'bg-emerald-500/20 text-emerald-300'
+                                      : activeRoom.zone === 'outdoor'
+                                        ? 'bg-emerald-500/20 text-emerald-300'
+                                        : 'bg-white/10 text-[#E3DDD3]'
                             }`}
                         >
-                            {activeRoom.zone === 'outdoor' ? 'Outdoor' : 'Interior'}
+                            {isProbingMode
+                                ? 'Memuat Sudut Pandang'
+                                : isFlatMode
+                                  ? 'Walkthrough Foto'
+                                  : 'Street View 360°'}
                         </span>
                         <div className="min-w-0">
                             <div className="font-display text-lg font-semibold leading-tight truncate">
                                 {unitLabel} — {activeRoom.name}
                             </div>
                             <div className="hidden md:block text-[11px] text-[#C7BCAA]">
-                                Geser untuk melihat 360° · arahkan ke panah lantai untuk melangkah ala Google Street View
+                                {isProbingMode
+                                    ? 'Mendeteksi dimensi & sudut pandang gambar secara otomatis...'
+                                    : isFlatMode
+                                      ? 'Scroll/tombol untuk zoom · geser saat diperbesar · klik hotspot untuk melangkah antar ruangan & lantai'
+                                      : 'Geser untuk melihat 360° · arahkan ke panah lantai untuk melangkah ala Google Street View'}
                             </div>
                         </div>
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
+                        {!isProbingMode && canToggle360 ? (
+                            <div className="inline-flex items-center gap-0.5 rounded-lg border border-white/15 bg-white/5 p-0.5">
+                                <button
+                                    type="button"
+                                    onClick={() => setManualViewModeOverride('360')}
+                                    className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                                        effectiveViewMode === '360'
+                                            ? 'bg-[#9A6B3F] text-[#FAF8F4]'
+                                            : 'text-[#C7BCAA] hover:text-white'
+                                    }`}
+                                >
+                                    <Compass className="h-3 w-3" />
+                                    360° View
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setManualViewModeOverride('flat')}
+                                    className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                                        effectiveViewMode === 'flat'
+                                            ? 'bg-[#9A6B3F] text-[#FAF8F4]'
+                                            : 'text-[#C7BCAA] hover:text-white'
+                                    }`}
+                                >
+                                    Foto Proporsional
+                                </button>
+                            </div>
+                        ) : !isProbingMode ? (
+                            <span
+                                title="Foto non-360° ditampilkan proporsional untuk mencegah belahan dan distorsi bola 360°"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-200"
+                            >
+                                Foto Proporsional
+                            </span>
+                        ) : null}
+
                         {floorLevels.length > 1 && (
                             <div className="inline-flex items-center gap-0.5 rounded-lg border border-white/15 bg-white/5 p-0.5">
                                 {floorLevels.map((fl) => (
@@ -791,9 +1291,11 @@ export function VirtualTour360({
                 {/* Persistent Dual-Sphere Three.js Canvas Stage */}
                 <div
                     ref={stageRef}
-                    className={`relative w-full select-none cursor-grab active:cursor-grabbing overflow-hidden ${
-                        isFullscreen ? 'flex-1' : 'h-[460px] sm:h-[550px]'
-                    }`}
+                    className={`relative w-full select-none overflow-hidden bg-[#141311] ${
+                        isFlatMode && flatView.scale <= 1.001
+                            ? 'cursor-default'
+                            : 'cursor-grab active:cursor-grabbing'
+                    } ${isFullscreen ? 'flex-1' : 'h-[460px] sm:h-[550px]'}`}
                     onMouseDown={(e) => handlePointerDown(e.clientX, e.clientY)}
                     onMouseMove={(e) => handlePointerMove(e.clientX, e.clientY)}
                     onMouseUp={handlePointerUp}
@@ -801,8 +1303,21 @@ export function VirtualTour360({
                         handlePointerUp();
                         hideFloorPuck();
                     }}
-                    onWheel={handleWheel}
                     onTouchStart={(e) => {
+                        if (isProbingMode) return;
+                        if (isFlatMode) {
+                            if (e.touches.length === 2) {
+                                const dx = e.touches[0].clientX - e.touches[1].clientX;
+                                const dy = e.touches[0].clientY - e.touches[1].clientY;
+                                flatPinchRef.current.dist = Math.hypot(dx, dy);
+                                flatDragRef.current.active = false;
+                                setIsFlatDragging(false);
+                            } else if (e.touches[0]) {
+                                flatPinchRef.current.dist = 0;
+                                handlePointerDown(e.touches[0].clientX, e.touches[0].clientY);
+                            }
+                            return;
+                        }
                         if (e.touches.length === 2) {
                             const dx = e.touches[0].clientX - e.touches[1].clientX;
                             const dy = e.touches[0].clientY - e.touches[1].clientY;
@@ -813,6 +1328,29 @@ export function VirtualTour360({
                         }
                     }}
                     onTouchMove={(e) => {
+                        if (isProbingMode) return;
+                        if (isFlatMode) {
+                            if (e.touches.length === 2 && flatPinchRef.current.dist > 0) {
+                                const dx = e.touches[0].clientX - e.touches[1].clientX;
+                                const dy = e.touches[0].clientY - e.touches[1].clientY;
+                                const dist = Math.hypot(dx, dy);
+                                const ratio = dist / flatPinchRef.current.dist;
+                                flatPinchRef.current.dist = dist;
+                                setFlatView((prev) => {
+                                    const nextScale = Math.max(
+                                        1.0,
+                                        Math.min(2.5, +(prev.scale * ratio).toFixed(3)),
+                                    );
+                                    return {
+                                        scale: nextScale,
+                                        ...clampFlatPan(prev.x, prev.y, nextScale),
+                                    };
+                                });
+                            } else if (e.touches.length === 1 && e.touches[0] && flatViewRef.current.scale > 1.001) {
+                                handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+                            }
+                            return;
+                        }
                         if (e.touches.length === 2 && camStateRef.current.pinchDist > 0) {
                             const dx = e.touches[0].clientX - e.touches[1].clientX;
                             const dy = e.touches[0].clientY - e.touches[1].clientY;
@@ -827,35 +1365,151 @@ export function VirtualTour360({
                             handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
                         }
                     }}
-                    onTouchEnd={handlePointerUp}
+                    onTouchEnd={() => {
+                        flatPinchRef.current.dist = 0;
+                        handlePointerUp();
+                    }}
                 >
-                    <div ref={mountRef} className="h-full w-full" />
-
-                    {/* Street View Perspective Floor Cursor Puck */}
                     <div
-                        ref={puckElRef}
-                        style={{ left: 0, top: 0, opacity: 0 }}
-                        className="pointer-events-none absolute z-10 transition-opacity duration-150 hidden sm:block"
-                    >
-                        <div className="h-6 w-14 rounded-full border-2 border-white/85 bg-white/15 shadow-[0_0_20px_rgba(255,255,255,0.45)] backdrop-blur-[1px]" />
-                    </div>
+                        ref={mountRef}
+                        className={`h-full w-full ${!is360Active ? 'pointer-events-none opacity-0 absolute inset-0' : ''}`}
+                    />
 
-                    {/* Loading indicator (only if texture not yet cached) */}
-                    {isTextureLoading && (
-                        <div className="pointer-events-none absolute left-1/2 top-4 z-20 -translate-x-1/2 rounded-full bg-[#1C1B18]/80 px-3.5 py-1 text-[11px] font-medium text-[#E8C9A4] backdrop-blur-sm">
-                            Menyiapkan panorama 4K...
+                    {/* Proportional Flat Walkthrough Stage (0% crop, frameW x frameH centered) */}
+                    {isFlatMode && (
+                        <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#141311]">
+                            <div
+                                style={{
+                                    width: flatFrame.width > 0 ? `${flatFrame.width}px` : undefined,
+                                    height: flatFrame.height > 0 ? `${flatFrame.height}px` : undefined,
+                                    transform: `translate3d(${flatView.x}px, ${flatView.y}px, 0) scale(${flatView.scale})`,
+                                    transition: isFlatDragging
+                                        ? 'none'
+                                        : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+                                }}
+                                className="relative shrink-0 origin-center will-change-transform"
+                            >
+                                <img
+                                    key={resolvedRoomUrl}
+                                    src={resolvedRoomUrl}
+                                    alt={activeRoom.name}
+                                    draggable={false}
+                                    data-url={resolvedRoomUrl}
+                                    onLoad={(e) => {
+                                        const imgEl = e.currentTarget;
+                                        if (imgEl.dataset.url !== resolvedRoomUrlRef.current) return;
+                                        if (imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
+                                            const nextDims = {
+                                                width: imgEl.naturalWidth,
+                                                height: imgEl.naturalHeight,
+                                            };
+                                            setProbedDims((prev) => {
+                                                if (
+                                                    prev?.url === resolvedRoomUrl &&
+                                                    prev.dims?.width === nextDims.width &&
+                                                    prev.dims?.height === nextDims.height
+                                                ) {
+                                                    return prev;
+                                                }
+                                                return { url: resolvedRoomUrl, dims: nextDims };
+                                            });
+                                        }
+                                    }}
+                                    className="block h-full w-full select-none pointer-events-none"
+                                />
+                                {flatPrevImage && (
+                                    <img
+                                        src={flatPrevImage}
+                                        alt=""
+                                        draggable={false}
+                                        className="pointer-events-none absolute inset-0 block h-full w-full opacity-0 transition-opacity duration-300 select-none"
+                                    />
+                                )}
+
+                                {/* Flat-Mode Interactive Hotspots */}
+                                {activeRoom.hotspots.map((hs) => {
+                                    const { x: posX, y: posY } = resolveFlatHotspotPercent(hs);
+                                    const isStairs = hs.kind === 'stairs_up' || hs.kind === 'stairs_down';
+                                    const isDoor = hs.kind === 'door';
+                                    const isInfo = hs.kind === 'info';
+
+                                    return (
+                                        <button
+                                            key={hs.id}
+                                            type="button"
+                                            onMouseDown={(e) => e.stopPropagation()}
+                                            onTouchStart={(e) => e.stopPropagation()}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                void navigateToRoom(hs.target_room_id);
+                                            }}
+                                            style={{ left: `${posX}%`, top: `${posY}%` }}
+                                            aria-label={hs.label}
+                                            className={`group absolute z-20 -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-semibold shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md transition duration-200 hover:scale-105 cursor-pointer border ${
+                                                isStairs
+                                                    ? 'bg-[#92400E]/90 text-[#FEF3C7] border-[#FBBF24]/80 hover:bg-[#B45309]'
+                                                    : isDoor
+                                                      ? 'bg-[#9A6B3F]/90 text-[#FAF8F4] border-[#E8C9A4]/80 hover:bg-[#7D5530]'
+                                                      : 'bg-[#1C1B18]/85 text-[#FAF8F4] border-white/40 hover:bg-[#9A6B3F]'
+                                            }`}
+                                        >
+                                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/20">
+                                                {isStairs ? (
+                                                    hs.kind === 'stairs_up' ? (
+                                                        <ArrowUpRight className="h-3.5 w-3.5" />
+                                                    ) : (
+                                                        <ArrowDownRight className="h-3.5 w-3.5" />
+                                                    )
+                                                ) : isDoor ? (
+                                                    <DoorOpen className="h-3.5 w-3.5" />
+                                                ) : isInfo ? (
+                                                    <Info className="h-3.5 w-3.5" />
+                                                ) : (
+                                                    <ArrowUpRight className="h-3.5 w-3.5" />
+                                                )}
+                                            </span>
+                                            <span className="whitespace-nowrap">{hs.label}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
                         </div>
                     )}
 
-                    {/* Compass HUD (Top Left) */}
-                    <div className="pointer-events-none absolute left-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#1C1B18]/70 px-3 py-1 text-[11px] font-mono-tech text-[#FAF8F4] backdrop-blur-sm">
-                        <Compass className="h-3.5 w-3.5 text-[#E8C9A4]" />
-                        <span ref={compassElRef}>0° U</span>
-                        {isGliding && <span className="ml-1 text-[10px] text-[#E8C9A4]">· Melangkah</span>}
-                    </div>
+                    {/* Street View Perspective Floor Cursor Puck */}
+                    {is360Active && (
+                        <div
+                            ref={puckElRef}
+                            style={{ left: 0, top: 0, opacity: 0 }}
+                            className="pointer-events-none absolute z-10 transition-opacity duration-150 hidden sm:block"
+                        >
+                            <div className="h-6 w-14 rounded-full border-2 border-white/85 bg-white/15 shadow-[0_0_20px_rgba(255,255,255,0.45)] backdrop-blur-[1px]" />
+                        </div>
+                    )}
 
-                    {/* Google Street View 3D Perspective Floor Chevrons & Stair/Door Markers */}
-                    {activeRoom.hotspots.map((hs) => {
+                    {/* Loading / Probing indicator */}
+                    {(isTextureLoading || isProbingMode) && (
+                        <div className="pointer-events-none absolute left-1/2 top-4 z-20 -translate-x-1/2 rounded-full bg-[#1C1B18]/80 px-3.5 py-1 text-[11px] font-medium text-[#E8C9A4] backdrop-blur-sm">
+                            {isProbingMode
+                                ? 'Memuat sudut pandang...'
+                                : isFlatMode
+                                  ? 'Memuat ruang...'
+                                  : 'Menyiapkan panorama 4K...'}
+                        </div>
+                    )}
+
+                    {/* Compass HUD (Top Left — 360° Sphere Mode Only) */}
+                    {is360Active && (
+                        <div className="pointer-events-none absolute left-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#1C1B18]/70 px-3 py-1 text-[11px] font-mono-tech text-[#FAF8F4] backdrop-blur-sm">
+                            <Compass className="h-3.5 w-3.5 text-[#E8C9A4]" />
+                            <span ref={compassElRef}>0° U</span>
+                            {isGliding && <span className="ml-1 text-[10px] text-[#E8C9A4]">· Melangkah</span>}
+                        </div>
+                    )}
+
+                    {/* Google Street View 3D Perspective Floor Chevrons & Stair/Door Markers (360° Mode) */}
+                    {is360Active &&
+                        activeRoom.hotspots.map((hs) => {
                         const isStairs = hs.kind === 'stairs_up' || hs.kind === 'stairs_down';
                         const isDoor = hs.kind === 'door';
                         const isInfo = hs.kind === 'info';
@@ -875,6 +1529,7 @@ export function VirtualTour360({
                                     hoveringHotspotRef.current = false;
                                 }}
                                 onMouseDown={(e) => e.stopPropagation()}
+                                onTouchStart={(e) => e.stopPropagation()}
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     void navigateToRoom(hs.target_room_id, {
@@ -955,6 +1610,7 @@ export function VirtualTour360({
                         <div
                             className="absolute right-4 top-4 z-20 w-60 rounded-xl border border-[#E3DDD3] bg-[#FAF8F4]/95 p-3 text-[#1C1B18] shadow-xl backdrop-blur-sm hidden sm:block"
                             onMouseDown={(e) => e.stopPropagation()}
+                            onTouchStart={(e) => e.stopPropagation()}
                             onMouseEnter={() => {
                                 hoveringHotspotRef.current = true;
                                 hideFloorPuck();
@@ -1099,14 +1755,16 @@ export function VirtualTour360({
                         </div>
 
                         <div className="flex items-center gap-1.5">
-                            <button
-                                type="button"
-                                onClick={() => setAutoRotate((v) => !v)}
-                                className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1.5 text-[12px] font-medium hover:bg-white/20 cursor-pointer"
-                            >
-                                {autoRotate ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-                                <span>{autoRotate ? 'Jeda' : 'Putar'}</span>
-                            </button>
+                            {is360Active && (
+                                <button
+                                    type="button"
+                                    onClick={() => setAutoRotate((v) => !v)}
+                                    className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1.5 text-[12px] font-medium hover:bg-white/20 cursor-pointer"
+                                >
+                                    {autoRotate ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                                    <span>{autoRotate ? 'Jeda' : 'Putar'}</span>
+                                </button>
+                            )}
                             <button
                                 type="button"
                                 onClick={zoomIn}
@@ -1150,7 +1808,9 @@ export function VirtualTour360({
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#524E46]">
                     <span className="inline-flex items-center gap-1.5">
                         <Compass className="h-4 w-4 text-[#9A6B3F]" />
-                        Street View 360° Walkthrough Multi-Lantai — arahkan ke panah lantai untuk melangkah mulus antar ruangan &amp; lantai.
+                        {isFlatMode
+                            ? 'Hybrid Walkthrough Foto Proporsional Multi-Lantai — zoom & geser foto, lalu klik hotspot untuk berpindah ruangan & lantai.'
+                            : 'Street View 360° Walkthrough Multi-Lantai — arahkan ke panah lantai untuk melangkah mulus antar ruangan & lantai.'}
                     </span>
                     <span className="font-mono-tech">
                         {normalizedRooms.length} Titik · {floorLevels.length} Lantai
