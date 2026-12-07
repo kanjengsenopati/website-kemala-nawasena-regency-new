@@ -263,3 +263,50 @@ test('audit statis public/build/manifest.json & tidak ada label usang 16:9', () 
     assert.equal(bundleContent.includes('Foto Proporsional'), true);
     assert.equal(bundleContent.includes('Walkthrough Foto'), true);
 });
+
+test('gpanoParser mem-parse XMP Android Photo Sphere full 360° dan partial sphere secara akurat', async () => {
+    const gpanoTs = fs.readFileSync(path.join(ROOT, 'resources/js/lib/gpanoParser.ts'), 'utf8');
+    const gpanoJs = stripTypeScriptTypes(gpanoTs);
+    const gpanoMod = await import(`data:text/javascript;base64,${Buffer.from(gpanoJs, 'utf8').toString('base64')}`);
+
+    const fullXmp = `
+        <x:xmpmeta xmlns:x="adobe:ns:meta/">
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+            <rdf:Description xmlns:GPano="http://ns.google.com/photos/1.0/panorama/"
+              GPano:ProjectionType="equirectangular"
+              GPano:UsePanoramaViewer="True"
+              GPano:FullPanoWidthPixels="8000"
+              GPano:FullPanoHeightPixels="4000"
+              GPano:CroppedAreaImageWidthPixels="8000"
+              GPano:CroppedAreaImageHeightPixels="4000"
+              GPano:CroppedAreaLeftPixels="0"
+              GPano:CroppedAreaTopPixels="0"
+              GPano:PoseHeadingDegrees="125.4" />
+          </rdf:RDF>
+        </x:xmpmeta>
+    `;
+    const parsedFull = gpanoMod.parseGpanoFromXmpText(fullXmp);
+    assert.ok(parsedFull);
+    assert.equal(parsedFull.is_partial, false);
+    assert.equal(parsedFull.full_width, 8000);
+    assert.equal(parsedFull.pose_heading, 125.4);
+
+    const partialXmp = `
+        <x:xmpmeta><rdf:Description
+          GPano:ProjectionType="equirectangular"
+          GPano:FullPanoWidthPixels="6000"
+          GPano:FullPanoHeightPixels="3000"
+          GPano:CroppedAreaImageWidthPixels="3000"
+          GPano:CroppedAreaImageHeightPixels="1500"
+          GPano:CroppedAreaLeftPixels="1500"
+          GPano:CroppedAreaTopPixels="750"
+        /></x:xmpmeta>
+    `;
+    const parsedPartial = gpanoMod.parseGpanoFromXmpText(partialXmp);
+    assert.ok(parsedPartial);
+    assert.equal(parsedPartial.is_partial, true);
+    const arc = gpanoMod.computeGpanoSphereArc(parsedPartial);
+    assert.ok(Math.abs(arc.phiLength - Math.PI) < 1e-6);
+    assert.ok(Math.abs(arc.thetaLength - Math.PI / 2) < 1e-6);
+    assert.equal(gpanoMod.parseGpanoFromXmpText('plain jpeg without xmp'), null);
+});

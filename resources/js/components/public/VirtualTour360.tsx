@@ -4,6 +4,7 @@ import {
     ArrowDownRight,
     ArrowUpRight,
     Compass,
+    Crosshair,
     DoorOpen,
     Eye,
     EyeOff,
@@ -12,26 +13,37 @@ import {
     Map as MapIcon,
     Maximize2,
     Minimize2,
+    Navigation,
     Pause,
     Play,
+    Plus,
     RotateCcw,
     ZoomIn,
     ZoomOut,
 } from 'lucide-react';
 import { resolveAssetUrl } from '../../lib/api';
+import { computeGpanoSphereArc } from '../../lib/gpanoParser';
 import {
     computeContainedFrame,
     computeCurvedArc,
     getCachedImageDimensions,
     isEquirectangularDimensions,
+    percentToYawPitch,
     probeImageDimensions,
     resolveEffectiveViewMode,
     resolveFlatHotspotPercent,
+    yawPitchToPercent,
     type CurvedArcConfig,
     type ImageDimensions,
     type TourViewMode,
 } from '../../lib/tourMedia';
-import type { TourHotspotKind, UnitTourHotspot, UnitTourRoom, VirtualTourScene } from '../../types/domain';
+import type {
+    GpanoMetadata,
+    TourHotspotKind,
+    UnitTourHotspot,
+    UnitTourRoom,
+    VirtualTourScene,
+} from '../../types/domain';
 
 interface VirtualTour360Props {
     rooms?: UnitTourRoom[] | null;
@@ -39,6 +51,13 @@ interface VirtualTour360Props {
     unitLabel?: string;
     floorplanImage?: string | null;
     onScheduleClick?: () => void;
+    editorMode?: boolean;
+    controlledRoomId?: string;
+    onRoomChange?: (roomId: string) => void;
+    placingMarker?: boolean;
+    onTogglePlacingMarker?: (active: boolean) => void;
+    onPlaceMarker3D?: (coords: { yaw: number; pitch: number; x: number; y: number }) => void;
+    onSetInitialYaw?: (yaw: number) => void;
 }
 
 interface NormalizedHotspot {
@@ -60,6 +79,7 @@ interface NormalizedRoom {
     description: string;
     panorama_image: string;
     view_mode: TourViewMode | null;
+    gpano: GpanoMetadata | null;
     initial_yaw: number;
     floor_level: number;
     floor_label: string;
@@ -130,6 +150,13 @@ export function VirtualTour360({
     unitLabel = 'Kemala Nawasena Residence',
     floorplanImage = null,
     onScheduleClick,
+    editorMode = false,
+    controlledRoomId,
+    onRoomChange,
+    placingMarker = false,
+    onTogglePlacingMarker,
+    onPlaceMarker3D,
+    onSetInitialYaw,
 }: VirtualTour360Props) {
     const normalizedRooms: NormalizedRoom[] = useMemo(() => {
         if (rooms && rooms.length > 0) {
@@ -151,6 +178,7 @@ export function VirtualTour360({
                               : room.view_mode === 'equirectangular'
                                 ? 'equirectangular'
                                 : null,
+                    gpano: room.gpano ?? null,
                     initial_yaw: Number(room.initial_yaw ?? 0),
                     floor_level: floorLevel,
                     floor_label: room.floor_label || `Lantai ${floorLevel}`,
@@ -184,6 +212,7 @@ export function VirtualTour360({
                     sc.panorama_image || '/assets/panoramas/real/pano-real-tamu.jpg'
                 ),
                 view_mode: null,
+                gpano: null,
                 initial_yaw: 0,
                 floor_level: 1,
                 floor_label: 'Lantai 1',
@@ -224,17 +253,23 @@ export function VirtualTour360({
     }));
 
     const activeRoomId =
-        roomSelection.unitSig === unitSignature
-            ? roomSelection.roomId
-            : (normalizedRooms[0]?.id ?? '');
+        controlledRoomId && normalizedRooms.some((r) => r.id === controlledRoomId)
+            ? controlledRoomId
+            : roomSelection.unitSig === unitSignature
+              ? roomSelection.roomId
+              : (normalizedRooms[0]?.id ?? '');
 
     const unitSignatureRef = useRef(unitSignature);
     unitSignatureRef.current = unitSignature;
     const unitLabelRef = useRef(unitLabel);
     unitLabelRef.current = unitLabel;
+    const onRoomChangeRef = useRef(onRoomChange);
+    onRoomChangeRef.current = onRoomChange;
+    const pointerDownPosRef = useRef<{ x: number; y: number } | null>(null);
 
     const setActiveRoomId = (nextRoomId: string) => {
         setRoomSelection({ unitSig: unitSignatureRef.current, roomId: nextRoomId });
+        onRoomChangeRef.current?.(nextRoomId);
     };
 
     const [autoRotate, setAutoRotate] = useState(false);
@@ -1265,7 +1300,16 @@ export function VirtualTour360({
         if (puckElRef.current) puckElRef.current.style.opacity = '0';
     };
 
+    const gpanoPartialArc = useMemo(() => {
+        if (!activeRoom?.gpano?.is_partial) return null;
+        return computeGpanoSphereArc(activeRoom.gpano);
+    }, [activeRoom?.gpano]);
+
+    const gpanoPartialArcRef = useRef(gpanoPartialArc);
+    gpanoPartialArcRef.current = gpanoPartialArc;
+
     const handlePointerDown = (clientX: number, clientY: number) => {
+        pointerDownPosRef.current = { x: clientX, y: clientY };
         if (isProbingMode) return;
         if (isFlatMode) {
             if (flatView.scale <= 1.001) return;
@@ -1341,6 +1385,62 @@ export function VirtualTour360({
         camStateRef.current.targetFov = Math.min(maxFov, camStateRef.current.targetFov + 8);
     };
 
+    const handleStageMouseUp = (e: React.MouseEvent) => {
+        const down = pointerDownPosRef.current;
+        pointerDownPosRef.current = null;
+        handlePointerUp();
+
+        if (!editorMode || !placingMarker || !onPlaceMarker3D || !down || !stageRef.current) {
+            return;
+        }
+        const dist = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+        if (dist > 6) return; // Dragging camera, not clicking to place marker
+
+        const rect = stageRef.current.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        if (isFlatMode) {
+            const relX = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+            const relY = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+            const { yaw, pitch } = percentToYawPitch(relX, relY);
+            onPlaceMarker3D({
+                yaw,
+                pitch,
+                x: Math.round(relX * 10) / 10,
+                y: Math.round(relY * 10) / 10,
+            });
+            return;
+        }
+
+        const cam = cameraRef.current;
+        if (!cam) return;
+        const ndcX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        const ndcY = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        const dir = new THREE.Vector3(ndcX, ndcY, 0.5).unproject(cam).sub(cam.position).normalize();
+        const yawDeg = Math.round(THREE.MathUtils.radToDeg(Math.atan2(dir.z, dir.x)) * 10) / 10;
+        const pitchDeg =
+            Math.round(THREE.MathUtils.radToDeg(Math.asin(Math.max(-1, Math.min(1, dir.y)))) * 10) / 10;
+
+        if (isCurvedMode) {
+            const arc = curvedArcRef.current;
+            const cylRadius = 500;
+            const arcHeight = Math.max(1, arc.arcHeight);
+            const xPct = Math.max(
+                2,
+                Math.min(98, Math.round(((yawDeg / arc.hSpanDeg + 0.5) * 100) * 10) / 10),
+            );
+            const yOffset = Math.tan(THREE.MathUtils.degToRad(pitchDeg)) * cylRadius;
+            const yPct = Math.max(
+                5,
+                Math.min(95, Math.round(((0.5 - yOffset / arcHeight) * 100) * 10) / 10),
+            );
+            onPlaceMarker3D({ yaw: yawDeg, pitch: pitchDeg, x: xPct, y: yPct });
+        } else {
+            const { x, y } = yawPitchToPercent(yawDeg, pitchDeg);
+            onPlaceMarker3D({ yaw: yawDeg, pitch: pitchDeg, x, y });
+        }
+    };
+
     const resetView = () => {
         if (isProbingMode) return;
         if (isFlatMode) {
@@ -1414,7 +1514,43 @@ export function VirtualTour360({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 max-w-full">
-                        {!isProbingMode && (canToggle360 || canToggleCurved) ? (
+                        {editorMode && (
+                            <div className="inline-flex flex-wrap items-center gap-1.5">
+                                {onSetInitialYaw && !isFlatMode && (
+                                    <button
+                                        type="button"
+                                        onClick={() => onSetInitialYaw(Math.round(camStateRef.current.lon))}
+                                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 hover:bg-white/20 px-2.5 py-1 text-[11px] font-semibold text-[#FAF8F4] transition cursor-pointer"
+                                    >
+                                        <Navigation className="h-3.5 w-3.5 text-[#E8C9A4]" />
+                                        Jadikan Arah Awal
+                                    </button>
+                                )}
+                                {onTogglePlacingMarker && (
+                                    <button
+                                        type="button"
+                                        onClick={() => onTogglePlacingMarker(!placingMarker)}
+                                        className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                                            placingMarker
+                                                ? 'bg-emerald-600 text-white ring-2 ring-emerald-300/60'
+                                                : 'bg-[#9A6B3F] hover:bg-[#7D5530] text-[#FAF8F4]'
+                                        }`}
+                                    >
+                                        {placingMarker ? (
+                                            <>
+                                                <Crosshair className="h-3.5 w-3.5" /> Mode Taruh Panah (Aktif)
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Plus className="h-3.5 w-3.5" /> Taruh Panah Tujuan
+                                            </>
+                                        )}
+                                    </button>
+                                )}
+                            </div>
+                        )}
+
+                        {!editorMode && !isProbingMode && (canToggle360 || canToggleCurved) ? (
                             <div className="inline-flex items-center gap-0.5 rounded-lg border border-white/15 bg-white/5 p-0.5">
                                 <button
                                     type="button"
@@ -1508,13 +1644,15 @@ export function VirtualTour360({
                             : undefined
                     }
                     className={`relative w-full select-none overflow-hidden bg-[#141311] ${
-                        isFlatMode && flatView.scale <= 1.001
-                            ? 'cursor-default'
-                            : 'cursor-grab active:cursor-grabbing'
-                    } ${isFullscreen ? 'flex-1' : 'h-[460px] sm:h-[550px]'}`}
+                        editorMode && placingMarker
+                            ? 'cursor-crosshair'
+                            : isFlatMode && flatView.scale <= 1.001
+                              ? 'cursor-default'
+                              : 'cursor-grab active:cursor-grabbing'
+                    } ${isFullscreen ? 'flex-1' : editorMode ? 'h-[430px] sm:h-[480px]' : 'h-[460px] sm:h-[550px]'}`}
                     onMouseDown={(e) => handlePointerDown(e.clientX, e.clientY)}
                     onMouseMove={(e) => handlePointerMove(e.clientX, e.clientY)}
-                    onMouseUp={handlePointerUp}
+                    onMouseUp={handleStageMouseUp}
                     onMouseLeave={() => {
                         handlePointerUp();
                         hideFloorPuck();

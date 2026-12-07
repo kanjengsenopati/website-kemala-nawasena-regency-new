@@ -191,6 +191,18 @@ export interface UnitTourHotspot {
     target_yaw?: number | null;
 }
 
+export interface GpanoMetadata {
+    projection_type: string;
+    full_width: number;
+    full_height: number;
+    cropped_width: number;
+    cropped_height: number;
+    cropped_left: number;
+    cropped_top: number;
+    pose_heading?: number | null;
+    is_partial: boolean;
+}
+
 export interface UnitTourRoom {
     id: string;
     name: string;
@@ -198,6 +210,7 @@ export interface UnitTourRoom {
     initial_yaw: number;
     panorama_image: string;
     view_mode?: 'equirectangular' | 'curved' | 'flat' | null;
+    gpano?: GpanoMetadata | null;
     floor_level?: number;
     floor_label?: string;
     zone?: 'outdoor' | 'indoor';
