@@ -132,6 +132,7 @@ void main() {
     v = clamp(v, 0.001, 0.999);
 
     gl_FragColor = texture2D(uTex, vec2(u, 1.0 - v));
+    #include <colorspace_fragment>
 }
 `;
 
