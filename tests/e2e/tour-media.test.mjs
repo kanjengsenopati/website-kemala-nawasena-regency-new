@@ -260,8 +260,8 @@ test('audit statis public/build/manifest.json & tidak ada label usang 16:9', () 
     const bundleContent = fs.readFileSync(mainJs, 'utf8');
     assert.equal(bundleContent.includes('Foto 16:9'), false, 'Bundle tidak boleh mengandung label Foto 16:9');
     assert.equal(bundleContent.includes('Walkthrough 16:9'), false, 'Bundle tidak boleh mengandung label Walkthrough 16:9');
-    assert.equal(bundleContent.includes('Foto Proporsional'), true);
-    assert.equal(bundleContent.includes('Walkthrough Foto'), true);
+    assert.equal(bundleContent.includes('Panorama 360° Horizontal'), true);
+    assert.equal(bundleContent.includes('Foto Utuh'), true);
 });
 
 test('gpanoParser mem-parse XMP Android Photo Sphere full 360° dan partial sphere secara akurat', async () => {

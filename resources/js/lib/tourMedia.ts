@@ -306,3 +306,129 @@ export function resolveFlatHotspotPercent(hs: {
     }
     return yawPitchToPercent(hs.yaw, hs.pitch);
 }
+
+const featheredUrlCache = new Map<string, string>();
+const featheredInflight = new Map<string, Promise<string>>();
+
+/**
+ * Menghaluskan batas sambungan tepi kiri (0°) dan tepi kanan (360°) menggunakan cosine cross-fade
+ * pada offscreen canvas agar loop 360° horizontal menyatu mulus tanpa garis potongan vertikal.
+ * Mengembalikan URL asli secara aman bila gambar adalah SVG atau terkena batasan CORS.
+ */
+export function createSeamFeatheredUrl(url: string): Promise<string> {
+    const key = url.trim();
+    if (
+        !key ||
+        typeof document === 'undefined' ||
+        typeof Image === 'undefined' ||
+        key.toLowerCase().includes('.svg') ||
+        key.startsWith('data:image/svg+xml')
+    ) {
+        return Promise.resolve(key);
+    }
+
+    const cached = featheredUrlCache.get(key);
+    if (cached) return Promise.resolve(cached);
+
+    const inflight = featheredInflight.get(key);
+    if (inflight) return inflight;
+
+    const promise = new Promise<string>((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+            try {
+                const w = img.naturalWidth;
+                const h = img.naturalHeight;
+                if (!w || !h || w < 64 || h < 32) {
+                    featheredUrlCache.set(key, key);
+                    resolve(key);
+                    return;
+                }
+
+                // Batasi lebar canvas maksimum 4096px agar ringan di GPU & memori mobile
+                const scale = w > 4096 ? 4096 / w : 1;
+                const cw = Math.round(w * scale);
+                const ch = Math.round(h * scale);
+
+                const canvas = document.createElement('canvas');
+                canvas.width = cw;
+                canvas.height = ch;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) {
+                    featheredUrlCache.set(key, key);
+                    resolve(key);
+                    return;
+                }
+
+                ctx.drawImage(img, 0, 0, cw, ch);
+
+                const blendPx = Math.min(44, Math.max(16, Math.round(cw * 0.025)));
+                const leftData = ctx.getImageData(0, 0, blendPx, ch);
+                const rightData = ctx.getImageData(cw - blendPx, 0, blendPx, ch);
+                const ld = leftData.data;
+                const rd = rightData.data;
+
+                // Cosine cross-fade simetris di kedua ujung sehingga kolom x=0 identik dengan x=cw-1
+                for (let x = 0; x < blendPx; x++) {
+                    const t = (x + 0.5) / blendPx; // 0 di tepi luar -> 1 di sisi dalam
+                    const alpha = 0.5 * (1 - Math.cos(Math.PI * t)); // 0 -> 1 mulus
+                    const wSelf = 0.5 + 0.5 * alpha; // 0.5 di tepi, 1.0 di dalam
+                    const wOther = 1 - wSelf; // 0.5 di tepi, 0.0 di dalam
+                    const rx = blendPx - 1 - x;
+
+                    for (let y = 0; y < ch; y++) {
+                        const li = (y * blendPx + x) * 4;
+                        const ri = (y * blendPx + rx) * 4;
+
+                        const lr = ld[li];
+                        const lg = ld[li + 1];
+                        const lb = ld[li + 2];
+                        const rr = rd[ri];
+                        const rg = rd[ri + 1];
+                        const rb = rd[ri + 2];
+
+                        ld[li] = Math.round(lr * wSelf + rr * wOther);
+                        ld[li + 1] = Math.round(lg * wSelf + rg * wOther);
+                        ld[li + 2] = Math.round(lb * wSelf + rb * wOther);
+
+                        rd[ri] = Math.round(rr * wSelf + lr * wOther);
+                        rd[ri + 1] = Math.round(rg * wSelf + lg * wOther);
+                        rd[ri + 2] = Math.round(rb * wSelf + lb * wOther);
+                    }
+                }
+
+                ctx.putImageData(leftData, 0, 0);
+                ctx.putImageData(rightData, cw - blendPx, 0);
+
+                canvas.toBlob(
+                    (blob) => {
+                        if (!blob) {
+                            featheredUrlCache.set(key, key);
+                            resolve(key);
+                            return;
+                        }
+                        const objUrl = URL.createObjectURL(blob);
+                        featheredUrlCache.set(key, objUrl);
+                        resolve(objUrl);
+                    },
+                    'image/jpeg',
+                    0.92,
+                );
+            } catch {
+                featheredUrlCache.set(key, key);
+                resolve(key);
+            }
+        };
+        img.onerror = () => {
+            featheredUrlCache.set(key, key);
+            resolve(key);
+        };
+        img.src = key;
+    }).finally(() => {
+        featheredInflight.delete(key);
+    });
+
+    featheredInflight.set(key, promise);
+    return promise;
+}
