@@ -3,8 +3,27 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{{ $profile?->seo_title ?: 'Kemala Nawasena Residence — Hunian Tropis Modern di Salatiga, Jawa Tengah' }}</title>
-    <meta name="description" content="{{ $profile?->seo_description ?: 'Hunian arsitektural tropis modern persembahan PT Kemala Nawasena Propertindo — Kemala Nawasena Residence, Salatiga.' }}" />
+    @php
+        $metaTitle = $ogMeta['title'] ?? ($profile?->seo_title ?: 'Kemala Nawasena Residence — Hunian Tropis Modern di Salatiga, Jawa Tengah');
+        $metaDesc = $ogMeta['description'] ?? ($profile?->seo_description ?: 'Hunian arsitektural tropis modern persembahan PT Kemala Nawasena Propertindo — Kemala Nawasena Residence, Salatiga.');
+        $metaImage = $ogMeta['image'] ?? null;
+        $metaUrl = $ogMeta['url'] ?? url()->current();
+    @endphp
+    <title>{{ $metaTitle }}</title>
+    <meta name="description" content="{{ $metaDesc }}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="{{ $metaTitle }}" />
+    <meta property="og:description" content="{{ $metaDesc }}" />
+    <meta property="og:url" content="{{ $metaUrl }}" />
+    @if(!empty($metaImage))
+    <meta property="og:image" content="{{ $metaImage }}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="{{ $metaImage }}" />
+    @else
+    <meta name="twitter:card" content="summary" />
+    @endif
+    <meta name="twitter:title" content="{{ $metaTitle }}" />
+    <meta name="twitter:description" content="{{ $metaDesc }}" />
     @if(!empty($profile?->favicon_url))
     <link rel="icon" href="{{ $profile->favicon_url }}" />
     @endif

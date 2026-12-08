@@ -794,7 +794,7 @@ class UnitTypeSeeder extends Seeder
                 'tour_rooms' => $ghaniaRooms,
                 'status' => 'available',
                 'is_featured' => true,
-                'sort_order' => 1,
+                'sort_order' => 2,
                 'is_published' => true,
             ],
             [
@@ -830,7 +830,7 @@ class UnitTypeSeeder extends Seeder
                 'tour_rooms' => $defaultRooms,
                 'status' => 'available',
                 'is_featured' => true,
-                'sort_order' => 1,
+                'sort_order' => 3,
                 'is_published' => true,
             ],
             [
@@ -859,7 +859,7 @@ class UnitTypeSeeder extends Seeder
                 'tour_rooms' => array_slice($defaultRooms, 0, 2),
                 'status' => 'sold_out',
                 'is_featured' => false,
-                'sort_order' => 1,
+                'sort_order' => 4,
                 'is_published' => true,
             ],
         ];
@@ -873,7 +873,7 @@ class UnitTypeSeeder extends Seeder
                 continue;
             }
 
-            UnitType::updateOrCreate(
+            UnitType::firstOrCreate(
                 ['slug' => $unit['slug']],
                 array_merge($unit, ['cluster_id' => $clusterId])
             );

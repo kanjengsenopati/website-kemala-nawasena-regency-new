@@ -34,7 +34,7 @@ export function ProfilePage() {
                 <div className="lg:col-span-5">
                     <div className="border border-[#DDD5C7] bg-[#EFEAE0] p-3">
                         <img
-                            src={resolveAssetUrl(profile.hero_image, '/assets/arch/hero-limestone.svg')}
+                            src={resolveAssetUrl(profile.hero_image, '/assets/production/hero-entrance.jpeg')}
                             alt={profile.company_name}
                             className="aspect-[16/10] w-full object-cover bg-[#F6F3EC]"
                         />

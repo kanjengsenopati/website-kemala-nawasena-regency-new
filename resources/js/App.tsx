@@ -12,6 +12,7 @@ import { GalleryPage } from './pages/public/GalleryPage';
 import { TrackRecordPage } from './pages/public/TrackRecordPage';
 import { ContactPage } from './pages/public/ContactPage';
 import { ArticleDetailPage } from './pages/public/ArticleDetailPage';
+import { DedicatedTourPage } from './pages/public/DedicatedTourPage';
 import { LoginPage } from './pages/admin/LoginPage';
 import { DashboardPage } from './pages/admin/DashboardPage';
 import { HeroBerandaAdminPage } from './pages/admin/HeroBerandaAdminPage';
@@ -38,6 +39,9 @@ export function App() {
                     <Route path="/rekam-jejak" element={<PublicLayout><TrackRecordPage /></PublicLayout>} />
                     <Route path="/kontak" element={<PublicLayout><ContactPage /></PublicLayout>} />
                     <Route path="/berita/:slug" element={<PublicLayout><ArticleDetailPage /></PublicLayout>} />
+
+                    {/* Dedicated Fullscreen Shareable 360° VR Viewer (tanpa navbar/footer website) */}
+                    <Route path="/tour/:slug" element={<DedicatedTourPage />} />
 
                     {/* Admin Panel CMS — 1-to-1 Vercel 8-Module Structure */}
                     <Route path="/admin/login" element={<LoginPage />} />

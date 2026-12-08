@@ -99,7 +99,7 @@ export function ClusterDetailPage() {
                     <div className="lg:col-span-6">
                         <div className="border border-[#DDD5C7] bg-[#EFEAE0] p-3">
                             <img
-                                src={resolveAssetUrl(cluster.cover_image, '/assets/arch/cluster-courtyard.svg')}
+                                src={resolveAssetUrl(cluster.cover_image, '/assets/production/kawasan.jpg')}
                                 alt={cluster.name}
                                 className="aspect-[16/10] w-full object-cover bg-[#F6F3EC]"
                             />
@@ -259,6 +259,7 @@ export function ClusterDetailPage() {
                         rooms={selectedUnit.tour_rooms}
                         unitLabel={selectedUnit.name}
                         floorplanImage={selectedUnit.floorplan_image}
+                        shareSlug={selectedUnit.slug}
                         onScheduleClick={() =>
                             document.getElementById('cluster-inquiry')?.scrollIntoView({ behavior: 'smooth' })
                         }

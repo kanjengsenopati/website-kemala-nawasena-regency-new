@@ -85,7 +85,7 @@ export function formatDate(value: string | Date | null | undefined, fallback = '
     return `${String(day).padStart(2, '0')}-${ID_MONTHS_SHORT[monthIdx]}-${year}`;
 }
 
-export function resolveAssetUrl(path: string | null | undefined, fallback = '/assets/arch/hero-limestone.svg'): string {
+export function resolveAssetUrl(path: string | null | undefined, fallback = '/assets/production/hero-entrance.jpeg'): string {
     if (!path) return fallback;
     if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('/')) {
         return path;

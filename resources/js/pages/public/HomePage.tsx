@@ -259,7 +259,7 @@ export function HomePage() {
                                     >
                                         <img
                                             src={resolveAssetUrl(
-                                                primaryUnit?.cover_image ?? cluster.cover_image,
+                                                primaryUnit?.cover_image || cluster.cover_image,
                                                 '/assets/production/type-tanaka.jpg',
                                             )}
                                             alt={cluster.name}
@@ -507,6 +507,7 @@ export function HomePage() {
                         scenes={tour_scenes}
                         unitLabel={selectedTourUnit?.name ?? tourUnitLabel}
                         floorplanImage={selectedTourUnit?.floorplan_image ?? null}
+                        shareSlug={selectedTourUnit?.slug}
                         onScheduleClick={() => scrollTo('kontak')}
                     />
                 </div>

@@ -3,11 +3,13 @@ import {
     ArrowDown,
     ArrowUp,
     Compass,
+    ExternalLink,
     GripVertical,
     Image as ImageIcon,
     ListChecks,
     Plus,
     RotateCcw,
+    Share2,
     SlidersHorizontal,
     Trash2,
     Upload,
@@ -362,6 +364,7 @@ export function UnitTypesAdminPage() {
         orientation: 'Utara – Selatan',
         specifications_summary: '',
         cover_image: '/assets/production/type-tanaka.jpg',
+        floorplan_image: '/assets/arch/floorplan-lantai-1.svg',
         gallery_images: ['/assets/production/type-tanaka.jpg', '/assets/production/kawasan.jpg'] as string[],
         finishing_materials: [
             'Dilengkapi dengan fitur pintu Smart Door Lock',
@@ -479,6 +482,7 @@ export function UnitTypesAdminPage() {
             orientation: 'Utara – Selatan',
             specifications_summary: '',
             cover_image: '/assets/production/type-tanaka.jpg',
+            floorplan_image: '/assets/arch/floorplan-lantai-1.svg',
             gallery_images: [
                 '/assets/production/type-tanaka.jpg',
                 '/assets/production/kawasan.jpg',
@@ -498,19 +502,9 @@ export function UnitTypesAdminPage() {
 
     const openEdit = (u: UnitType) => {
         setLastSavedAt(null);
-        const cover = u.cover_image || '/assets/production/type-tanaka.jpg';
-        const gallery =
-            u.gallery_images && u.gallery_images.length > 0
-                ? [...u.gallery_images]
-                : [cover, u.floorplan_image || '/assets/production/kawasan.jpg'];
-        const specs =
-            u.finishing_materials && u.finishing_materials.length > 0
-                ? [...u.finishing_materials]
-                : ['Dilengkapi dengan fitur pintu Smart Door Lock'];
-        const rooms =
-            u.tour_rooms && u.tour_rooms.length > 0
-                ? JSON.parse(JSON.stringify(u.tour_rooms))
-                : createDefaultRooms();
+        const gallery = u.gallery_images && u.gallery_images.length > 0 ? [...u.gallery_images] : [];
+        const specs = u.finishing_materials && u.finishing_materials.length > 0 ? [...u.finishing_materials] : [];
+        const rooms = u.tour_rooms && u.tour_rooms.length > 0 ? JSON.parse(JSON.stringify(u.tour_rooms)) : [];
 
         setEditingId(u.id);
         setError(null);
@@ -529,7 +523,8 @@ export function UnitTypesAdminPage() {
             electricity_va: u.electricity_va ?? 2200,
             orientation: u.orientation ?? 'Utara – Selatan',
             specifications_summary: u.specifications_summary ?? '',
-            cover_image: cover,
+            cover_image: u.cover_image ?? '',
+            floorplan_image: u.floorplan_image ?? '',
             gallery_images: gallery,
             finishing_materials: specs,
             tour_rooms: rooms,
@@ -573,8 +568,9 @@ export function UnitTypesAdminPage() {
             const cleanedSpecs = form.finishing_materials.map((s) => s.trim()).filter(Boolean);
             const payload = {
                 ...form,
-                gallery_images: cleanedGallery.length > 0 ? cleanedGallery : [form.cover_image],
-                floorplan_image: cleanedGallery[1] ?? cleanedGallery[0] ?? form.cover_image,
+                cover_image: form.cover_image.trim() || null,
+                floorplan_image: form.floorplan_image.trim() || null,
+                gallery_images: cleanedGallery,
                 finishing_materials: cleanedSpecs,
             };
 
@@ -1262,6 +1258,7 @@ export function UnitTypesAdminPage() {
                     {editorTab === 'tour' && (
                         <TourStudioEditor
                             unitName={form.name || 'Unit'}
+                            unitSlug={editingId ? items.find((u) => u.id === editingId)?.slug : undefined}
                             rooms={form.tour_rooms}
                             presets={BUILTIN_PANO_PRESETS}
                             onChangeRooms={(nextRooms) => setForm((p) => ({ ...p, tour_rooms: nextRooms }))}
@@ -1448,6 +1445,40 @@ export function UnitTypesAdminPage() {
                                             </td>
                                             <td className="px-5 py-3.5 text-right whitespace-nowrap">
                                                 <div className="inline-flex items-center gap-1.5">
+                                                    {roomCount > 0 && u.slug && (
+                                                        <>
+                                                            <button
+                                                                type="button"
+                                                                onClick={async () => {
+                                                                    const shareUrl = `${window.location.origin}/tour/${encodeURIComponent(u.slug)}`;
+                                                                    try {
+                                                                        await navigator.clipboard.writeText(shareUrl);
+                                                                        void notify({
+                                                                            variant: 'success',
+                                                                            title: 'Link 360° Disalin',
+                                                                            description: `${shareUrl} siap ditempel ke WhatsApp.`,
+                                                                        });
+                                                                    } catch {
+                                                                        window.prompt('Salin tautan Virtual Tour 360°:', shareUrl);
+                                                                    }
+                                                                }}
+                                                                title={`Salin link share 360° ${u.name}`}
+                                                                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-[#9A6B3F]/12 hover:bg-[#9A6B3F]/22 text-[#7D5530] rounded-lg transition cursor-pointer"
+                                                            >
+                                                                <Share2 className="h-3.5 w-3.5" />
+                                                                <span>Link 360°</span>
+                                                            </button>
+                                                            <a
+                                                                href={`/tour/${encodeURIComponent(u.slug)}`}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                title={`Buka Virtual Tour 360° ${u.name} di tab baru`}
+                                                                className="p-1.5 text-[#524E46] hover:bg-[#F2EFE9] hover:text-[#1C1B18] rounded-lg transition inline-flex align-middle"
+                                                            >
+                                                                <ExternalLink className="h-4 w-4" strokeWidth={2} />
+                                                            </a>
+                                                        </>
+                                                    )}
                                                     <button
                                                         type="button"
                                                         onClick={() => openEdit(u)}

@@ -3,9 +3,11 @@ import * as THREE from 'three';
 import {
     ArrowDownRight,
     ArrowUpRight,
+    Check,
     Compass,
     Crosshair,
     DoorOpen,
+    ExternalLink,
     Eye,
     EyeOff,
     Info,
@@ -16,6 +18,7 @@ import {
     Pause,
     Play,
     RotateCcw,
+    Share2,
     ZoomIn,
     ZoomOut,
 } from 'lucide-react';
@@ -36,6 +39,10 @@ interface VirtualTour360Props {
     scenes?: VirtualTourScene[];
     unitLabel: string;
     floorplanImage?: string | null;
+    /** Slug unit untuk mengaktifkan tombol Buka VR Penuh (/tour/:slug) & Salin Link Share */
+    shareSlug?: string;
+    /** Mode 100% fullscreen imersif untuk halaman dedicated /tour/:slug (tanpa chrome card luar) */
+    immersiveMode?: boolean;
     onScheduleClick?: () => void;
     /** Mode studio admin WYSIWYG: klik langsung di kanvas 3D untuk taruh panah & simpan arah awal */
     editorMode?: boolean;
@@ -216,6 +223,8 @@ export function VirtualTour360({
     scenes,
     unitLabel,
     floorplanImage,
+    shareSlug,
+    immersiveMode = false,
     onScheduleClick,
     editorMode = false,
     controlledRoomId,
@@ -257,14 +266,51 @@ export function VirtualTour360({
     const [showDenah, setShowDenah] = useState(!editorMode);
     const [isTransitioning, setIsTransitioning] = useState(false);
     const [viewMode, setViewMode] = useState<'pano360' | 'full'>('pano360');
+    const [copiedShare, setCopiedShare] = useState(false);
     const [imgDims, setImgDims] = useState<ImageDimensions | null>(null);
     const [stageSize, setStageSize] = useState({ width: 960, height: 520 });
+
+    const handleCopyShareLink = async () => {
+        if (!shareSlug || !activeRoom) return;
+        const shareUrl = `${window.location.origin}/tour/${encodeURIComponent(shareSlug)}?room=${encodeURIComponent(activeRoom.id)}`;
+        try {
+            await navigator.clipboard.writeText(shareUrl);
+            setCopiedShare(true);
+            window.setTimeout(() => setCopiedShare(false), 2200);
+        } catch {
+            window.prompt('Salin tautan Virtual Tour 360°:', shareUrl);
+        }
+    };
+
+    const toggleBrowserFullscreen = () => {
+        if (immersiveMode) {
+            if (!document.fullscreenElement) {
+                void document.documentElement.requestFullscreen?.().catch(() => {});
+                setIsFullscreen(true);
+            } else {
+                void document.exitFullscreen?.().catch(() => {});
+                setIsFullscreen(false);
+            }
+            return;
+        }
+        setIsFullscreen((v) => !v);
+    };
+
+    const hasRooms = normalizedRooms.length > 0;
 
     useEffect(() => {
         if (!normalizedRooms.some((r) => r.id === activeRoomId)) {
             setInternalRoomId(normalizedRooms[0]?.id ?? '');
         }
     }, [normalizedRooms, activeRoomId]);
+
+    // Reset internalRoomId saat unit berubah agar tidak tertahan di ID ruangan unit sebelumnya (mis. Tanaka <-> Rafandra)
+    useEffect(() => {
+        if (controlledRoomId === undefined) {
+            setInternalRoomId(normalizedRooms[0]?.id ?? '');
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [unitLabel]);
 
     const activeRoom = useMemo(
         () => normalizedRooms.find((r) => r.id === activeRoomId) ?? normalizedRooms[0],
@@ -381,9 +427,9 @@ export function VirtualTour360({
         });
     };
 
-    // Inisialisasi WebGL Three.js Pannini Shader saat viewMode === 'pano360'
+    // Inisialisasi WebGL Three.js Pannini Shader saat viewMode === 'pano360' dan ruangan tersedia
     useEffect(() => {
-        if (viewMode !== 'pano360') return;
+        if (viewMode !== 'pano360' || !hasRooms) return;
         const host = canvasHostRef.current;
         if (!host) return;
 
@@ -572,7 +618,7 @@ export function VirtualTour360({
             host.innerHTML = '';
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [viewMode]);
+    }, [viewMode, hasRooms]);
 
     // Muat dimensi & tekstur seam-feathered setiap kali ruangan / URL berubah
     useEffect(() => {
@@ -612,7 +658,7 @@ export function VirtualTour360({
         };
     }, [resolvedUrl, activeRoom, normalizedRooms]);
 
-    // Sinkronkan arah pandang awal saat ruangan berubah
+    // Sinkronkan arah pandang awal & mode tampilan (hormati room.view_mode === 'flat') saat ruangan berubah
     useEffect(() => {
         if (!activeRoom) return;
         const st = camStateRef.current;
@@ -621,7 +667,8 @@ export function VirtualTour360({
         st.latOffset = 0;
         st.targetLatOffset = 0;
         st.targetFov = PANNINI_DEFAULT_FOV;
-    }, [activeRoom?.id, activeRoom?.initial_yaw]);
+        setViewMode(activeRoom.view_mode === 'flat' ? 'full' : 'pano360');
+    }, [activeRoom?.id, activeRoom?.initial_yaw, activeRoom?.view_mode]);
 
     // Escape keluar layar penuh
     useEffect(() => {
@@ -658,7 +705,7 @@ export function VirtualTour360({
         const st = camStateRef.current;
         st.targetFov = Math.max(PANNINI_MIN_FOV, st.fov - 7);
 
-        const [nextDims, nextFeathered] = await Promise.all([
+        const [nextDims] = await Promise.all([
             probeImageDimensions(nextRawUrl),
             createSeamFeatheredUrl(nextRawUrl),
         ]);
@@ -666,9 +713,6 @@ export function VirtualTour360({
 
         if (nextDims) setImgDims(nextDims);
         setActiveRoomId(nextRoom.id);
-        if (viewModeRef.current === 'pano360') {
-            applyPanniniTexture(nextFeathered || nextRawUrl);
-        }
         setIsTransitioning(false);
     };
 
@@ -787,15 +831,18 @@ export function VirtualTour360({
     }
 
     return (
-        <div className="space-y-3">
+        <div className={immersiveMode ? 'h-full w-full' : 'space-y-3'}>
             <div
                 className={
-                    isFullscreen
-                        ? 'fixed inset-0 z-50 flex flex-col bg-[#1C1B18] text-[#FAF8F4]'
-                        : 'relative overflow-hidden rounded-2xl border border-[#E3DDD3] bg-[#1C1B18] text-[#FAF8F4] shadow-[0_8px_30px_rgb(0,0,0,0.06)]'
+                    immersiveMode
+                        ? 'relative flex h-full w-full flex-col bg-[#141311] text-[#FAF8F4]'
+                        : isFullscreen
+                          ? 'fixed inset-0 z-50 flex flex-col bg-[#1C1B18] text-[#FAF8F4]'
+                          : 'relative overflow-hidden rounded-2xl border border-[#E3DDD3] bg-[#1C1B18] text-[#FAF8F4] shadow-[0_8px_30px_rgb(0,0,0,0.06)]'
                 }
             >
-                {/* Top Bar */}
+                {/* Top Bar (disembunyikan pada immersiveMode karena DedicatedTourPage memakai floating HUD) */}
+                {!immersiveMode && (
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#1C1B18]/90 px-4 py-3 backdrop-blur-sm">
                     <div className="flex items-center gap-2.5 min-w-0">
                         <span className="font-mono-tech shrink-0 rounded-full bg-[#9A6B3F]/30 px-2.5 py-0.5 text-[11px] font-semibold text-[#E8C9A4]">
@@ -903,6 +950,39 @@ export function VirtualTour360({
                             </div>
                         )}
 
+                        {shareSlug && !editorMode && (
+                            <div className="inline-flex items-center gap-1.5">
+                                <a
+                                    href={`/tour/${encodeURIComponent(shareSlug)}?room=${encodeURIComponent(activeRoom.id)}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#E8C9A4]/35 bg-[#9A6B3F]/25 px-2.5 py-1.5 text-[11px] font-semibold text-[#FAF8F4] hover:bg-[#9A6B3F] transition"
+                                >
+                                    <ExternalLink className="h-3.5 w-3.5" />
+                                    <span className="hidden sm:inline">Buka VR Penuh</span>
+                                </a>
+                                <button
+                                    type="button"
+                                    onClick={() => void handleCopyShareLink()}
+                                    aria-label="Salin link share 360°"
+                                    title="Salin link share 360° untuk WhatsApp"
+                                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-[#FAF8F4] hover:bg-white/20 transition cursor-pointer"
+                                >
+                                    {copiedShare ? (
+                                        <>
+                                            <Check className="h-3.5 w-3.5 text-emerald-300" />
+                                            <span className="hidden sm:inline text-emerald-300">Tersalin</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Share2 className="h-3.5 w-3.5" />
+                                            <span className="hidden sm:inline">Bagikan</span>
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        )}
+
                         {onScheduleClick && (
                             <button
                                 type="button"
@@ -914,7 +994,7 @@ export function VirtualTour360({
                         )}
                         <button
                             type="button"
-                            onClick={() => setIsFullscreen((v) => !v)}
+                            onClick={toggleBrowserFullscreen}
                             className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-[12px] font-semibold text-[#FAF8F4] hover:bg-white/20 transition cursor-pointer"
                         >
                             {isFullscreen ? (
@@ -929,6 +1009,7 @@ export function VirtualTour360({
                         </button>
                     </div>
                 </div>
+                )}
 
                 {/* Main 3D Pannini Architectural 360° Stage */}
                 <div
@@ -939,7 +1020,7 @@ export function VirtualTour360({
                             : viewMode === 'pano360'
                               ? 'cursor-grab active:cursor-grabbing'
                               : 'cursor-default'
-                    } ${isFullscreen ? 'flex-1' : editorMode ? 'h-[430px] sm:h-[480px]' : 'h-[460px] sm:h-[550px]'}`}
+                    } ${immersiveMode || isFullscreen ? 'flex-1 h-full' : editorMode ? 'h-[430px] sm:h-[480px]' : 'h-[460px] sm:h-[550px]'}`}
                     onMouseDown={(e) => handlePointerDown(e.clientX, e.clientY)}
                     onMouseMove={(e) => handlePointerMove(e.clientX, e.clientY)}
                     onMouseUp={handleStageMouseUp}
@@ -1030,7 +1111,11 @@ export function VirtualTour360({
 
                     {/* Compass HUD (Top Left) */}
                     {viewMode === 'pano360' && (
-                        <div className="pointer-events-none absolute left-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#1C1B18]/75 px-3 py-1 text-[11px] font-mono-tech text-[#FAF8F4] backdrop-blur-sm">
+                        <div
+                            className={`pointer-events-none absolute left-4 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#1C1B18]/75 px-3 py-1 text-[11px] font-mono-tech text-[#FAF8F4] backdrop-blur-md ${
+                                immersiveMode ? 'top-20' : 'top-4'
+                            }`}
+                        >
                             <Compass className="h-3.5 w-3.5 text-[#E8C9A4]" />
                             <span ref={compassElRef}>0° U</span>
                         </div>
@@ -1107,7 +1192,9 @@ export function VirtualTour360({
                     {/* Interactive Multi-Floor Denah Overlay */}
                     {showDenah && !editorMode && (
                         <div
-                            className="absolute right-4 top-4 z-20 hidden w-60 rounded-xl border border-[#E3DDD3] bg-[#FAF8F4]/95 p-3 text-[#1C1B18] shadow-xl backdrop-blur-sm sm:block"
+                            className={`absolute right-4 z-20 hidden w-60 rounded-xl border border-[#E3DDD3] bg-[#FAF8F4]/95 p-3 text-[#1C1B18] shadow-xl backdrop-blur-sm sm:block ${
+                                immersiveMode ? 'top-20' : 'top-4'
+                            }`}
                             onMouseDown={(e) => e.stopPropagation()}
                         >
                             <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tech text-[#524E46]">
@@ -1204,14 +1291,95 @@ export function VirtualTour360({
                     )}
 
                     {/* Room description chip */}
-                    {activeRoom.description && !editorMode && (
+                    {activeRoom.description && !editorMode && !immersiveMode && (
                         <div className="pointer-events-none absolute bottom-4 left-4 z-10 max-w-md rounded-xl border border-white/10 bg-[#1C1B18]/75 px-3.5 py-2 text-[12px] text-[#E6E0D6] backdrop-blur-sm">
                             {activeRoom.description}
                         </div>
                     )}
+
+                    {/* Floating Minimal Controls Pill (khusus immersiveMode ala Koma Visualization) */}
+                    {immersiveMode && (
+                        <div
+                            className="absolute left-4 bottom-20 sm:bottom-5 z-20 flex flex-wrap items-center gap-1 rounded-2xl border border-white/15 bg-[#1C1B18]/75 p-1.5 text-[#FAF8F4] shadow-2xl backdrop-blur-md"
+                            onMouseDown={(e) => e.stopPropagation()}
+                        >
+                            {viewMode === 'pano360' && (
+                                <>
+                                    <button
+                                        type="button"
+                                        onClick={() => setAutoRotate((v) => !v)}
+                                        title={autoRotate ? 'Jeda putar otomatis' : 'Putar otomatis 360°'}
+                                        className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition cursor-pointer ${
+                                            autoRotate ? 'bg-[#9A6B3F] text-white' : 'hover:bg-white/15'
+                                        }`}
+                                    >
+                                        {autoRotate ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                                        <span className="hidden sm:inline">{autoRotate ? 'Jeda' : 'Putar'}</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={zoomIn}
+                                        aria-label="Perbesar pandangan"
+                                        title="Perbesar (+)"
+                                        className="rounded-xl p-1.5 hover:bg-white/15 transition cursor-pointer"
+                                    >
+                                        <ZoomIn className="h-3.5 w-3.5" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={zoomOut}
+                                        aria-label="Perkecil pandangan"
+                                        title="Perkecil (-)"
+                                        className="rounded-xl p-1.5 hover:bg-white/15 transition cursor-pointer"
+                                    >
+                                        <ZoomOut className="h-3.5 w-3.5" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={resetView}
+                                        aria-label="Atur ulang sudut pandang"
+                                        title="Reset arah pandang"
+                                        className="rounded-xl p-1.5 hover:bg-white/15 transition cursor-pointer"
+                                    >
+                                        <RotateCcw className="h-3.5 w-3.5" />
+                                    </button>
+                                    <div className="mx-0.5 h-4 w-px bg-white/15" />
+                                </>
+                            )}
+                            <button
+                                type="button"
+                                onClick={() => setViewMode((m) => (m === 'pano360' ? 'full' : 'pano360'))}
+                                title={viewMode === 'pano360' ? 'Lihat Foto Utuh' : 'Kembali ke Panorama 360°'}
+                                className="rounded-xl px-2.5 py-1.5 text-[11px] font-semibold hover:bg-white/15 transition cursor-pointer"
+                            >
+                                {viewMode === 'pano360' ? 'Foto Utuh' : '360°'}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setShowDenah((v) => !v)}
+                                aria-label="Tampilkan atau sembunyikan denah"
+                                title={showDenah ? 'Sembunyikan Denah' : 'Tampilkan Denah'}
+                                className={`hidden sm:inline-flex rounded-xl p-1.5 transition cursor-pointer ${
+                                    showDenah ? 'bg-[#9A6B3F]/80 text-white' : 'hover:bg-white/15'
+                                }`}
+                            >
+                                {showDenah ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={toggleBrowserFullscreen}
+                                aria-label="Layar Penuh"
+                                title="Layar Penuh"
+                                className="rounded-xl p-1.5 hover:bg-white/15 transition cursor-pointer"
+                            >
+                                {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+                            </button>
+                        </div>
+                    )}
                 </div>
 
-                {/* Bottom Controls & Room Switcher */}
+                {/* Bottom Controls & Room Switcher (hanya di mode card standar) */}
+                {!immersiveMode && (
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-[#1C1B18] px-4 py-2.5">
                     <div className="flex items-center gap-1.5">
                         {viewMode === 'pano360' && (
@@ -1280,6 +1448,7 @@ export function VirtualTour360({
                         ))}
                     </div>
                 </div>
+                )}
             </div>
         </div>
     );

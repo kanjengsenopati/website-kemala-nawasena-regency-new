@@ -6,9 +6,11 @@ import {
     ChevronUp,
     Compass,
     DoorOpen,
+    ExternalLink,
     MapPin,
     Plus,
     RotateCcw,
+    Share2,
     SlidersHorizontal,
     Sparkles,
     Trash2,
@@ -34,6 +36,7 @@ interface BuiltinPreset {
 
 interface TourStudioEditorProps {
     unitName: string;
+    unitSlug?: string;
     rooms: UnitTourRoom[];
     presets: BuiltinPreset[];
     onChangeRooms: (nextRooms: UnitTourRoom[]) => void;
@@ -62,6 +65,7 @@ const MARKER_KINDS: Array<{ value: TourHotspotKind; label: string }> = [
 
 export function TourStudioEditor({
     unitName,
+    unitSlug,
     rooms,
     presets,
     onChangeRooms,
@@ -274,13 +278,47 @@ export function TourStudioEditor({
                         <strong className="text-[#1C1B18]">+ Taruh Panah Tujuan</strong> → klik langsung titik lantai/pintu
                     </span>
                 </div>
-                <button
-                    type="button"
-                    onClick={onResetTemplate}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#E3DDD3] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#524E46] hover:border-[#9A6B3F] cursor-pointer"
-                >
-                    <RotateCcw className="h-3 w-3" /> Reset Template
-                </button>
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                    {unitSlug && (
+                        <>
+                            <button
+                                type="button"
+                                onClick={async () => {
+                                    const roomQuery = activeRoom?.id ? `?room=${encodeURIComponent(activeRoom.id)}` : '';
+                                    const shareUrl = `${window.location.origin}/tour/${encodeURIComponent(unitSlug)}${roomQuery}`;
+                                    try {
+                                        await navigator.clipboard.writeText(shareUrl);
+                                        onNotify({
+                                            variant: 'success',
+                                            title: 'Link Share 360° Disalin',
+                                            description: `${shareUrl} siap dikirim ke WhatsApp calon pembeli.`,
+                                        });
+                                    } catch {
+                                        window.prompt('Salin tautan Virtual Tour 360°:', shareUrl);
+                                    }
+                                }}
+                                className="inline-flex items-center gap-1 rounded-lg bg-[#9A6B3F] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#7D5530] cursor-pointer"
+                            >
+                                <Share2 className="h-3 w-3" /> Salin Link 360°
+                            </button>
+                            <a
+                                href={`/tour/${encodeURIComponent(unitSlug)}${activeRoom?.id ? `?room=${encodeURIComponent(activeRoom.id)}` : ''}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-lg border border-[#E3DDD3] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1C1B18] hover:border-[#9A6B3F]"
+                            >
+                                <ExternalLink className="h-3 w-3" /> Buka VR
+                            </a>
+                        </>
+                    )}
+                    <button
+                        type="button"
+                        onClick={onResetTemplate}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#E3DDD3] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#524E46] hover:border-[#9A6B3F] cursor-pointer"
+                    >
+                        <RotateCcw className="h-3 w-3" /> Reset Template
+                    </button>
+                </div>
             </div>
 
             {rooms.length === 0 ? (
